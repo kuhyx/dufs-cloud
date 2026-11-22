@@ -42,6 +42,9 @@ class FolderGroupList extends StatelessWidget {
                         ? Icons.chevron_right
                         : Icons.expand_more,
                     size: 20,
+                    semanticLabel: collapsed.contains(g.folder)
+                        ? 'Expand'
+                        : 'Collapse',
                   ),
                   const SizedBox(width: 4),
                   Expanded(

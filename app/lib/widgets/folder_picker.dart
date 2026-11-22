@@ -89,7 +89,7 @@ class _FolderPickerState extends State<FolderPicker> {
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.drive_file_move),
+            const Icon(Icons.drive_file_move, semanticLabel: 'Move'),
             const SizedBox(width: 8),
             Text('$n'),
           ],
@@ -127,7 +127,7 @@ class _FolderPickerState extends State<FolderPicker> {
           ),
         for (final folder in _folders)
           ListTile(
-            leading: const Icon(Icons.folder),
+            leading: const Icon(Icons.folder, semanticLabel: 'Folder'),
             title: Text(folder.name),
             onTap: () => _go(folder.path),
           ),

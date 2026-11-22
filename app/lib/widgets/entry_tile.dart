@@ -99,7 +99,7 @@ class EntryTile extends StatelessWidget {
               top: 0,
               right: 0,
               child: PopupMenuButton<String>(
-                icon: const Icon(Icons.more_vert),
+                icon: const Icon(Icons.more_vert, semanticLabel: 'More'),
                 onSelected: (v) {
                   if (v == 'download') onDownload?.call();
                   if (v == 'rename') onRename?.call();
@@ -135,10 +135,11 @@ class EntryTile extends StatelessWidget {
         client.thumbUri(entry.path).toString(),
         headers: client.authHeaders,
         fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => Icon(_icon(), size: 40),
+        errorBuilder: (_, _, _) =>
+            Icon(_icon(), size: 40, semanticLabel: entry.name),
       );
     }
-    return Icon(_icon(), size: 40);
+    return Icon(_icon(), size: 40, semanticLabel: entry.name);
   }
 
   IconData _icon() {

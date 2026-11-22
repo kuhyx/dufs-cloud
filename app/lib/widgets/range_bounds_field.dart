@@ -147,7 +147,7 @@ class _RangeBoundsFieldState extends State<RangeBoundsField> {
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       inputFormatters: [FilteringTextInputFormatter.allow(RegExp('[0-9.]'))],
       decoration: InputDecoration(
-        prefixIcon: Icon(icon),
+        prefixIcon: Icon(icon, semanticLabel: '$spoken ${widget.unit}'),
         suffixText: widget.unit,
         isDense: true,
         border: const OutlineInputBorder(),

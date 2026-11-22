@@ -1,4 +1,5 @@
 import 'package:dufs_client/screens/browser/browser_body.dart';
+import 'package:dufs_client/ui/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The two app bars: browsing and the contextual one shown while selecting.
@@ -25,20 +26,26 @@ mixin BrowserBars on BrowserBody {
             ),
       actions: [
         if (dufsClient != null)
-          IconButton(
-            icon: Icon(
-              filterActive ? Icons.filter_alt : Icons.filter_alt_outlined,
-              semanticLabel: 'Filters',
+          glyphTip(
+            'Filters',
+            IconButton(
+              icon: Icon(
+                filterActive ? Icons.filter_alt : Icons.filter_alt_outlined,
+                semanticLabel: 'Filters',
+              ),
+              onPressed: openFilterSheet,
             ),
-            onPressed: openFilterSheet,
           ),
         if (dufsClient != null)
-          IconButton(
-            icon: const Icon(
-              Icons.create_new_folder,
-              semanticLabel: 'New folder',
+          glyphTip(
+            'New-folder',
+            IconButton(
+              icon: const Icon(
+                Icons.create_new_folder,
+                semanticLabel: 'New folder',
+              ),
+              onPressed: busy ? null : newFolder,
             ),
-            onPressed: busy ? null : newFolder,
           ),
         IconButton(
           icon: const Icon(Icons.settings, semanticLabel: 'Settings'),
@@ -59,7 +66,7 @@ mixin BrowserBars on BrowserBody {
       title: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.check_box),
+          const Icon(Icons.check_box, semanticLabel: 'Selected'),
           const SizedBox(width: 8),
           Text('${selected.length}', key: const Key('selected-count')),
         ],
@@ -84,13 +91,19 @@ mixin BrowserBars on BrowserBody {
           ),
           onPressed: busy ? null : toggleRangeArmed,
         ),
-        IconButton(
-          icon: const Icon(Icons.drive_file_move, semanticLabel: 'Move'),
-          onPressed: busy ? null : moveSelected,
+        glyphTip(
+          'Move',
+          IconButton(
+            icon: const Icon(Icons.drive_file_move, semanticLabel: 'Move'),
+            onPressed: busy ? null : moveSelected,
+          ),
         ),
-        IconButton(
-          icon: const Icon(Icons.folder_zip, semanticLabel: 'Download zip'),
-          onPressed: busy ? null : downloadSelectedZip,
+        glyphTip(
+          'Zip',
+          IconButton(
+            icon: const Icon(Icons.folder_zip, semanticLabel: 'Download zip'),
+            onPressed: busy ? null : downloadSelectedZip,
+          ),
         ),
         IconButton(
           icon: const Icon(Icons.delete, semanticLabel: 'Delete'),

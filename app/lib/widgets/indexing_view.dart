@@ -28,10 +28,13 @@ class IndexingView extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.folder_outlined),
+              const Icon(Icons.folder_outlined, semanticLabel: 'Folders'),
               Text('${progress.folders}', key: const Key('index-folders')),
               const SizedBox(width: 16),
-              const Icon(Icons.insert_drive_file_outlined),
+              const Icon(
+                Icons.insert_drive_file_outlined,
+                semanticLabel: 'Entries',
+              ),
               Text('${progress.entries}', key: const Key('index-entries')),
             ],
           ),
@@ -40,7 +43,7 @@ class IndexingView extends StatelessWidget {
             button: true,
             excludeSemantics: true,
             child: IconButton(
-              icon: const Icon(Icons.close),
+              icon: const Icon(Icons.close, semanticLabel: 'Cancel indexing'),
               onPressed: onCancel,
             ),
           ),

@@ -47,7 +47,7 @@ export class FilterBar extends HTMLElement {
   readonly #dir = h("button", { type: "button", class: "filter-dir" });
   readonly #busy = h("span", { class: "busy", role: "status", "aria-label": "Indexing cloud" });
   readonly #cancel = h("button", { type: "button", class: "filter-clear", "aria-label": "Cancel indexing" }, "✕");
-  readonly #clear = h("button", { type: "button", class: "filter-clear", "aria-label": "Clear filters" }, "🧹");
+  readonly #clear = h("button", { type: "button", class: "filter-clear", "aria-label": "Clear filters", title: "Reset" }, "🧹");
   readonly #ext = child("extension-picker");
   readonly #size = child("size-range");
   readonly #duration = child("duration-range");

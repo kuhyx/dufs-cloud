@@ -61,9 +61,19 @@ class ExtensionPicker extends StatelessWidget {
   Widget _chip(String ext, bool included, bool excluded, ColorScheme scheme) {
     return ActionChip(
       avatar: included
-          ? Icon(Icons.check, size: 18, color: scheme.primary)
+          ? Icon(
+              Icons.check,
+              size: 18,
+              color: scheme.primary,
+              semanticLabel: 'Included',
+            )
           : excluded
-          ? Icon(Icons.close, size: 18, color: scheme.error)
+          ? Icon(
+              Icons.close,
+              size: 18,
+              color: scheme.error,
+              semanticLabel: 'Excluded',
+            )
           : null,
       label: Text(ext),
       backgroundColor: excluded

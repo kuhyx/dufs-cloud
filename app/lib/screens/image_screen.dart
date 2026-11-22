@@ -44,6 +44,7 @@ class ImageScreen extends StatelessWidget {
               Icons.broken_image,
               size: 64,
               color: AppViewerColors.muted,
+              semanticLabel: 'Broken image',
             ),
           ),
         ),

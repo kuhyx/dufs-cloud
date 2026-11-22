@@ -31,7 +31,9 @@ function painted(root: ParentNode): string[] {
     }
   }
   for (const el of root.querySelectorAll("[placeholder], [title]")) {
-    out.push(el.getAttribute("placeholder") ?? "", el.getAttribute("title") ?? "");
+    const title = el.getAttribute("title") ?? "";
+    // textgate's one-word tooltip exception: a single title word may show.
+    out.push(el.getAttribute("placeholder") ?? "", /^[^\s.!?,;:]{1,20}$/.test(title) ? "" : title);
   }
   for (const el of root.querySelectorAll<HTMLInputElement>("input[type=button], input[type=submit]")) {
     out.push(el.value);

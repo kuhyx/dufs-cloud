@@ -113,7 +113,7 @@ class _BrowserScreenState extends State<BrowserScreen>
           ? null
           : FloatingActionButton(
               onPressed: busy ? null : upload,
-              child: const Icon(Icons.upload),
+              child: const Icon(Icons.upload, semanticLabel: 'Upload'),
             ),
       body: Column(
         children: [

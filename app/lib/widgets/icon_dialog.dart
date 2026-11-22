@@ -68,7 +68,10 @@ Future<String?> askName(
         controller: controller,
         autofocus: true,
         decoration: const InputDecoration(
-          prefixIcon: Icon(Icons.drive_file_rename_outline),
+          prefixIcon: Icon(
+            Icons.drive_file_rename_outline,
+            semanticLabel: 'Rename',
+          ),
         ),
         onSubmitted: (t) => Navigator.of(ctx).pop(t.trim()),
       ),

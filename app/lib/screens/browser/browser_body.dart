@@ -211,7 +211,7 @@ mixin BrowserBody on BrowserOpener {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.drive_file_move, size: 18),
+            const Icon(Icons.drive_file_move, size: 18, semanticLabel: 'Move'),
             const SizedBox(width: 8),
             Text('$count', key: const Key('drag-count')),
           ],

@@ -111,7 +111,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       controller: controller,
       keyboardType: url ? TextInputType.url : null,
       obscureText: obscure,
-      decoration: InputDecoration(prefixIcon: Icon(icon)),
+      decoration: InputDecoration(
+        prefixIcon: Icon(icon, semanticLabel: spoken),
+      ),
     ),
   );
 }

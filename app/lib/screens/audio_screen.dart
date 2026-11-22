@@ -146,7 +146,7 @@ class _Controls extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.audiotrack, size: 96),
+          const Icon(Icons.audiotrack, size: 96, semanticLabel: 'Audio'),
           const SizedBox(height: 24),
           Slider(
             value: positionMs.toDouble(),
@@ -157,7 +157,10 @@ class _Controls extends StatelessWidget {
           const SizedBox(height: 8),
           IconButton(
             iconSize: 56,
-            icon: Icon(playing ? Icons.pause_circle : Icons.play_circle),
+            icon: Icon(
+              playing ? Icons.pause_circle : Icons.play_circle,
+              semanticLabel: playing ? 'Pause' : 'Play',
+            ),
             onPressed: onToggle,
           ),
         ],

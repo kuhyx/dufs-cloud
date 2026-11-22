@@ -116,7 +116,6 @@ class MainActivity : FlutterActivity() {
     }
 
     // ---- Downloads -------------------------------------------------------
-
     // Copies [temp] into the public Download/ collection through MediaStore
     // (no storage permission needed from API 29) and deletes the temp file.
     // MediaStore renames on collision ("x (1).bin"), so the display name and
@@ -190,7 +189,6 @@ class MainActivity : FlutterActivity() {
     }
 
     // ---- Uploads ---------------------------------------------------------
-
     private fun pickFiles(result: MethodChannel.Result) {
         if (pendingPick != null) {
             result.error("busy", "a pick is already open", null)

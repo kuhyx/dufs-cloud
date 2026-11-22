@@ -20,6 +20,12 @@ List<String> paintedStrings(WidgetTester tester) {
   for (final e in find.byType(Tooltip).evaluate()) {
     // A tooltip under TooltipVisibility(false) never paints.
     if (!TooltipVisibility.of(e)) continue;
+    // textgate's one-word tooltip exception: a single word may show.
+    if (RegExp(
+      r'^[^\s.!?,;:]{1,20}$',
+    ).hasMatch((e.widget as Tooltip).message ?? '')) {
+      continue;
+    }
     final m = (e.widget as Tooltip).message;
     if (m != null && m.isNotEmpty) out.add(m);
   }
