@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:dufs_client/services/app_player.dart';
 import 'package:dufs_client/services/dufs_client.dart';
+import 'package:dufs_client/services/playback_tracker.dart';
 import 'package:dufs_client/ui/theme.dart';
 import 'package:dufs_client/util/subtitle_track.dart';
 import 'package:dufs_client/widgets/cue.dart';
+import 'package:dufs_client/widgets/playback_overlay.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Full-screen video player streaming over authenticated HTTP (with seeking
@@ -14,10 +16,12 @@ import 'package:material_ui/material_ui.dart';
 /// library's embedded ASS subtitle tracks render with their original styling
 /// and can be switched at runtime.
 class VideoScreen extends StatefulWidget {
-  /// Creates a player for [path] using [client].
+  /// Creates a player for [path] using [client], remembering where it was
+  /// left off under [progressPath].
   const VideoScreen({
     required this.client,
     required this.path,
+    required this.progressPath,
     required this.title,
     this.playerFactory,
     super.key,
@@ -26,8 +30,11 @@ class VideoScreen extends StatefulWidget {
   /// The dufs client (supplies the URL and auth headers).
   final DufsClient client;
 
-  /// Absolute cloud path of the video.
+  /// Absolute cloud path of the stream played (may be a proxy remux).
   final String path;
+
+  /// The original file's cloud path, which playback progress is keyed on.
+  final String progressPath;
 
   /// Title shown in the app bar.
   final String title;
@@ -41,6 +48,7 @@ class VideoScreen extends StatefulWidget {
 
 class _VideoScreenState extends State<VideoScreen> {
   AppPlayer? _player;
+  PlaybackTracker? _tracker;
   StreamSubscription<List<SubtitleTrackInfo>>? _tracksSub;
   List<SubtitleTrackInfo> _tracks = const [];
   SubtitleTrackInfo? _selected;
@@ -59,6 +67,11 @@ class _VideoScreenState extends State<VideoScreen> {
 
   Future<void> _init() async {
     final player = (widget.playerFactory ?? MediaKitPlayer.new)();
+    final tracker = _tracker = PlaybackTracker(
+      client: widget.client,
+      progressPath: widget.progressPath,
+      player: player,
+    )..start();
     try {
       _tracksSub = player.subtitleTracks.listen(_onTracks);
       await player.open(
@@ -71,6 +84,7 @@ class _VideoScreenState extends State<VideoScreen> {
       }
       setState(() => _player = player);
     } on Exception catch (e) {
+      tracker.dispose();
       await player.dispose();
       if (mounted) setState(() => _error = '$e');
     }
@@ -100,6 +114,8 @@ class _VideoScreenState extends State<VideoScreen> {
   @override
   void dispose() {
     unawaited(_tracksSub?.cancel());
+    // Before the player goes: the tracker saves the spot it holds right now.
+    _tracker?.dispose();
     unawaited(_player?.dispose());
     super.dispose();
   }
@@ -165,7 +181,7 @@ class _VideoScreenState extends State<VideoScreen> {
             ? ErrorState(spoken: 'Could not play: $_error')
             : player == null
             ? const CircularProgressIndicator()
-            : player.buildSurface(),
+            : PlaybackOverlay(tracker: _tracker!, child: player.buildSurface()),
       ),
     );
   }

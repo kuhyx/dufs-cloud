@@ -5,8 +5,8 @@ import 'package:dufs_client/services/dufs_client.dart';
 /// Names never included in the whole-cloud index: the app shell, the
 /// thumbnail/proxy mirrors (`.thumbs`/`.proxies` — descending them would
 /// double the walk and flood results with a thumbnail/proxy per video), the
-/// metadata index, and the KeePass data (sensitive and noise in a media
-/// filter).
+/// metadata index, the playback progress files (`.progress`), and the
+/// KeePass data (sensitive and noise in a media filter).
 const Set<String> skipNames = {
   'index.html',
   'assets',
@@ -16,6 +16,7 @@ const Set<String> skipNames = {
   '_thumbs',
   '.meta',
   '.proxies',
+  '.progress',
   'Keepass',
 };
 

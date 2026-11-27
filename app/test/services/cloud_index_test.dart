@@ -56,6 +56,7 @@ void main() {
           '/': [
             ('Media', true),
             ('.thumbs', true),
+            ('.progress', true),
             ('Keepass', true),
             ('root.txt', false),
           ],
@@ -68,6 +69,9 @@ void main() {
           containsAll(<String>['/root.txt', '/Media', '/Media/pic.jpg']),
         );
         expect(paths, isNot(contains('/.thumbs')));
+        // Playback progress files are app data, not media.
+        expect(paths, isNot(contains('/.progress')));
+        expect(seen, isNot(contains('/.progress')));
         expect(paths, isNot(contains('/Keepass')));
         expect(paths, isNot(contains('/Media/assets')));
         // Skip-named dirs are never descended into.

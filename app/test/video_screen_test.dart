@@ -8,13 +8,15 @@ import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_app_player.dart';
 import 'support/finders.dart';
+import 'support/progress_server.dart';
 
-DufsClient _client() =>
-    DufsClient(baseUrl: 'https://host', username: 'u', password: 'p');
+/// Answers 404 to the progress read and records writes, never the network.
+DufsClient _client() => ProgressServer().client;
 
 VideoScreen _screen(FakeAppPlayer player) => VideoScreen(
   client: _client(),
   path: '/clip.mkv',
+  progressPath: '/clip.mkv',
   title: 'clip.mkv',
   playerFactory: () => player,
 );

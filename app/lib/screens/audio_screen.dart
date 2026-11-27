@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:dufs_client/services/app_player.dart';
 import 'package:dufs_client/services/dufs_client.dart';
+import 'package:dufs_client/services/playback_tracker.dart';
 import 'package:dufs_client/widgets/cue.dart';
+import 'package:dufs_client/widgets/playback_overlay.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Full-screen audio player streaming over authenticated HTTP.
@@ -11,10 +13,12 @@ import 'package:material_ui/material_ui.dart';
 /// (libmpv) rather than two. No video output is attached — audio needs no
 /// texture.
 class AudioScreen extends StatefulWidget {
-  /// Creates a player for [path] using [client].
+  /// Creates a player for [path] using [client], remembering where it was
+  /// left off under [progressPath].
   const AudioScreen({
     required this.client,
     required this.path,
+    required this.progressPath,
     required this.title,
     this.playerFactory,
     super.key,
@@ -25,6 +29,9 @@ class AudioScreen extends StatefulWidget {
 
   /// Absolute cloud path of the audio file.
   final String path;
+
+  /// The original file's cloud path, which playback progress is keyed on.
+  final String progressPath;
 
   /// Title shown in the app bar.
   final String title;
@@ -38,6 +45,7 @@ class AudioScreen extends StatefulWidget {
 
 class _AudioScreenState extends State<AudioScreen> {
   AppPlayer? _audio;
+  PlaybackTracker? _tracker;
   final List<StreamSubscription<void>> _subs = [];
   Duration _position = Duration.zero;
   Duration _duration = Duration.zero;
@@ -53,6 +61,11 @@ class _AudioScreenState extends State<AudioScreen> {
   Future<void> _init() async {
     final player =
         (widget.playerFactory ?? () => MediaKitPlayer(attachVideo: false))();
+    final tracker = _tracker = PlaybackTracker(
+      client: widget.client,
+      progressPath: widget.progressPath,
+      player: player,
+    )..start();
     try {
       _subs
         ..add(player.position.listen((p) => _set(() => _position = p)))
@@ -68,6 +81,7 @@ class _AudioScreenState extends State<AudioScreen> {
       }
       setState(() => _audio = player);
     } on Exception catch (e) {
+      tracker.dispose();
       await player.dispose();
       if (mounted) setState(() => _error = '$e');
     }
@@ -82,6 +96,8 @@ class _AudioScreenState extends State<AudioScreen> {
     for (final sub in _subs) {
       unawaited(sub.cancel());
     }
+    // Before the player goes: the tracker saves the spot it holds right now.
+    _tracker?.dispose();
     unawaited(_audio?.dispose());
     super.dispose();
   }
@@ -103,14 +119,17 @@ class _AudioScreenState extends State<AudioScreen> {
             ? ErrorState(spoken: 'Could not play: $_error')
             : audio == null
             ? const CircularProgressIndicator()
-            : _Controls(
-                position: _position,
-                duration: _duration,
-                playing: _playing,
-                fmt: _fmt,
-                onSeek: (to) => unawaited(audio.seek(to)),
-                onToggle: () =>
-                    unawaited(_playing ? audio.pause() : audio.play()),
+            : PlaybackOverlay(
+                tracker: _tracker!,
+                child: _Controls(
+                  position: _position,
+                  duration: _duration,
+                  playing: _playing,
+                  fmt: _fmt,
+                  onSeek: (to) => unawaited(audio.seek(to)),
+                  onToggle: () =>
+                      unawaited(_playing ? audio.pause() : audio.play()),
+                ),
               ),
       ),
     );

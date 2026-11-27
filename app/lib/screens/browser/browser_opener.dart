@@ -40,6 +40,8 @@ mixin BrowserOpener on BrowserBatch {
           builder: (_) => VideoScreen(
             client: client,
             path: playbackPath,
+            // Progress is keyed on the original, as on the web client.
+            progressPath: entry.path,
             title: entry.name,
           ),
         ),
@@ -47,8 +49,12 @@ mixin BrowserOpener on BrowserBatch {
     } else if (entry.isAudio) {
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) =>
-              AudioScreen(client: client, path: entry.path, title: entry.name),
+          builder: (_) => AudioScreen(
+            client: client,
+            path: entry.path,
+            progressPath: entry.path,
+            title: entry.name,
+          ),
         ),
       );
     } else if (entry.isPdf) {

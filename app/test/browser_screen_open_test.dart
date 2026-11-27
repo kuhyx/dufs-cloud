@@ -109,6 +109,8 @@ void main() {
     // it wins over both the original and the browser `.mp4` proxy.
     final videoScreen = tester.widget<VideoScreen>(find.byType(VideoScreen));
     expect(videoScreen.path, '/.proxies/clip.mp4.app.mkv');
+    // Progress stays keyed on the original, shared with the web client.
+    expect(videoScreen.progressPath, '/clip.mp4');
   });
 
   testWidgets('opening audio pushes the audio screen', (tester) async {
@@ -124,7 +126,10 @@ void main() {
     await tester.tap(find.text('song.mp3'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.byType(AudioScreen), findsOneWidget);
+    expect(
+      tester.widget<AudioScreen>(find.byType(AudioScreen)).progressPath,
+      '/song.mp3',
+    );
   });
 
   testWidgets('opening a PDF pushes the PDF screen', (tester) async {
