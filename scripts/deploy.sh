@@ -27,6 +27,7 @@ readonly DUFS_URL="${DUFS_URL:-http://127.0.0.1:5000/}"
 readonly PKG="com.kuhy.dufs_client"
 readonly SERIAL="${ADB_SERIAL:-23181JEGR08034}"
 readonly PHONE_DEPLOY="${PHONE_DEPLOY:-$HOME/.claude/scripts/phone_deploy.sh}"
+readonly PHONE_VD="${PHONE_VD:-$HOME/.claude/scripts/phone_vd.sh}"
 # Ship's PATH puts an old nvm node first; the system (pacman) node is the one
 # kept at CI's pin, so the web build runs with it first on PATH.
 readonly NODE_BIN_DIR="${NODE_BIN_DIR:-/usr/bin}"
@@ -89,6 +90,19 @@ deploy_web() {
 	check_web "$root"
 }
 
+# EXIT trap of a phone deploy: close the virtual display the install stage
+# launched the app on, which drops the package lease. Left open, it held the
+# lease for minutes and the next deploy failed with exit 40. Runs on failure
+# too; a deploy that cannot close it fails, since the lease blocks the next.
+close_display() {
+	local rc=$?
+	if ! "$PHONE_VD" stop >/dev/null 2>&1; then
+		printf '[deploy] FAIL: virtual display not closed; %s stays leased\n' "$PKG" >&2
+		((rc != 0)) || rc=1
+	fi
+	exit "$rc"
+}
+
 phone_now() { adb -s "$SERIAL" shell date "'+%Y-%m-%d %H:%M:%S'" | tr -d '\r'; }
 
 deploy_phone() {
@@ -96,6 +110,10 @@ deploy_phone() {
 	start="$(phone_now)" || die "phone $SERIAL unreachable"
 	[[ -n $start ]] || die "phone $SERIAL gave no clock"
 	log "phone: release build + install ($PKG on $SERIAL)"
+	# One lease owner for every stage and the cleanup: without a claude
+	# session above it, phone_deploy takes a new owner per process.
+	export PHONE_LEASE_OWNER="${PHONE_LEASE_OWNER:-dufs-deploy:$$}"
+	trap close_display EXIT
 	# Staged, never one-shot: a one-shot run is one multi-ABI `flutter build
 	# apk` holding a build slot for minutes (perf.heavybuild). Each stage
 	# takes the build lock alone and builds the Pixel's ABI only.

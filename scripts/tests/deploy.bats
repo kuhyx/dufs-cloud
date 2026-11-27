@@ -55,11 +55,18 @@ EOF
 	cat >"${TMP}/bin/phone_deploy" <<'EOF'
 #!/bin/bash
 echo "$*" >>"${HOME}/phone_deploy.log"
+echo "${PHONE_LEASE_OWNER:-unset}" >>"${HOME}/owners.log"
 exit "${STUB_PHONE_RC:-0}"
+EOF
+	cat >"${TMP}/bin/phone_vd" <<'EOF'
+#!/bin/bash
+echo "$* ${PHONE_LEASE_OWNER:-unset}" >>"${HOME}/phone_vd.log"
+exit "${STUB_VD_RC:-0}"
 EOF
 	chmod +x "${TMP}/bin/"*
 	export PATH="${TMP}/bin:${PATH}"
 	export PHONE_DEPLOY="${TMP}/bin/phone_deploy"
+	export PHONE_VD="${TMP}/bin/phone_vd"
 }
 
 teardown() {
@@ -165,4 +172,27 @@ teardown() {
 	STUB_DUFS_DOWN=1 run bash "${REPO}/scripts/deploy.sh"
 	[ "$status" -ne 0 ]
 	[ ! -f "${HOME}/phone_deploy.log" ]
+}
+
+# A deploy left the app on its virtual display, holding the package lease for
+# minutes, and every stage leased under a different owner: the next deploy
+# waited 120 s and failed with exit 40 (2026-11-27).
+@test "phone: every stage leases as one owner, and the display is closed after" {
+	run bash "${REPO}/scripts/deploy.sh" phone
+	[ "$status" -eq 0 ]
+	[ "$(sort -u "${HOME}/owners.log" | wc -l)" -eq 1 ]
+	[ "$(head -1 "${HOME}/owners.log")" != unset ]
+	[ "$(cat "${HOME}/phone_vd.log")" = "stop $(head -1 "${HOME}/owners.log")" ]
+}
+
+@test "phone: a failed stage still closes the display" {
+	STUB_PHONE_RC=34 run bash "${REPO}/scripts/deploy.sh" phone
+	[ "$status" -ne 0 ]
+	grep -q '^stop ' "${HOME}/phone_vd.log"
+}
+
+@test "phone: a display that will not close fails the deploy loudly" {
+	STUB_VD_RC=1 run bash "${REPO}/scripts/deploy.sh" phone
+	[ "$status" -ne 0 ]
+	[[ $output == *"lease"* ]]
 }
