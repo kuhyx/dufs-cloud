@@ -97,4 +97,16 @@ void main() {
   });
 
   test('default player tolerates a missing platform side', finishLongRun);
+
+  test('default player tolerates a failing platform side', () async {
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    const channel = MethodChannel('com.kuhy.dufs_client/completion');
+    messenger.setMockMethodCallHandler(
+      channel,
+      (call) async => throw PlatformException(code: 'no-audio'),
+    );
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    await finishLongRun();
+  });
 }
