@@ -13,7 +13,14 @@ setup() {
 	# The stub records its argv and cwd, and sleeps STUB_SLEEP seconds.
 	cat >"${TMP}/bin/flutter" <<'EOF'
 #!/bin/bash
+# STUB_QUEUE: seconds "waiting" for the board's build lock, as the shim
+# reports it on stderr before the real flutter starts.
+if [[ -n ${STUB_QUEUE:-} ]]; then
+	echo "waiting for build lock held by other-card (flutter test); 1 ahead" >&2
+	sleep "${STUB_QUEUE}"
+fi
 printf '%s\n' "$PWD" "$*" >"${STUB_LOG}"
+echo "[  +12 ms] executing: flutter build"
 sleep "${STUB_SLEEP:-0}"
 exit "${STUB_RC:-0}"
 EOF
@@ -29,14 +36,14 @@ run_build() { run bash "${TMP}/repo/scripts/build_apk.sh" "$@"; }
 	run_build emulator
 	[ "$status" -eq 0 ]
 	[ "$(sed -n 1p "${STUB_LOG}")" = "${TMP}/repo/app" ]
-	[ "$(sed -n 2p "${STUB_LOG}")" = "build apk --release --target-platform android-x64" ]
+	[ "$(sed -n 2p "${STUB_LOG}")" = "--verbose build apk --release --target-platform android-x64" ]
 	[[ "$output" == *"[build_apk] emulator: "*" s"* ]]
 }
 
 @test "pixel builds the arm64 ABI only" {
 	run_build pixel
 	[ "$status" -eq 0 ]
-	[ "$(sed -n 2p "${STUB_LOG}")" = "build apk --release --target-platform android-arm64" ]
+	[ "$(sed -n 2p "${STUB_LOG}")" = "--verbose build apk --release --target-platform android-arm64" ]
 }
 
 @test "an unknown or missing target is a usage error and builds nothing" {
@@ -57,6 +64,26 @@ run_build() { run bash "${TMP}/repo/scripts/build_apk.sh" "$@"; }
 	BUILD_BUDGET_SEC=0 STUB_SLEEP=1 run_build emulator
 	[ "$status" -eq 3 ]
 	[[ "$output" == *"over the 0 s budget"* ]]
+}
+
+# The 60 s budget is the build-slot hold; time queued behind other builds on
+# the machine-wide lock is not the build's (C15 failed: 81 s, 3 ahead).
+@test "time waiting for the build lock does not count against the budget" {
+	BUILD_BUDGET_SEC=1 STUB_QUEUE=3 run_build emulator
+	[ "$status" -eq 0 ]
+	[[ "$output" == *"[build_apk] emulator: "?" s (queued "[34]" s)"* ]]
+}
+
+@test "a slow build after a queue still fails the budget" {
+	BUILD_BUDGET_SEC=1 STUB_QUEUE=2 STUB_SLEEP=3 run_build emulator
+	[ "$status" -eq 3 ]
+}
+
+@test "the full build log is kept and its tail shown on failure" {
+	STUB_RC=1 run_build pixel
+	[ "$status" -eq 1 ]
+	[[ "$output" == *"executing: flutter build"* ]]
+	grep -q "executing: flutter build" "${TMP}/repo/app/build/build_apk.log"
 }
 
 # Bug-class gate: local commands and docs must not run a multi-ABI
