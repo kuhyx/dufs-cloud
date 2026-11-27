@@ -44,16 +44,19 @@ void progressScreenCases(
   required String progressFile,
   required String title,
 }) {
-  testWidgets('resumes at the saved spot once the duration is known', (
-    tester,
-  ) async {
+  testWidgets('opens at the saved spot and never seeks to it', (tester) async {
     final server = ProgressServer(saved: _saved125);
     final player = await _open(tester, server, build);
     expect(server.gets, contains(progressFile));
-    expect(player.seeks, isEmpty);
+    expect(player.starts, [_s(125.3)]);
     player.emitDuration(_s(600));
     await tester.pumpAndSettle();
-    expect(player.seeks, [_s(125.3)]);
+    expect(player.seeks, isEmpty);
+  });
+
+  testWidgets('opens at 0 when nothing is saved', (tester) async {
+    final player = await _open(tester, ProgressServer(), build);
+    expect(player.starts, [Duration.zero]);
   });
 
   testWidgets('saves the spot when the screen is left', (tester) async {

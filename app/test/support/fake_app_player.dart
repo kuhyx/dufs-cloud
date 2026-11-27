@@ -19,6 +19,9 @@ class FakeAppPlayer implements AppPlayer {
   /// Paths opened, in order.
   final List<Uri> opened = [];
 
+  /// The start spot passed to each [open], in order.
+  final List<Duration> starts = [];
+
   /// Headers passed to the most recent [open].
   Map<String, String>? headers;
 
@@ -52,10 +55,15 @@ class FakeAppPlayer implements AppPlayer {
   void emitPlaying({required bool value}) => _playing.add(value);
 
   @override
-  Future<void> open(Uri uri, Map<String, String> headers) async {
+  Future<void> open(
+    Uri uri,
+    Map<String, String> headers, {
+    Duration start = Duration.zero,
+  }) async {
     if (openGate != null) await openGate!.future;
     if (failOpen) throw Exception('boom');
     opened.add(uri);
+    starts.add(start);
     this.headers = headers;
   }
 

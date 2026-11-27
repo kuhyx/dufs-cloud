@@ -17,8 +17,15 @@ typedef AppPlayerFactory = AppPlayer Function();
 /// A video player able to stream authenticated HTTP and switch between the
 /// subtitle tracks embedded in the file.
 abstract class AppPlayer {
-  /// Starts playing [uri], sending [headers] (dufs Basic auth) with it.
-  Future<void> open(Uri uri, Map<String, String> headers);
+  /// Starts playing [uri] at [start], sending [headers] (dufs Basic auth)
+  /// with it. Resuming goes through [start], never a [seek] after open: on
+  /// Android that seek races media_kit's surface setup, and libmpv then
+  /// replays everything from the keyframe before it at the end of the file.
+  Future<void> open(
+    Uri uri,
+    Map<String, String> headers, {
+    Duration start = Duration.zero,
+  });
 
   /// Emits the file's embedded subtitle tracks as they are demuxed.
   ///
@@ -86,9 +93,39 @@ class MediaKitPlayer implements AppPlayer {
   late final Player _player;
   late final VideoController _controller;
 
+  /// libmpv options set before every open.
+  ///
+  /// `demuxer-seekable-cache=no`: on Android, media_kit attaches the video
+  /// surface after playback starts and then seeks to the current spot. That
+  /// seek, served from the demuxer cache right after the track refresh, made
+  /// the libmpv bundled for Android replay everything from the keyframe
+  /// before it once the file ended (the Pixel's player jumped 149.9 -> 116.7,
+  /// or back to 0 for a file played from the start).
+  static const mpvOptions = {'demuxer-seekable-cache': 'no'};
+
   @override
-  Future<void> open(Uri uri, Map<String, String> headers) =>
-      _player.open(Media(uri.toString(), httpHeaders: headers));
+  Future<void> open(
+    Uri uri,
+    Map<String, String> headers, {
+    Duration start = Duration.zero,
+  }) async {
+    final native = _player.platform! as NativePlayer;
+    for (final MapEntry(:key, :value) in mpvOptions.entries) {
+      await native.setProperty(key, value);
+    }
+    await _player.open(
+      Media(
+        uri.toString(),
+        httpHeaders: headers,
+        start: start > Duration.zero ? start : null,
+      ),
+    );
+  }
+
+  /// Reads libmpv property [name] (tests check [mpvOptions] took effect).
+  @visibleForTesting
+  Future<String> mpvProperty(String name) =>
+      (_player.platform! as NativePlayer).getProperty(name);
 
   @override
   Stream<List<SubtitleTrackInfo>> get subtitleTracks =>

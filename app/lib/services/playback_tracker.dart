@@ -7,7 +7,8 @@ import 'package:dufs_client/services/playback_progress.dart';
 import 'package:flutter/widgets.dart';
 
 /// Remembers where a file was left off, for both the video and the audio
-/// screen: resumes there once on open and saves the spot while it plays.
+/// screen: [resumeAt] gives the spot to open at, and the spot is saved while
+/// it plays.
 ///
 /// Works only through [AppPlayer]'s streams and `seek`. Seeks made inside
 /// media_kit's own video controls never pass through [AppPlayer], so a user
@@ -32,6 +33,10 @@ class PlaybackTracker with WidgetsBindingObserver {
   /// How long the warning glyph stays up after a failed save.
   static const flashFor = Duration(milliseconds: 1500);
 
+  /// How long opening waits for the saved spot before starting at 0, so a
+  /// slow server never holds the player.
+  static const readWait = Duration(seconds: 3);
+
   /// A position change bigger than this between two reports is a seek.
   static const _jump = Duration(seconds: 2);
 
@@ -53,26 +58,25 @@ class PlaybackTracker with WidgetsBindingObserver {
   final ValueNotifier<bool> warning = ValueNotifier<bool>(false);
 
   final List<StreamSubscription<Object?>> _subs = [];
-  Future<PlaybackProgress?>? _saved;
+  late final Future<PlaybackProgress?> _saved;
   Timer? _tick;
   Timer? _seekSave;
   Timer? _flash;
   Duration _position = Duration.zero;
   Duration _duration = Duration.zero;
   bool _playing = false;
-  bool _resumeArmed = false;
   bool _disposed = false;
   Duration? _resumeJump;
   PlaybackProgress? _lastWritten;
 
-  /// Reads the saved spot and starts listening to the player. Call before
-  /// `open` so the first duration report is not missed.
+  /// Starts reading the saved spot and listening to the player. Call before
+  /// `open` so the first reports are not missed.
   void start() {
     WidgetsBinding.instance.addObserver(this);
     _saved = client.readProgress(progressPath);
     _subs.addAll([
       player.position.listen(_onPosition),
-      player.duration.listen(_onDuration),
+      player.duration.listen((d) => _duration = d),
       player.playing.listen(_onPlaying),
     ]);
     _tick = Timer.periodic(saveEvery, (_) {
@@ -95,21 +99,17 @@ class PlaybackTracker with WidgetsBindingObserver {
     _seekSave = Timer(seekSettle, () => unawaited(_save()));
   }
 
-  void _onDuration(Duration duration) {
-    _duration = duration;
-    // libmpv drops a seek issued before it knows the duration.
-    if (_resumeArmed || duration <= Duration.zero) return;
-    _resumeArmed = true;
-    unawaited(_resume());
-  }
-
-  Future<void> _resume() async {
-    final saved = await _saved;
+  /// The spot to open the file at: the saved one, or 0 when there is none,
+  /// it is finished, or the read takes longer than [readWait]. The player
+  /// opens there instead of seeking (see `AppPlayer.open`).
+  Future<Duration> resumeAt() async {
+    final saved = await _saved.timeout(readWait, onTimeout: () => null);
     final target = resumeTarget(saved);
-    if (_disposed || target == Duration.zero) return;
-    _resumeJump = target;
-    _lastWritten = saved;
-    await player.seek(target);
+    if (target > Duration.zero) {
+      _resumeJump = target;
+      _lastWritten = saved;
+    }
+    return target;
   }
 
   void _onPlaying(bool playing) {

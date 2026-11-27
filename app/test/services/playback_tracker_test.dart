@@ -11,46 +11,55 @@ const _saved125 = '{"positionSec":125.3,"durationSec":600,"updatedAt":1}';
 
 void main() {
   group('resume', () {
-    testWidgets('seeks once, after the first non-zero duration', (
+    testWidgets('hands back the saved spot and never seeks to it', (
       tester,
     ) async {
       final server = ProgressServer(saved: _saved125);
       final (tracker, player) = startTracker(server);
-      await settle(tester);
+      expect(await tracker.resumeAt(), secs(125.3));
       expect(server.gets, ['/.progress/Media/a%20b.mp4.json']);
 
-      player.emitDuration(Duration.zero);
+      // Seeking once the duration is known raced media_kit's Android surface
+      // setup, and libmpv then replayed the tail at the end of the file.
+      player
+        ..emitDuration(secs(600))
+        ..emitDuration(secs(600.5));
       await settle(tester);
       expect(player.seeks, isEmpty);
 
-      player.emitDuration(secs(600));
-      await settle(tester);
-      player.emitDuration(secs(600.5));
-      await settle(tester);
-      expect(player.seeks, [secs(125.3)]);
-
-      // The resume jump itself is not a user seek: nothing is written back.
+      // Opening there is not a user seek: nothing is written back.
       player.emitPosition(secs(125.3));
       await tester.pump(PlaybackTracker.seekSettle * 2);
       expect(server.puts, isEmpty);
       tracker.dispose();
     });
 
-    testWidgets('waits for a slow read that lands after the duration', (
-      tester,
-    ) async {
+    testWidgets('waits for a slow read', (tester) async {
       final server = ProgressServer(saved: _saved125)..readGate = Completer();
-      final (tracker, player) = startTracker(server);
-      player.emitDuration(secs(600));
-      await settle(tester);
-      expect(player.seeks, isEmpty);
+      final (tracker, _) = startTracker(server);
+      Duration? at;
+      unawaited(tracker.resumeAt().then((d) => at = d));
+      await tester.pump(PlaybackTracker.readWait ~/ 2);
+      expect(at, isNull);
       server.readGate!.complete();
       await settle(tester);
-      expect(player.seeks, [secs(125.3)]);
+      expect(at, secs(125.3));
       tracker.dispose();
     });
 
-    testWidgets('no saved, finished or unreadable progress: no seek', (
+    testWidgets('a read slower than readWait starts at 0', (tester) async {
+      final server = ProgressServer(saved: _saved125)..readGate = Completer();
+      final (tracker, _) = startTracker(server);
+      Duration? at;
+      unawaited(tracker.resumeAt().then((d) => at = d));
+      await tester.pump(PlaybackTracker.readWait);
+      expect(at, Duration.zero);
+      server.readGate!.complete();
+      await settle(tester);
+      tracker.dispose();
+    });
+
+    testWidgets('no saved, finished or unreadable progress: start at 0', (
       tester,
     ) async {
       for (final saved in [
@@ -59,22 +68,12 @@ void main() {
         'garbage',
       ]) {
         final (tracker, player) = startTracker(ProgressServer(saved: saved));
+        expect(await tracker.resumeAt(), Duration.zero, reason: '$saved');
         player.emitDuration(secs(600));
         await settle(tester);
         expect(player.seeks, isEmpty, reason: '$saved');
         tracker.dispose();
       }
-    });
-
-    testWidgets('closed before the read lands: no seek', (tester) async {
-      final server = ProgressServer(saved: _saved125)..readGate = Completer();
-      final (tracker, player) = startTracker(server);
-      player.emitDuration(secs(600));
-      await settle(tester);
-      tracker.dispose();
-      server.readGate!.complete();
-      await settle(tester);
-      expect(player.seeks, isEmpty);
     });
   });
 

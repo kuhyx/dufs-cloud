@@ -74,6 +74,7 @@ class _AudioScreenState extends State<AudioScreen> {
       await player.open(
         widget.client.fileUri(widget.path),
         widget.client.authHeaders,
+        start: await tracker.resumeAt(),
       );
       if (!mounted) {
         await player.dispose();

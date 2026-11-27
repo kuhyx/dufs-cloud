@@ -107,6 +107,19 @@ void main() {
       },
     );
 
+    test('opens at the given start with the seekable cache off', () async {
+      final player = MediaKitPlayer(attachVideo: false);
+      await player.open(
+        Uri.parse('http://127.0.0.1:1/clip.mkv'),
+        const {},
+        start: const Duration(seconds: 130),
+      );
+      // A seek served from the cache made Android's libmpv replay the tail
+      // of the file at its end (part 5358da24-0, C8).
+      expect(await player.mpvProperty('demuxer-seekable-cache'), 'no');
+      await player.dispose();
+    });
+
     test('builds a video surface from the attached output', () {
       // Not disposed: tearing down an attached video output also waits on the
       // texture platform channel. The player dies with the test isolate.
