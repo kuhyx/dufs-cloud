@@ -27,8 +27,8 @@ import java.util.concurrent.Executors
 //    Pull-based reads give natural backpressure and avoid the whole-file copy
 //    into cache that file_picker does before it returns (a 1 GB video meant
 //    40 s of nothing on screen).
-//
 // Disk work runs on a single background thread; results hop back to main.
+// phone-slot: not-shared-storage (Download/ only gets write-once user files)
 class MainActivity : FlutterActivity() {
     private val io = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
