@@ -56,11 +56,11 @@ android {
     }
 
     // lintVital re-analyses every plugin module on each release build (about
-    // 28 s of CPU, measured with --profile). It is advisory and the board's
-    // staged phone_deploy already skips it; keeping it pushed local release
-    // builds past the 60 s build-slot budget (scripts/build_apk.sh).
+    // 28 s of CPU, measured with --profile), which pushed local release builds
+    // past the 60 s build-slot budget (scripts/build_apk.sh). CI (CI=true on
+    // GitHub's runners) keeps it as the release lint gate.
     lint {
-        checkReleaseBuilds = false
+        checkReleaseBuilds = System.getenv("CI") == "true"
     }
 
     buildTypes {

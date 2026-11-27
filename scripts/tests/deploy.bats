@@ -116,6 +116,24 @@ teardown() {
 	grep -q "${REPO}/app --release" "${HOME}/phone_deploy.log"
 }
 
+# perf.heavybuild: a one-shot `phone_deploy --release` is one fat multi-ABI
+# `flutter build apk` holding a build slot for minutes. Every call must be a
+# single --stage (each takes the build lock alone and builds the Pixel's ABI).
+@test "phone: phone_deploy runs staged, one build-lock hold per stage" {
+	run bash "${REPO}/scripts/deploy.sh" phone
+	[ "$status" -eq 0 ]
+	stages="$(sed -nE 's/.* --stage ([a-z]+).*/\1/p' "${HOME}/phone_deploy.log" | tr '\n' ' ')"
+	[ "$stages" = "prep kernel aot dart kotlin assemble install " ]
+	[ "$(grep -vc -- '--stage ' "${HOME}/phone_deploy.log")" -eq 0 ]
+}
+
+@test "phone: a failed stage stops the deploy there" {
+	STUB_PHONE_RC=34 run bash "${REPO}/scripts/deploy.sh" phone
+	[ "$status" -ne 0 ]
+	[ "$(wc -l <"${HOME}/phone_deploy.log")" -eq 1 ]
+	[[ "$output" == *"--stage prep exited 34"* ]]
+}
+
 @test "phone: an unreachable phone fails the deploy" {
 	STUB_PHONE_RC=30 run bash "${REPO}/scripts/deploy.sh" phone
 	[ "$status" -ne 0 ]

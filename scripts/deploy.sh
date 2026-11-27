@@ -96,8 +96,14 @@ deploy_phone() {
 	start="$(phone_now)" || die "phone $SERIAL unreachable"
 	[[ -n $start ]] || die "phone $SERIAL gave no clock"
 	log "phone: release build + install ($PKG on $SERIAL)"
-	ADB_SERIAL="$SERIAL" "$PHONE_DEPLOY" "$APP" --release || rc=$?
-	((rc == 0)) || die "phone_deploy.sh exited $rc"
+	# Staged, never one-shot: a one-shot run is one multi-ABI `flutter build
+	# apk` holding a build slot for minutes (perf.heavybuild). Each stage
+	# takes the build lock alone and builds the Pixel's ABI only.
+	local stage
+	for stage in prep kernel aot dart kotlin assemble install; do
+		ADB_SERIAL="$SERIAL" "$PHONE_DEPLOY" "$APP" --release --stage "$stage" || rc=$?
+		((rc == 0)) || die "phone_deploy.sh --stage $stage exited $rc"
+	done
 	updated="$(adb -s "$SERIAL" shell dumpsys package "$PKG" \
 		| sed -nE 's/^[[:space:]]*lastUpdateTime=//p' | head -1 | tr -d '\r')"
 	[[ -n $updated && ! $updated < $start ]] \

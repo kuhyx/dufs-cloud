@@ -7,8 +7,8 @@
 #
 # Why: a plain `flutter build apk --release` compiles the Dart AOT snapshot
 # and native libs once per ABI. The two-ABI build held a machine build slot
-# for 68 s (perf.heavybuild); one ABI measured 52 s. Release lintVital is off
-# in app/android/app/build.gradle.kts for the same reason. CI still builds
+# for 68 s (perf.heavybuild); one ABI measured 52 s. Release lintVital runs
+# only in CI (app/android/app/build.gradle.kts) for the same reason. CI still builds
 # the all-ABI APK on GitHub's runners (.github/workflows/ci.yml).
 #
 # Prints `[build_apk] <target>: <N> s` and exits 3 when the build ran past
