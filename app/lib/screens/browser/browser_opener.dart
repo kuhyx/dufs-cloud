@@ -5,6 +5,7 @@ import 'package:dufs_client/screens/image_screen.dart';
 import 'package:dufs_client/screens/pdf_screen.dart';
 import 'package:dufs_client/screens/text_editor_screen.dart';
 import 'package:dufs_client/screens/video_screen.dart';
+import 'package:dufs_client/services/dufs_client.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Opening an entry in the viewer that matches its type.
@@ -35,26 +36,24 @@ mixin BrowserOpener on BrowserBatch {
       // silent video. It keeps the subtitle tracks, so preferring it loses
       // nothing.
       final playbackPath = metaIndex[entry.path]?.appProxyPath ?? entry.path;
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => VideoScreen(
-            client: client,
-            path: playbackPath,
-            // Progress is keyed on the original, as on the web client.
-            progressPath: entry.path,
-            title: entry.name,
-          ),
+      await _play(
+        client,
+        VideoScreen(
+          client: client,
+          path: playbackPath,
+          // Progress is keyed on the original, as on the web client.
+          progressPath: entry.path,
+          title: entry.name,
         ),
       );
     } else if (entry.isAudio) {
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => AudioScreen(
-            client: client,
-            path: entry.path,
-            progressPath: entry.path,
-            title: entry.name,
-          ),
+      await _play(
+        client,
+        AudioScreen(
+          client: client,
+          path: entry.path,
+          progressPath: entry.path,
+          title: entry.name,
         ),
       );
     } else if (entry.isPdf) {
@@ -77,5 +76,16 @@ mixin BrowserOpener on BrowserBatch {
     } else {
       await download(entry);
     }
+  }
+
+  /// Shows a [player], then lists the folder's markers again. It waits for
+  /// the route to be disposed, not just popped: the player's final save
+  /// starts as its screen is torn down, after the pop, and the listing's
+  /// overlay of in-flight writes only knows a save once it has started.
+  Future<void> _play(DufsClient client, Widget player) async {
+    final route = MaterialPageRoute<void>(builder: (_) => player);
+    await Navigator.of(context).push(route);
+    await route.completed;
+    if (mounted) await loadMarkers(client);
   }
 }

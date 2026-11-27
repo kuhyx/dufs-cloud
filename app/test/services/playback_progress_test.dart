@@ -30,6 +30,9 @@ const _progressXml = '''
 ''';
 
 void main() {
+  // Writes are remembered for the in-flight overlay; start each test clean.
+  setUp(resetRecentProgressWrites);
+
   test('progressFilePath mirrors the original path under /.progress', () {
     expect(progressFilePath('/Media/a b.mp4'), '/.progress/Media/a b.mp4.json');
     expect(

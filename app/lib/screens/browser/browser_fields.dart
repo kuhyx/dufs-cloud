@@ -1,5 +1,6 @@
 import 'package:dufs_client/models/dir_entry.dart';
 import 'package:dufs_client/models/media_meta.dart';
+import 'package:dufs_client/models/playback_progress.dart';
 import 'package:dufs_client/models/transfer_progress.dart';
 import 'package:dufs_client/screens/browser_screen.dart';
 import 'package:dufs_client/services/cloud_index.dart';
@@ -27,6 +28,14 @@ mixin BrowserFields on State<BrowserScreen> {
 
   /// The current folder's entries.
   List<DirEntry> listing = <DirEntry>[];
+
+  /// Saved playback progress of the folder's media, keyed by path, for the
+  /// tile markers. Folder view only: search results never draw them.
+  Map<String, PlaybackProgress> markers = const {};
+
+  /// Bumped per marker request, so a late answer for a folder already left
+  /// (or a request already superseded) is dropped.
+  int markerRun = 0;
 
   /// True while a folder listing is loading.
   bool loading = true;

@@ -5,6 +5,7 @@ import 'package:dufs_client/screens/browser/browser_selection.dart';
 import 'package:dufs_client/screens/settings_screen.dart';
 import 'package:dufs_client/services/cloud_index.dart';
 import 'package:dufs_client/services/dufs_client.dart';
+import 'package:dufs_client/services/playback_progress.dart';
 import 'package:dufs_client/util/cloud_stats.dart';
 import 'package:dufs_client/util/filter_sort.dart';
 import 'package:dufs_client/widgets/filter_sheet.dart';
@@ -45,9 +46,10 @@ mixin BrowserLoading on BrowserSelection {
       final entries = await client.list(path);
       if (!mounted) return;
       setState(() {
-        listing = entries;
+        listing = entries.where((e) => e.path != progressRoot).toList();
         loading = false;
       });
+      unawaited(loadMarkers(client));
     } on Exception catch (e) {
       if (!mounted) return;
       setState(() {
@@ -55,6 +57,23 @@ mixin BrowserLoading on BrowserSelection {
         loading = false;
       });
     }
+  }
+
+  /// Lists the saved progress of the folder on screen for its tile markers.
+  /// Skipped while search or filter results are shown: those never draw
+  /// markers, and would need one listing per folder covered.
+  Future<void> loadMarkers(DufsClient client) async {
+    if (filterActive) return;
+    final run = ++markerRun;
+    final found = await client.listProgress(currentPath);
+    if (!mounted || run != markerRun) return;
+    setState(() => markers = found);
+  }
+
+  /// [loadMarkers] with the current client, when there is one.
+  void reloadMarkers() {
+    final client = dufsClient;
+    if (client != null) unawaited(loadMarkers(client));
   }
 
   /// Builds the whole-cloud index unless it exists or is being built.
@@ -92,7 +111,10 @@ mixin BrowserLoading on BrowserSelection {
     // leaving the old text on screen would claim a filter that is no longer
     // applied. Typing already leaves the two equal, so this is a no-op then.
     if (search.text != f.query) search.text = f.query;
+    final wasActive = filterActive;
     setState(() => filter = f);
+    // Back on the folder grid: its spots may have moved meanwhile.
+    if (wasActive && !filterActive) reloadMarkers();
     unawaited(ensureIndex());
   }
 
@@ -116,6 +138,7 @@ mixin BrowserLoading on BrowserSelection {
         filter = defaultFilter;
         collapsed.clear();
       });
+      reloadMarkers();
     } else {
       navigate(parentPath);
     }

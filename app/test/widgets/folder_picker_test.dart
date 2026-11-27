@@ -86,6 +86,18 @@ void main() {
     expect(result.value, '/');
   });
 
+  testWidgets('the root never offers the .progress folder', (tester) async {
+    await _open(
+      tester,
+      _client({
+        '/': ['.progress', 'Media'],
+      }),
+      '/',
+    );
+    expect(find.text('.progress'), findsNothing);
+    expect(find.text('Media'), findsOneWidget);
+  });
+
   testWidgets('descends into a folder and steps back up', (tester) async {
     final result = await _open(
       tester,
@@ -108,6 +120,10 @@ void main() {
 
   testWidgets('surfaces a load error', (tester) async {
     final result = await _open(tester, _client(const {}, fail: {'/'}), '/');
+    expect(spokenContaining('Could not load'), findsOneWidget);
+    // Retry lists again (it still fails here, so the error stays).
+    await tester.tap(spoken('Retry'));
+    await tester.pumpAndSettle();
     expect(spokenContaining('Could not load'), findsOneWidget);
     await tester.tap(find.byKey(const Key('move-here')));
     await tester.pumpAndSettle();

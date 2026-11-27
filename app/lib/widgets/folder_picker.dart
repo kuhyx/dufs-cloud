@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dufs_client/models/dir_entry.dart';
 import 'package:dufs_client/services/dufs_client.dart';
+import 'package:dufs_client/services/playback_progress.dart';
 import 'package:dufs_client/util/paths.dart' as paths;
 import 'package:dufs_client/widgets/cue.dart';
 import 'package:material_ui/material_ui.dart';
@@ -52,7 +53,7 @@ class _FolderPickerState extends State<FolderPicker> {
       final all = await widget.client.list(_dir);
       if (!mounted) return;
       setState(() {
-        _folders = all.where((e) => e.isDir).toList();
+        _folders = all.where((e) => e.isDir && e.path != progressRoot).toList();
         _loading = false;
       });
     } on Exception catch (e) {

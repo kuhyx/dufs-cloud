@@ -1,5 +1,7 @@
 import 'package:dufs_client/screens/settings_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -60,6 +62,25 @@ void main() {
     await tester.pumpWidget(browserApp(settings, browserMock(listFail: true)));
     await tester.pumpAndSettle();
     expect(spokenContaining('Exception'), findsOneWidget);
+  });
+
+  testWidgets('retry after a listing error lists the folder again', (
+    tester,
+  ) async {
+    var fail = true;
+    final mock = MockClient((req) async {
+      if (req.method != 'PROPFIND') return http.Response('', 404);
+      if (fail) return http.Response('', 500);
+      return http.Response(listingXml(rootListing), 207);
+    });
+    final settings = await testSettings(configured: true);
+    await tester.pumpWidget(browserApp(settings, mock));
+    await tester.pumpAndSettle();
+    expect(find.text('pic.jpg'), findsNothing);
+    fail = false;
+    await tester.tap(spoken('Retry'));
+    await tester.pumpAndSettle();
+    expect(find.text('pic.jpg'), findsOneWidget);
   });
 
   testWidgets('opening settings and saving re-bootstraps', (tester) async {

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:design_system/design_system.dart';
 import 'package:dufs_client/models/dir_entry.dart';
+import 'package:dufs_client/models/playback_progress.dart';
 import 'package:dufs_client/screens/browser/browser_opener.dart';
 import 'package:dufs_client/util/cloud_stats.dart';
 import 'package:dufs_client/util/paths.dart' as paths;
@@ -97,7 +98,12 @@ mixin BrowserBody on BrowserOpener {
   }
 
   /// One entry's tile, with the select-mode gestures when [selectable].
-  Widget entryTile(DirEntry entry, {required bool selectable}) {
+  /// Only the folder grid passes [progress] (its saved playback spot).
+  Widget entryTile(
+    DirEntry entry, {
+    required bool selectable,
+    PlaybackProgress? progress,
+  }) {
     // While selecting, a tap toggles the item instead of opening it.
     final tile = EntryTile(
       client: dufsClient!,
@@ -113,6 +119,7 @@ mixin BrowserBody on BrowserOpener {
       onDownload: entry.isDir ? null : () => unawaited(download(entry)),
       onRename: () => unawaited(rename(entry)),
       onDelete: () => unawaited(delete(entry)),
+      progress: progress,
     );
     if (!selectable || !selecting) return tile;
     return draggableTile(entry, tile);
@@ -130,8 +137,11 @@ mixin BrowserBody on BrowserOpener {
           height: box.maxHeight,
           child: FitGrid(
             itemCount: entries.length,
-            itemBuilder: (context, i) =>
-                entryTile(entries[i], selectable: true),
+            itemBuilder: (context, i) => entryTile(
+              entries[i],
+              selectable: true,
+              progress: markers[entries[i].path],
+            ),
             labelHeight: _tileLabelHeight,
             minSquare: 0.6,
             padding: const EdgeInsets.all(AppSpacing.sm),

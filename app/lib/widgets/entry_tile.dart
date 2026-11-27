@@ -1,6 +1,8 @@
 import 'package:dufs_client/models/dir_entry.dart';
+import 'package:dufs_client/models/playback_progress.dart';
 import 'package:dufs_client/services/dufs_client.dart';
 import 'package:dufs_client/util/paths.dart' as paths;
+import 'package:dufs_client/widgets/progress_marker.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A grid cell for one cloud entry: a thumbnail (media) or type icon, the base
@@ -18,6 +20,7 @@ class EntryTile extends StatelessWidget {
     this.onRename,
     this.selected,
     this.onToggleSelect,
+    this.progress,
     super.key,
   });
 
@@ -49,8 +52,14 @@ class EntryTile extends StatelessWidget {
   /// Toggles selection when the checkbox is tapped.
   final VoidCallback? onToggleSelect;
 
+  /// The file's saved playback progress, drawn as a bar or a done glyph
+  /// (see `progress_marker.dart`); null draws nothing.
+  final PlaybackProgress? progress;
+
   @override
   Widget build(BuildContext context) {
+    final fraction = progressFraction(progress);
+    final done = progress?.finished ?? false;
     return Card(
       clipBehavior: Clip.antiAlias,
       child: Stack(
@@ -61,7 +70,21 @@ class EntryTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(child: _preview()),
+                Expanded(
+                  child: done
+                      ? Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            _preview(),
+                            const Positioned(
+                              left: 4,
+                              bottom: 4,
+                              child: DoneMarker(),
+                            ),
+                          ],
+                        )
+                      : _preview(),
+                ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
                   child: Text(
@@ -85,6 +108,14 @@ class EntryTile extends StatelessWidget {
               ],
             ),
           ),
+          if (fraction != null)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: progressBarHeight,
+              child: ProgressBarMarker(fraction: fraction),
+            ),
           if (selected != null)
             Positioned(
               top: 0,
