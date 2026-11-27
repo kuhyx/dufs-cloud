@@ -12,6 +12,7 @@ const APP_FILES = new Set([
   "_thumbs",
   ".meta",
   ".proxies",
+  ".progress",
   ".subs",
 ]);
 

@@ -1,6 +1,7 @@
-// <gallery-viewer> props: client, meta, media, siblings, index (-1 = closed). Events: index-change (detail: number).
+// <gallery-viewer> props: client, meta, media, siblings, index (-1 = closed), progressApi. Events: index-change (detail: number).
 import type { DufsClient } from "../api/dufs-client.ts";
 import type { DirEntry, MetaIndex } from "../api/types.ts";
+import type { ProgressApi } from "../lib/playback-progress.ts";
 import {
   createSubtitleManifest,
   type SubtitleManifestStore,
@@ -17,6 +18,7 @@ export class GalleryViewer extends HTMLElement {
   #manifests: SubtitleManifestStore | null = null;
   #unsubscribe: (() => void) | null = null;
   #viewer: MediaViewer | null = null;
+  #progress: ProgressApi | null = null;
 
   get client(): DufsClient | null {
     return this.#client;
@@ -25,6 +27,15 @@ export class GalleryViewer extends HTMLElement {
   set client(value: DufsClient | null) {
     this.#client = value;
     if (this.isConnected) this.#attach();
+  }
+
+  get progressApi(): ProgressApi | null {
+    return this.#progress;
+  }
+
+  /** Shared with the folder markers, so a save shows before it lands. */
+  set progressApi(value: ProgressApi | null) {
+    this.#progress = value;
   }
 
   get meta(): MetaIndex {
@@ -126,6 +137,7 @@ export class GalleryViewer extends HTMLElement {
 
   #create(): MediaViewer {
     const viewer = new MediaViewer();
+    viewer.progressApi = this.#progress;
     const relay = (name: string, handler: () => void): void => {
       viewer.addEventListener(name, (e) => {
         e.stopPropagation();

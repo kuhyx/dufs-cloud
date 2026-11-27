@@ -38,7 +38,9 @@ describe("cloud-gallery listing", () => {
     await userEvent.click(screen.getByText("Media"));
     await flush();
     expect(window.location.hash).toBe("#/Media");
-    expect(g.client.list).toHaveBeenLastCalledWith("/Media");
+    expect(g.client.list).toHaveBeenCalledWith("/Media");
+    // The folder view also lists its progress markers.
+    expect(g.client.list).toHaveBeenCalledWith("/.progress/Media");
     expect(g.kid("gallery-topbar")?.path).toBe("/Media");
     fire(g.kid("gallery-topbar") as HTMLElement, "go", "/");
     await flush();

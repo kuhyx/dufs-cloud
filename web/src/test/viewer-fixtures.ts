@@ -17,7 +17,7 @@ export const manifest: SubtitleManifest = {
 };
 
 type Props = Partial<
-  Pick<MediaViewer, "siblings" | "subtitlesPath" | "subtitleManifest" | "dashPath">
+  Pick<MediaViewer, "siblings" | "subtitlesPath" | "subtitleManifest" | "dashPath" | "progressApi">
 >;
 
 export function open(name: string, props: Props = {}) {

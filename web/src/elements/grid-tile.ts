@@ -1,5 +1,6 @@
 import type { DufsClient } from "../api/dufs-client.ts";
 import type { DirEntry } from "../api/types.ts";
+import type { Progress } from "../lib/playback-progress.ts";
 import { humanSize, isAudio, isImage, isPdf, isText, isVideo } from "../lib/paths.ts";
 import { h } from "./dom.ts";
 
@@ -153,4 +154,27 @@ export function buildTile(host: TileHost, client: DufsClient, entry: DirEntry): 
   );
   wireDrag(li, host, entry);
   return { entry, li, checkbox };
+}
+
+/** Paint a file's saved progress: a thin bar along the tile's bottom edge
+ * filled to the watched fraction, or a done glyph once finished. No text. */
+export function setMarker(tile: Tile, progress: Progress | undefined): void {
+  let key = "";
+  if (progress !== undefined && "finished" in progress) key = "done";
+  else if (progress !== undefined && progress.durationSec > 0) {
+    key = String(Math.min(100, Math.round((progress.positionSec / progress.durationSec) * 1000) / 10));
+  }
+  const { li } = tile;
+  if ((li.dataset.progress ?? "") === key) return;
+  li.querySelectorAll(".progress-bar, .done-badge").forEach((el) => {
+    el.remove();
+  });
+  if (key === "") delete li.dataset.progress;
+  else if (key === "done") {
+    li.dataset.progress = key;
+    li.querySelector(".tile-preview")?.append(h("span", { class: "done-badge", "aria-hidden": "true" }, "✓"));
+  } else {
+    li.dataset.progress = key;
+    li.append(h("span", { class: "progress-bar", "aria-hidden": "true" }, h("span", { style: `width: ${key}%` })));
+  }
 }

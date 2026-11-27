@@ -626,6 +626,55 @@ button.danger {
   background: var(--danger);
 }
 
+/* playback progress: a thin bar on the tile's bottom edge, a done glyph once
+   finished, and a one-shot warning glyph on the player when a save fails */
+.progress-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: rgba(33, 29, 27, 0.55);
+}
+.progress-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.done-badge {
+  position: absolute;
+  bottom: 0.35rem;
+  left: 0.4rem;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-fill);
+  display: grid;
+  place-items: center;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.progress-warn {
+  position: absolute;
+  top: 0.8rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.6rem;
+  color: var(--warning);
+  pointer-events: none;
+  animation: progress-warn 1.6s var(--ease-standard) forwards;
+}
+@keyframes progress-warn {
+  0%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 /* overlays / dialogs */
 .overlay {
   position: fixed;
@@ -919,7 +968,8 @@ dialog.overlay::backdrop {
 }
 @media (prefers-reduced-motion: reduce) {
   .skeleton-tile .tile-preview,
-  .skeleton-line {
+  .skeleton-line,
+  .progress-warn {
     animation: none;
   }
 }

@@ -19,6 +19,7 @@ const SKIP = new Set([
   "_thumbs",
   ".meta",
   ".proxies",
+  ".progress",
   "Keepass",
 ]);
 

@@ -1,6 +1,8 @@
 // <cloud-gallery> props: client. No events: it owns every store and mounts the child elements.
 import type { DufsClient } from "../api/dufs-client.ts";
 import type { DirEntry } from "../api/types.ts";
+import { createProgressApi } from "../lib/playback-progress.ts";
+import { createProgressMarkers, type ProgressMarkers } from "../stores/progress-markers.ts";
 import { h } from "./dom.ts";
 import { define, setProps, syncChildren, upgradeProps } from "./element-kit.ts";
 import { contentNodes, skeletonGrid } from "./gallery-content.ts";
@@ -34,6 +36,7 @@ export class CloudGallery extends HTMLElement {
   #newFolder: Kid | null = null;
   #rename: { entry: DirEntry; el: Kid } | null = null;
   #wiring: AbortController | null = null;
+  #markers: ProgressMarkers | null = null;
 
   constructor() {
     super();
@@ -62,6 +65,7 @@ export class CloudGallery extends HTMLElement {
   disconnectedCallback(): void {
     this.#state?.dispose();
     this.#state = null;
+    this.#markers?.dispose();
     this.#wiring?.abort();
     this.#banner = this.#selBar = this.#newFolder = null;
     this.#rename = null;
@@ -121,7 +125,11 @@ export class CloudGallery extends HTMLElement {
     this.#own(this.#dialogs, "reload", st.reload);
     setProps(this.#grid, { client: st.client, dragEnabled: true });
     setProps(this.#groups, { client: st.client });
-    setProps(this.#viewer, { client: st.client });
+    const progressApi = createProgressApi(st.client);
+    setProps(this.#viewer, { client: st.client, progressApi });
+    this.#markers = createProgressMarkers(progressApi, (progress) => {
+      setProps(this.#grid, { progress });
+    });
     setProps(this.#dialogs, { client: st.client, mutations: st.mutations, dialogs: st.dialogs });
   }
 
@@ -186,6 +194,7 @@ export class CloudGallery extends HTMLElement {
 
   #render(st: GalleryState): void {
     const s = st.snapshot();
+    this.#markers?.update(s.path, s.viewerIndex >= 0);
     const showListing = !s.listing.loading && s.listing.error === null;
     setProps(this.#topbar, { path: s.path, busy: s.busy });
     setProps(this.#filterBar, {

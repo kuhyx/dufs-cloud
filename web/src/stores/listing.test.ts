@@ -21,6 +21,7 @@ describe("createListing", () => {
         Promise.resolve([
           entry("/index.html"),
           entry("/.thumbs", "dir"),
+          entry("/.progress", "dir"),
           entry("/real.jpg"),
         ]),
     });

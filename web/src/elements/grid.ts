@@ -1,11 +1,12 @@
-// <cloud-grid> props: client, entries, selected, dragEnabled (legacy: onMoveInto/onUploadInto given). Events: toggle-select {entry, shiftKey}, open-dir path, open-media entry, edit-text entry, delete entry, rename entry, move-into {destDir, paths}, upload-into {destDir, files}.
+// <cloud-grid> props: client, entries, selected, dragEnabled, progress (legacy: onMoveInto/onUploadInto given). Events: toggle-select {entry, shiftKey}, open-dir path, open-media entry, edit-text entry, delete entry, rename entry, move-into {destDir, paths}, upload-into {destDir, files}.
 import type { DufsClient } from "../api/dufs-client.ts";
 import type { DirEntry } from "../api/types.ts";
+import type { Progress } from "../lib/playback-progress.ts";
 import { h } from "./dom.ts";
 import { define, emit, syncChildren, upgradeProps } from "./element-kit.ts";
-import { buildTile, type Tile, type TileHost } from "./grid-tile.ts";
+import { buildTile, setMarker, type Tile, type TileHost } from "./grid-tile.ts";
 
-const PROPS = ["client", "entries", "selected", "dragEnabled"] as const;
+const PROPS = ["client", "entries", "selected", "dragEnabled", "progress"] as const;
 
 export class CloudGrid extends HTMLElement implements TileHost {
   #client: DufsClient | null = null;
@@ -13,6 +14,7 @@ export class CloudGrid extends HTMLElement implements TileHost {
   #selected: ReadonlySet<string> = new Set();
   #dragEnabled = false;
   #dropTarget: string | null = null;
+  #progress: ReadonlyMap<string, Progress> = new Map();
   readonly #list = h("ul", { class: "grid" });
   #tiles = new Map<string, Tile>();
 
@@ -51,6 +53,15 @@ export class CloudGrid extends HTMLElement implements TileHost {
     this.#render();
   }
 
+  /** Saved playback progress by file path (folder view only). */
+  get progress(): ReadonlyMap<string, Progress> {
+    return this.#progress;
+  }
+  set progress(v: ReadonlyMap<string, Progress>) {
+    this.#progress = v;
+    this.#render();
+  }
+
   connectedCallback(): void {
     if (this.#list.parentNode !== this) this.append(this.#list);
     this.#render();
@@ -76,6 +87,7 @@ export class CloudGrid extends HTMLElement implements TileHost {
       const isSel = this.#selected.has(entry.path);
       tile.checkbox.checked = isSel;
       tile.li.draggable = this.#dragEnabled;
+      setMarker(tile, this.#progress.get(entry.path));
       tile.li.className = `tile tile-${entry.kind}${isSel ? " tile-selected" : ""}${
         this.#dropTarget === entry.path ? " tile-drop" : ""
       }`;

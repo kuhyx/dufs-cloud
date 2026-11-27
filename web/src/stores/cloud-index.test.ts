@@ -20,6 +20,7 @@ describe("createCloudIndex", () => {
           return Promise.resolve([
             entry("/Media", "dir"),
             entry("/.thumbs", "dir"),
+            entry("/.progress", "dir"),
             entry("/Keepass", "dir"),
             entry("/root.txt"),
           ]);

@@ -1,12 +1,16 @@
-// <media-viewer> props: entry, url, siblings, subtitlesPath, subtitleManifest, dashPath. Events: close, prev, next.
+// <media-viewer> props: entry, url, siblings, subtitlesPath, subtitleManifest, dashPath, progressApi. Events: close, prev, next.
 // A new entry path remounts the stage (zoom, players); set `url` before `entry`.
 import type { DirEntry, SubtitleManifest } from "../api/types.ts";
+import type { ProgressApi } from "../lib/playback-progress.ts";
 import { isAudio, isImage, isPdf, isVideo } from "../lib/paths.ts";
+import { trackProgress } from "../stores/progress-tracker.ts";
 import { h } from "./dom.ts";
 import { emit } from "./element-kit.ts";
 import { createControls, type Controls } from "./viewer-controls.ts";
 
 const NO_SIBLINGS: readonly DirEntry[] = [];
+/** How long a failed-save glyph stays (its CSS fade is 1.6 s). */
+export const WARN_MS = 1600;
 
 /** Clicks on the media itself must not reach the stage's close handler. */
 function keepClicks<T extends HTMLElement>(el: T): T {
@@ -27,6 +31,8 @@ export class MediaViewer extends HTMLElement {
   #media: HTMLElement | null = null;
   #controls: Controls | null = null;
   #stop: (() => void) | null = null;
+  #progressApi: ProgressApi | null = null;
+  #untrack: (() => void) | null = null;
 
   get entry(): DirEntry | null {
     return this.#entry;
@@ -82,6 +88,15 @@ export class MediaViewer extends HTMLElement {
   set dashPath(value: string | null) {
     this.#dashPath = value;
     this.#push();
+  }
+
+  get progressApi(): ProgressApi | null {
+    return this.#progressApi;
+  }
+
+  /** Remembers audio/video position; read when an entry mounts. */
+  set progressApi(value: ProgressApi | null) {
+    this.#progressApi = value;
   }
 
   connectedCallback(): void {
@@ -149,9 +164,34 @@ export class MediaViewer extends HTMLElement {
     }
     overlay.append(h("div", { class: "viewer-caption" }, entry.name));
     this.replaceChildren(overlay);
+    const media = this.#media;
+    if (this.#progressApi !== null && media instanceof HTMLMediaElement) {
+      this.#untrack = trackProgress(media, {
+        api: this.#progressApi,
+        path: entry.path,
+        onError: (error) => {
+          this.#warn(overlay, error);
+        },
+      });
+    }
+  }
+
+  /** A failed progress save: one glyph flash, playback carries on. */
+  #warn(overlay: HTMLElement, error: unknown): void {
+    console.warn("progress save failed", error);
+    overlay.querySelector(".progress-warn")?.remove();
+    const glyph = h("span", { class: "progress-warn", "aria-hidden": "true" }, "⚠");
+    // A timer, not animationend: reduced motion turns the fade off.
+    setTimeout(() => {
+      glyph.remove();
+    }, WARN_MS);
+    overlay.append(glyph);
   }
 
   #unmount(): void {
+    // Saves first, while the element still holds its playhead.
+    this.#untrack?.();
+    this.#untrack = null;
     this.#stop?.();
     this.#controls?.dispose();
     this.#stop = null;
