@@ -53,7 +53,7 @@ cd app
 flutter pub get
 flutter analyze --fatal-infos --fatal-warnings   # very_good_analysis, strict
 flutter test --coverage                          # 100% line coverage
-flutter build apk --debug
+../scripts/build_apk.sh pixel                  # one ABI (or: emulator), under 60 s
 ```
 
 ## `firebase_backup/` — daily Firebase backup and restore
