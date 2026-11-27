@@ -4,10 +4,8 @@ import 'dart:io';
 import 'package:dufs_client/models/dir_entry.dart';
 import 'package:dufs_client/models/transfer_progress.dart';
 import 'package:dufs_client/screens/browser/browser_loading.dart';
-import 'package:dufs_client/services/device_picker.dart';
 import 'package:dufs_client/services/download_zip.dart';
 import 'package:dufs_client/services/public_downloads.dart';
-import 'package:dufs_client/util/paths.dart' as paths;
 import 'package:dufs_client/widgets/cue.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
@@ -119,75 +117,6 @@ mixin BrowserTransfers on BrowserLoading {
       await discard(staged);
       snack(CueKind.error, 'Download failed: $e', detail: entry.name);
     } finally {
-      endTransfer();
-    }
-  }
-
-  /// Picks files and uploads them into the current folder.
-  Future<void> upload() async {
-    final client = dufsClient;
-    if (client == null) return;
-    final files = await (widget.pickUploads ?? DevicePicker().pick)();
-    if (files.isEmpty) return;
-    final cancel = beginTransfer();
-    final run = cue.begin();
-    final failed = <String>[];
-    var done = 0;
-    try {
-      for (final (i, file) in files.indexed) {
-        final progress = TransferProgress(
-          kind: TransferKind.upload,
-          index: i + 1,
-          total: files.length,
-          name: file.name,
-          done: 0,
-          size: file.size,
-        );
-        report(progress);
-        try {
-          await client.upload(
-            currentPath,
-            file.name,
-            file.open(),
-            file.size,
-            onProgress: (n) => report(progress.withDone(n)),
-            cancel: cancel,
-          );
-          done++;
-        } on TransferCancelled {
-          // dufs writes a PUT as it arrives, so the aborted file exists on
-          // the server truncated, looking real. Best effort: remove it.
-          try {
-            await client.delete(paths.joinPath(currentPath, file.name));
-          } on Exception {
-            // Leaving a partial behind is the lesser evil here.
-          }
-          rethrow;
-        } on Exception {
-          // One bad file must not abort the batch; it is named at the end.
-          failed.add(file.name);
-        }
-      }
-      if (failed.isEmpty) unawaited(run.succeeded());
-      if (failed.isEmpty) {
-        snack(CueKind.success, 'Uploaded $done', detail: '$done');
-      } else {
-        snack(
-          CueKind.error,
-          '${failed.length} of ${files.length} failed',
-          detail: '${failed.length}/${files.length} · ${failed.join(', ')}',
-        );
-      }
-    } on TransferCancelled {
-      snack(
-        CueKind.cancelled,
-        'Cancelled after $done of ${files.length}',
-        detail: '$done/${files.length}',
-      );
-    } finally {
-      // Whatever landed is on the server now, so the listing must reflect it.
-      cloudIndex = null;
-      if (mounted) await load(currentPath);
       endTransfer();
     }
   }

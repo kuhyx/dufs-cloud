@@ -1,11 +1,12 @@
 import 'package:dufs_client/models/upload_source.dart';
+import 'package:dufs_client/services/upload_queue.dart';
 import 'package:flutter/services.dart';
 
 /// Picks files to upload through the Storage Access Framework picker in
 /// `MainActivity.kt` and streams their bytes back chunk by chunk. Pull-based
 /// reads over the channel give natural backpressure and never copy the file
 /// anywhere first. The channel is injectable for tests.
-class DevicePicker {
+class DevicePicker implements SourceStore {
   /// Creates the picker over [channel] (defaults to the app's channel) and
   /// reads [chunkSize] bytes per round trip.
   DevicePicker({MethodChannel? channel, this.chunkSize = defaultChunkSize})
@@ -33,12 +34,26 @@ class DevicePicker {
         UploadSource(
           name: item['name']! as String,
           size: (item['size']! as num).toInt(),
-          open: () => _read(item['uri']! as String),
+          open: () => open(item['uri']! as String),
+          ref: item['uri']! as String,
         ),
     ];
   }
 
-  Stream<List<int>> _read(String uri) async* {
+  /// Takes the persistable read grant on the content URI [ref], so a queued
+  /// upload can still read it after the app restarts.
+  @override
+  Future<void> keep(String ref) =>
+      _channel.invokeMethod<bool>('keepUri', <String, String>{'uri': ref});
+
+  /// Drops the grant [keep] took.
+  @override
+  Future<void> release(String ref) =>
+      _channel.invokeMethod<bool>('releaseUri', <String, String>{'uri': ref});
+
+  /// Streams the content URI [uri] chunk by chunk.
+  @override
+  Stream<List<int>> open(String uri) async* {
     final handle = await _channel.invokeMethod<int>(
       'openRead',
       <String, String>{'uri': uri},

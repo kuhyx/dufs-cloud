@@ -114,4 +114,27 @@ void main() {
     );
     expect(calls.last.method, 'closeRead');
   });
+
+  test(
+    'a picked file carries its URI, whose grant is kept and released',
+    () async {
+      handle((call) async {
+        if (call.method == 'pickFiles') {
+          return <Map<Object?, Object?>>[
+            {'uri': 'content://a', 'name': 'a.txt', 'size': 1},
+          ];
+        }
+        return true;
+      });
+      final picker = DevicePicker();
+      final picked = await picker.pick();
+      expect(picked.single.ref, 'content://a');
+      await picker.keep('content://a');
+      await picker.release('content://a');
+      expect(
+        calls.skip(1).map((c) => '${c.method} ${(c.arguments as Map)['uri']}'),
+        ['keepUri content://a', 'releaseUri content://a'],
+      );
+    },
+  );
 }

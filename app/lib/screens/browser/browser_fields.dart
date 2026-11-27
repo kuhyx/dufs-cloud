@@ -6,6 +6,8 @@ import 'package:dufs_client/screens/browser_screen.dart';
 import 'package:dufs_client/services/cloud_index.dart';
 import 'package:dufs_client/services/completion_cue.dart';
 import 'package:dufs_client/services/dufs_client.dart';
+import 'package:dufs_client/services/listing_cache.dart';
+import 'package:dufs_client/services/upload_queue.dart';
 import 'package:dufs_client/util/cloud_stats.dart';
 import 'package:dufs_client/util/filter_sort.dart';
 import 'package:dufs_client/util/paths.dart' as paths;
@@ -42,6 +44,25 @@ mixin BrowserFields on State<BrowserScreen> {
 
   /// The listing error to show instead of the grid.
   String? loadError;
+
+  /// True when the live listing failed and the kept copy is on screen.
+  bool stale = false;
+
+  /// Every listing fetched, kept on disk; null until [dufsClient] is set.
+  ListingCache? listingCache;
+
+  /// Uploads waiting for the server; null until [dufsClient] is set.
+  UploadQueue? uploadQueue;
+
+  /// How many uploads wait in [uploadQueue] (the upload button's badge).
+  int pendingUploads = 0;
+
+  /// Called after the server answered a listing: it is reachable now. The
+  /// upload queue hooks in here.
+  void onReachable() {}
+
+  /// Called once [uploadQueue] is built at launch, before the first listing.
+  void onQueueLoaded() {}
 
   /// True while a mutation or transfer blocks further actions.
   bool busy = false;

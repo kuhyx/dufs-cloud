@@ -7,6 +7,7 @@ class UploadSource {
     required this.name,
     required this.size,
     required this.open,
+    this.ref,
   });
 
   /// Base name, including extension.
@@ -17,4 +18,9 @@ class UploadSource {
 
   /// Opens a fresh byte stream over the file.
   final Stream<List<int>> Function() open;
+
+  /// A durable handle to reopen the file later, after a restart too (the
+  /// picker's content URI); null when the file cannot be reopened, which
+  /// means an upload of it cannot wait for the network.
+  final String? ref;
 }

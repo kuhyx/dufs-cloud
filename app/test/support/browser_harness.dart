@@ -6,6 +6,7 @@ import 'package:dufs_client/services/completion_cue.dart';
 import 'package:dufs_client/services/dufs_client.dart';
 import 'package:dufs_client/services/public_downloads.dart';
 import 'package:dufs_client/services/settings.dart';
+import 'package:dufs_client/services/upload_queue.dart';
 import 'package:dufs_client/ui/theme.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
@@ -59,6 +60,7 @@ Widget browserApp(
   Future<Directory> Function()? tmp,
   PublicDownloads? downloads,
   CompletionCue? cue,
+  SourceStore? sources,
 }) {
   return MaterialApp(
     builder: hideTooltips,
@@ -76,6 +78,7 @@ Widget browserApp(
       tempDir: tmp,
       publicDownloads: downloads,
       completionCue: cue,
+      sources: sources,
     ),
   );
 }

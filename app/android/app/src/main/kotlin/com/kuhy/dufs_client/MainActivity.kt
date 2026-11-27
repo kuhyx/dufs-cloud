@@ -9,7 +9,6 @@ import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import android.provider.MediaStore
-import android.provider.OpenableColumns
 import android.webkit.MimeTypeMap
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -33,6 +32,7 @@ class MainActivity : FlutterActivity() {
     private val io = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
     private val chunkReaders by lazy { ChunkReaders(contentResolver) }
+    private val pickedDocs by lazy { PickedDocs(contentResolver) }
     private var pendingPick: MethodChannel.Result? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -60,6 +60,16 @@ class MainActivity : FlutterActivity() {
                         }
                     }
                     "pickFiles" -> pickFiles(result)
+                    "keepUri", "releaseUri" -> {
+                        val uri = call.argument<String>("uri")
+                        if (uri == null) {
+                            result.error("args", "uri is required", null)
+                        } else if (call.method == "keepUri") {
+                            result.success(pickedDocs.keep(Uri.parse(uri)))
+                        } else {
+                            result.success(pickedDocs.release(Uri.parse(uri)))
+                        }
+                    }
                     "openRead" -> {
                         val uri = call.argument<String>("uri")
                         if (uri == null) {
@@ -199,6 +209,11 @@ class MainActivity : FlutterActivity() {
             .addCategory(Intent.CATEGORY_OPENABLE)
             .setType("*/*")
             .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+            // Lets a queued upload take a grant that survives a restart.
+            .addFlags(
+                Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                    Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION,
+            )
         startActivityForResult(intent, REQ_PICK)
     }
 
@@ -216,30 +231,7 @@ class MainActivity : FlutterActivity() {
                 data.data?.let { uris.add(it) }
             }
         }
-        result.success(uris.map { describe(it) })
-    }
-
-    // Name and size straight from the document provider; no bytes move.
-    private fun describe(uri: Uri): Map<String, Any> {
-        var name = uri.lastPathSegment ?: "file"
-        var size = 0L
-        val projection = arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE)
-        contentResolver.query(uri, projection, null, null, null)?.use { cursor ->
-            if (cursor.moveToFirst()) {
-                cursor.getString(0)?.let { name = it }
-                if (!cursor.isNull(1)) size = cursor.getLong(1)
-            }
-        }
-        // Providers may report a stale 0 (MediaStore for a file still being
-        // written); the descriptor's stat is what the bytes will actually be.
-        if (size <= 0) {
-            try {
-                contentResolver.openFileDescriptor(uri, "r")?.use { size = it.statSize }
-            } catch (e: Exception) {
-                size = 0
-            }
-        }
-        return mapOf("uri" to uri.toString(), "name" to name, "size" to size)
+        result.success(uris.map { pickedDocs.describe(it) })
     }
 
     companion object {

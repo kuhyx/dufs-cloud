@@ -1,11 +1,15 @@
 import 'dart:async';
 
+import 'package:dufs_client/models/dir_entry.dart';
 import 'package:dufs_client/models/transfer_progress.dart';
 import 'package:dufs_client/screens/browser/browser_selection.dart';
 import 'package:dufs_client/screens/settings_screen.dart';
 import 'package:dufs_client/services/cloud_index.dart';
+import 'package:dufs_client/services/device_picker.dart';
 import 'package:dufs_client/services/dufs_client.dart';
+import 'package:dufs_client/services/listing_cache.dart';
 import 'package:dufs_client/services/playback_progress.dart';
+import 'package:dufs_client/services/upload_queue.dart';
 import 'package:dufs_client/util/cloud_stats.dart';
 import 'package:dufs_client/util/filter_sort.dart';
 import 'package:dufs_client/widgets/filter_sheet.dart';
@@ -24,40 +28,78 @@ mixin BrowserLoading on BrowserSelection {
     }
     dufsClient?.close();
     final build = widget.clientFactory ?? DufsClient.new;
-    dufsClient = build(
+    final client = dufsClient = build(
       baseUrl: widget.settings.baseUrl,
       username: widget.settings.username,
       password: await widget.settings.password(),
     );
-    metaIndex = await dufsClient!.fetchMeta();
+    // Kept data belongs to one server login: another URL or user must not
+    // see it, nor receive its queued uploads.
+    final prefs = widget.settings.prefs;
+    final scope = '${widget.settings.baseUrl}|${widget.settings.username}';
+    final cache = listingCache = ListingCache(prefs, scope: scope);
+    uploadQueue = UploadQueue(
+      prefs,
+      widget.sources ?? DevicePicker(),
+      scope: scope,
+    );
+    onQueueLoaded();
+    metaIndex = cache.meta() ?? metaIndex;
+    unawaited(refreshMeta(client));
     await load('/');
   }
 
-  /// Lists [path] and shows it.
+  /// Replaces the metadata index with the server's, and keeps it. Any
+  /// failure leaves the kept copy in place.
+  Future<void> refreshMeta(DufsClient client) async {
+    final String? raw;
+    try {
+      raw = await client.fetchMetaJson();
+    } on Exception {
+      return;
+    }
+    if (raw == null || !mounted) return;
+    await listingCache?.saveMeta(raw);
+    final live = listingCache?.meta();
+    if (live != null && mounted) setState(() => metaIndex = live);
+  }
+
+  /// Shows the kept listing of [path] at once, then the live one. When the
+  /// live one fails the kept copy stays (flagged [stale]); with no copy the
+  /// error state shows.
   Future<void> load(String path) async {
     final client = dufsClient;
     if (client == null) return;
+    final kept = listingCache?.read(path);
     setState(() {
-      loading = true;
       loadError = null;
+      stale = false;
       currentPath = path;
+      if (kept != null) listing = _visible(kept);
+      loading = kept == null;
     });
     try {
       final entries = await client.list(path);
-      if (!mounted) return;
+      await listingCache?.save(path, entries);
+      if (!mounted || currentPath != path) return;
       setState(() {
-        listing = entries.where((e) => e.path != progressRoot).toList();
+        listing = _visible(entries);
         loading = false;
       });
       unawaited(loadMarkers(client));
+      onReachable();
     } on Exception catch (e) {
-      if (!mounted) return;
+      if (!mounted || currentPath != path) return;
       setState(() {
-        loadError = '$e';
+        if (kept == null) loadError = '$e';
+        stale = kept != null;
         loading = false;
       });
     }
   }
+
+  List<DirEntry> _visible(List<DirEntry> entries) =>
+      entries.where((e) => e.path != progressRoot).toList();
 
   /// Lists the saved progress of the folder on screen for its tile markers.
   /// Skipped while search or filter results are shown: those never draw

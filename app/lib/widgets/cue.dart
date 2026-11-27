@@ -11,6 +11,9 @@ enum CueKind {
 
   /// The user stopped the action.
   cancelled,
+
+  /// The action waits for the server and runs by itself once it answers.
+  queued,
 }
 
 /// A status glyph: shape and colour differ per [kind], and [spoken] is the
@@ -35,6 +38,7 @@ class CueGlyph extends StatelessWidget {
       CueKind.success => (Icons.check_circle, scheme.primary),
       CueKind.error => (Icons.error, scheme.error),
       CueKind.cancelled => (Icons.cancel, scheme.onSurfaceVariant),
+      CueKind.queued => (Icons.schedule_send, scheme.tertiary),
     };
     return Icon(icon, color: color, size: size, semanticLabel: spoken);
   }

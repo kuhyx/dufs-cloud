@@ -1,0 +1,167 @@
+import 'dart:async';
+
+import 'package:dufs_client/models/transfer_progress.dart';
+import 'package:dufs_client/models/upload_source.dart';
+import 'package:dufs_client/screens/browser/browser_transfers.dart';
+import 'package:dufs_client/services/device_picker.dart';
+import 'package:dufs_client/services/network_error.dart';
+import 'package:dufs_client/util/paths.dart' as paths;
+import 'package:dufs_client/widgets/cue.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// How often a non-empty upload queue retries on its own.
+const kUploadRetry = Duration(minutes: 1);
+
+/// Uploads, and the queue that holds the ones the server could not take yet.
+/// The queue drains by itself: after any listing the server answered, when
+/// the app comes back to the foreground, and every [kUploadRetry].
+mixin BrowserUploads on BrowserTransfers {
+  Timer? _retry;
+  AppLifecycleListener? _lifecycle;
+
+  /// Starts the resume trigger; call from `initState`.
+  void startUploadTriggers() {
+    _lifecycle = AppLifecycleListener(
+      onResume: () => unawaited(drainUploads()),
+    );
+  }
+
+  /// Stops every trigger; call from `dispose`.
+  void stopUploadTriggers() {
+    _retry?.cancel();
+    _lifecycle?.dispose();
+  }
+
+  @override
+  void onReachable() => unawaited(drainUploads());
+
+  @override
+  void onQueueLoaded() {
+    if (!mounted) return;
+    _countPending();
+    unawaited(drainUploads());
+  }
+
+  /// Sends what the queue holds, then names the outcome like an online
+  /// upload would and refreshes the folder when it received files.
+  Future<void> drainUploads() async {
+    final client = dufsClient;
+    final queue = uploadQueue;
+    if (client == null || queue == null || queue.pending.isEmpty) return;
+    final (:sent, :refused) = await queue.drain(client);
+    if (!mounted) return;
+    _countPending();
+    if (sent.isEmpty && refused.isEmpty) return;
+    cloudIndex = null;
+    _outcome(sent.length + refused.length, [for (final r in refused) r.name]);
+    if ([...sent, ...refused].any((i) => i.dir == currentPath)) {
+      unawaited(load(currentPath));
+    }
+  }
+
+  void _countPending() {
+    final count = uploadQueue?.pending.length ?? 0;
+    setState(() => pendingUploads = count);
+    if (count == 0) {
+      _retry?.cancel();
+      _retry = null;
+    } else {
+      _retry ??= Timer.periodic(kUploadRetry, (_) => drainUploads());
+    }
+  }
+
+  void _outcome(int total, List<String> failed, {int queued = 0}) {
+    if (failed.isNotEmpty) {
+      snack(
+        CueKind.error,
+        '${failed.length} of $total failed',
+        detail: '${failed.length}/$total · ${failed.join(', ')}',
+      );
+    } else if (queued > 0) {
+      snack(CueKind.queued, 'Waiting to upload $queued', detail: '$queued');
+    } else {
+      snack(CueKind.success, 'Uploaded $total', detail: '$total');
+    }
+  }
+
+  /// Queues [file] for [dir]; false when it cannot be reopened later.
+  Future<bool> _queue(String dir, UploadSource file) async {
+    final queue = uploadQueue;
+    return queue != null && await queue.add(dir, file);
+  }
+
+  /// Picks files and uploads them into the current folder. Once the server
+  /// proves unreachable, that file and the rest wait in the queue instead.
+  Future<void> upload() async {
+    final client = dufsClient;
+    if (client == null) return;
+    final files = await (widget.pickUploads ?? DevicePicker().pick)();
+    if (files.isEmpty) return;
+    final dir = currentPath;
+    final cancel = beginTransfer();
+    final run = cue.begin();
+    final failed = <String>[];
+    var done = 0;
+    var queued = 0;
+    var offline = false;
+    try {
+      for (final (i, file) in files.indexed) {
+        if (offline) {
+          await _queue(dir, file) ? queued++ : failed.add(file.name);
+          continue;
+        }
+        final progress = TransferProgress(
+          kind: TransferKind.upload,
+          index: i + 1,
+          total: files.length,
+          name: file.name,
+          done: 0,
+          size: file.size,
+        );
+        report(progress);
+        try {
+          await client.upload(
+            dir,
+            file.name,
+            file.open(),
+            file.size,
+            onProgress: (n) => report(progress.withDone(n)),
+            cancel: cancel,
+          );
+          done++;
+        } on TransferCancelled {
+          // dufs writes a PUT as it arrives, so the aborted file exists on
+          // the server truncated, looking real. Best effort: remove it.
+          try {
+            await client.delete(paths.joinPath(dir, file.name));
+          } on Exception {
+            // Leaving a partial behind is the lesser evil here.
+          }
+          rethrow;
+        } on Exception catch (e) {
+          offline = isNetworkError(e);
+          // One bad file must not abort the batch; it is named at the end.
+          if (!offline || !await _queue(dir, file)) {
+            failed.add(file.name);
+          } else {
+            queued++;
+          }
+        }
+      }
+      if (failed.isEmpty && queued == 0) unawaited(run.succeeded());
+      _outcome(files.length, failed, queued: queued);
+    } on TransferCancelled {
+      snack(
+        CueKind.cancelled,
+        'Cancelled after $done of ${files.length}',
+        detail: '$done/${files.length}',
+      );
+    } finally {
+      if (mounted && queued > 0) _countPending();
+      // Whatever landed is on the server now, so the listing must reflect it.
+      cloudIndex = null;
+      if (mounted) await load(currentPath);
+      endTransfer();
+    }
+  }
+}

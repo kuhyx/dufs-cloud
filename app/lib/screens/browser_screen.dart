@@ -11,10 +11,12 @@ import 'package:dufs_client/screens/browser/browser_mutations.dart';
 import 'package:dufs_client/screens/browser/browser_opener.dart';
 import 'package:dufs_client/screens/browser/browser_selection.dart';
 import 'package:dufs_client/screens/browser/browser_transfers.dart';
+import 'package:dufs_client/screens/browser/browser_uploads.dart';
 import 'package:dufs_client/services/completion_cue.dart';
 import 'package:dufs_client/services/dufs_client.dart';
 import 'package:dufs_client/services/public_downloads.dart';
 import 'package:dufs_client/services/settings.dart';
+import 'package:dufs_client/services/upload_queue.dart';
 import 'package:dufs_client/widgets/transfer_banner.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -43,6 +45,7 @@ class BrowserScreen extends StatefulWidget {
     this.tempDir,
     this.publicDownloads,
     this.completionCue,
+    this.sources,
     super.key,
   });
 
@@ -66,6 +69,10 @@ class BrowserScreen extends StatefulWidget {
   /// the settings toggle).
   final CompletionCue? completionCue;
 
+  /// Overrides how queued uploads reopen their files (defaults to the
+  /// picker's content URIs, `DevicePicker`).
+  final SourceStore? sources;
+
   @override
   State<BrowserScreen> createState() => _BrowserScreenState();
 }
@@ -76,6 +83,7 @@ class _BrowserScreenState extends State<BrowserScreen>
         BrowserSelection,
         BrowserLoading,
         BrowserTransfers,
+        BrowserUploads,
         BrowserMutations,
         BrowserBatch,
         BrowserOpener,
@@ -84,11 +92,13 @@ class _BrowserScreenState extends State<BrowserScreen>
   @override
   void initState() {
     super.initState();
+    startUploadTriggers();
     unawaited(bootstrap());
   }
 
   @override
   void dispose() {
+    stopUploadTriggers();
     search.dispose();
     dufsClient?.close();
     super.dispose();
@@ -113,7 +123,12 @@ class _BrowserScreenState extends State<BrowserScreen>
           ? null
           : FloatingActionButton(
               onPressed: busy ? null : upload,
-              child: const Icon(Icons.upload, semanticLabel: 'Upload'),
+              // The count of uploads waiting for the server.
+              child: Badge.count(
+                count: pendingUploads,
+                isLabelVisible: pendingUploads > 0,
+                child: const Icon(Icons.upload, semanticLabel: 'Upload'),
+              ),
             ),
       body: Column(
         children: [

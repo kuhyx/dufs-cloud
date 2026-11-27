@@ -20,6 +20,37 @@ class DirEntry {
     this.mtimeMs = 0,
   });
 
+  /// Rebuilds an entry kept by [toJson]; null for any other shape, so a
+  /// damaged on-disk copy is skipped rather than shown wrong.
+  static DirEntry? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final (name, path, dir, size, mtime) = (
+      json['n'],
+      json['p'],
+      json['d'],
+      json['s'],
+      json['m'],
+    );
+    if (name is! String || path is! String || dir is! bool) return null;
+    if (size is! int || mtime is! int) return null;
+    return DirEntry(
+      name: name,
+      path: path,
+      kind: dir ? EntryKind.dir : EntryKind.file,
+      size: size,
+      mtimeMs: mtime,
+    );
+  }
+
+  /// The compact form kept on disk by the listing cache.
+  Map<String, Object> toJson() => {
+    'n': name,
+    'p': path,
+    'd': isDir,
+    's': size,
+    'm': mtimeMs,
+  };
+
   /// Base name, e.g. `pic.jpg`.
   final String name;
 

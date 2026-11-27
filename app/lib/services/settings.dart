@@ -14,6 +14,10 @@ class Settings {
 
   final SharedPreferences _prefs;
 
+  /// The preferences store, shared with the on-device listing cache and the
+  /// upload queue.
+  SharedPreferences get prefs => _prefs;
+
   /// Loads settings from disk.
   static Future<Settings> load() async {
     return Settings._(await SharedPreferences.getInstance());

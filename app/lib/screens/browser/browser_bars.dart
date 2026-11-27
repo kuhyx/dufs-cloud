@@ -25,6 +25,16 @@ mixin BrowserBars on BrowserBody {
               onChanged: (t) => setFilter(filter.copyWith(query: t)),
             ),
       actions: [
+        // The folder shown is the kept copy: the server did not answer.
+        if (stale)
+          glyphTip(
+            'Offline',
+            Icon(
+              Icons.cloud_off,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              semanticLabel: 'Offline',
+            ),
+          ),
         if (dufsClient != null)
           glyphTip(
             'Filters',

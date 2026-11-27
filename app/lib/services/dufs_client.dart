@@ -99,10 +99,18 @@ class DufsClient {
     final abort = TransferCancel();
     final sent = _http.send(request)..ignore();
     final pump = pumpUpload(data, request.sink, onProgress, [abort, ?cancel]);
-    final response = await Future.any<http.StreamedResponse?>([
-      sent,
-      pump.then((_) => null),
-    ]);
+    final http.StreamedResponse? response;
+    try {
+      response = await Future.any<http.StreamedResponse?>([
+        sent,
+        pump.then((_) => null),
+      ]);
+    } on Exception {
+      // No connection: stop the pump, or it keeps reading the source into a
+      // request nobody will ever send.
+      abort.cancel();
+      rethrow;
+    }
     if (response != null && response.statusCode >= 400) {
       abort.cancel();
       throw Exception('PUT $target -> ${response.statusCode}');
@@ -207,17 +215,29 @@ class DufsClient {
     }
   }
 
-  /// Fetches the server metadata index (`/.meta/index.json`); resolves to an
-  /// empty index on a missing file, non-ok status, network failure, or bad
-  /// JSON — the index is an optional enrichment, never a hard dependency.
+  /// The raw body of the server metadata index (`/.meta/index.json`): an
+  /// empty index (`{}`) when the server has none (404), null on any other
+  /// error status. A network failure throws, so a caller holding an older
+  /// copy can tell "no index" from "cannot ask".
+  Future<String?> fetchMetaJson() async {
+    final response = await _http.get(
+      _uri('/.meta/index.json'),
+      headers: authHeaders,
+    );
+    if (response.statusCode == 404) return '{}';
+    if (response.statusCode >= 400) return null;
+    return response.body;
+  }
+
+  /// Fetches the server metadata index; resolves to an empty index on a
+  /// missing file, non-ok status, network failure, or bad JSON — the index
+  /// is an optional enrichment, never a hard dependency.
   Future<MetaIndex> fetchMeta() async {
     try {
-      final response = await _http.get(
-        _uri('/.meta/index.json'),
-        headers: authHeaders,
-      );
-      if (response.statusCode >= 400) return <String, MediaMeta>{};
-      return metaIndexFromJson(jsonDecode(response.body));
+      final raw = await fetchMetaJson();
+      return raw == null
+          ? <String, MediaMeta>{}
+          : metaIndexFromJson(jsonDecode(raw));
     } on Exception {
       return <String, MediaMeta>{};
     }

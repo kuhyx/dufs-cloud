@@ -73,6 +73,19 @@ credentials), launch, screenshot. Then verify on-device (see the
   are read chunk by chunk over the channel — no copy into the app cache, which
   is what `file_picker` does before returning and cost ~40 s for a 1 GB file.
   A cancelled upload DELETEs the truncated file dufs has already written.
+- Offline-first. `lib/services/listing_cache.dart` keeps every folder
+  listing fetched, plus `/.meta/index.json`, in `shared_preferences` (2 MB
+  listing budget, least recently fetched go first). A folder opens from that
+  copy at once, offline and after a restart, and the live PROPFIND replaces
+  it. When the live answer fails, the kept copy stays and the app bar shows
+  `cloud_off`. `lib/services/upload_queue.dart` holds uploads that could not
+  reach the server: only the content URI, with a persistable read grant
+  (`PickedDocs.kt`), no copy of the bytes. The queue drains by itself after
+  any listing the server answered, on app resume and every minute. A file
+  the server refuses is dropped and named, like an online failure. The
+  upload button's badge counts what waits. Both are keyed by server URL and
+  user, so another login never sees or receives them. Check: `flutter test
+  test/browser_screen_offline_test.dart test/browser_screen_upload_queue_test.dart`.
 - `lib/services/settings.dart` — URL/user in `shared_preferences`, password in
   `flutter_secure_storage`.
 - `lib/screens/` — browser, image viewer, video player, audio, PDF, text
