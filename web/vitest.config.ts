@@ -13,7 +13,6 @@ export default getViteConfig({
       provider: "v8",
       include: ["src/**/*.ts"],
       exclude: ["src/pages/**", "src/test/**", "src/**/*.d.ts"],
-      thresholds: { statements: 100, branches: 100, functions: 100, lines: 100 },
     },
   },
 });

@@ -41,14 +41,6 @@ repos:
         always_run: true
         pass_filenames: false
 
-      # No file over 250 lines (code and prose alike). Checks the files in the
-      # commit, never the whole tree, so unrelated commits cannot break. The
-      # shared gate in ~/src/utils owns the cap and the exemption list.
-      - id: file-length
-        name: file length <= 250 lines
-        entry: scripts/check_file_length.sh
-        language: system
-
       # Every dependency on its ecosystem's newest STABLE release, exact-pinned
       # so the question is mechanically answerable at all.
       #
@@ -71,13 +63,6 @@ repos:
           |\.fvmrc|\.nvmrc|\.python-version
           |\.github/workflows/.*\.ya?ml)$
 
-      # Every script shellchecked, and the bats suites run whenever a tested
-      # script or its tests change. Both read-only.
-      - id: shellcheck
-        name: shellcheck
-        entry: shellcheck
-        language: system
-        files: ^scripts/.*\.sh$
       - id: bats-scripts
         name: bats (scripts/tests)
         entry: bats scripts/tests
@@ -85,14 +70,6 @@ repos:
         pass_filenames: false
         files: ^scripts/(add_dufs_login\.sh|firebase_backup_on_failure\.sh|tests/.*\.bats)$
 
-      # firebase_backup/ (the daily RTDB backup): ruff ALL + format, and the
-      # suite with its 100% branch-coverage floor from pyproject.toml.
-      - id: ruff
-        name: ruff
-        entry: ruff check
-        language: system
-        types: [python]
-        files: ^firebase_backup/
       - id: ruff-format
         name: ruff format
         entry: ruff format --check

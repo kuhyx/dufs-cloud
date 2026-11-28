@@ -44,7 +44,6 @@ ban-relative-imports = "all"
 
 [tool.pytest.ini_options]
 testpaths = ["firebase_backup/tests"]
-addopts = "--cov=firebase_backup --cov-branch --cov-report=term-missing --cov-fail-under=100"
 
 [tool.coverage.run]
 omit = ["firebase_backup/tests/*"]

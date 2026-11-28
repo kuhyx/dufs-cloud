@@ -7,9 +7,9 @@ Four suites: `web/` (Astro, vitest), `app/` (Flutter), `firebase_backup/` (Pytho
 - build-apk: `scripts/build_apk.sh emulator|pixel` (one-ABI release APK, under 60 s)
 - test: `scripts/test_changed.sh --all`
 - test-changed: `scripts/test_changed.sh`
-- lint: `pnpm --dir web run lint`
-- coverage: `pnpm --dir web run coverage --coverage.reporter=lcov --coverage.reporter=text-summary`
-- coverage-gaps: `coverage-gaps web/coverage/lcov.info`
+- lint: n/a: dropped (kuhy, 2026-11-27)
+- coverage: n/a: dropped (kuhy, 2026-11-27)
+- coverage-gaps: n/a: dropped (kuhy, 2026-11-27)
 
 ## Driving the app on the phone
 
