@@ -24,10 +24,22 @@ run_bats() { bats scripts/tests >/dev/null; }
 
 run_all() {
     local rc=0
-    run_web || rc=1
-    run_app || rc=1
-    run_py_full || rc=1
-    run_bats || rc=1
+    local tmp="$(mktemp -d)"
+    trap 'rm -rf "$tmp"' RETURN
+    if run_web; then echo 0 > "$tmp/web"; else echo $? > "$tmp/web"; fi &
+    local web_pid=$!
+    if run_app; then echo 0 > "$tmp/app"; else echo $? > "$tmp/app"; fi &
+    local app_pid=$!
+    if run_py_full; then echo 0 > "$tmp/py"; else echo $? > "$tmp/py"; fi &
+    local py_pid=$!
+    if run_bats; then echo 0 > "$tmp/bats"; else echo $? > "$tmp/bats"; fi &
+    local bats_pid=$!
+    wait "$web_pid"; wait "$app_pid"; wait "$py_pid"; wait "$bats_pid"
+    for f in "$tmp"/*; do
+        local code
+        code=$(cat "$f")
+        if [ "$code" -ne 0 ]; then rc=1; fi
+    done
     return "$rc"
 }
 
