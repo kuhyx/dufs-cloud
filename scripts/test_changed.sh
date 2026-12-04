@@ -26,13 +26,13 @@ run_all() {
     local rc=0
     local tmp="$(mktemp -d)"
     trap 'rm -rf "$tmp"' RETURN
-    run_web; echo $? > "$tmp/web" &
+    if run_web; then echo 0 > "$tmp/web"; else echo $? > "$tmp/web"; fi &
     local web_pid=$!
-    run_app; echo $? > "$tmp/app" &
+    if run_app; then echo 0 > "$tmp/app"; else echo $? > "$tmp/app"; fi &
     local app_pid=$!
-    run_py_full; echo $? > "$tmp/py" &
+    if run_py_full; then echo 0 > "$tmp/py"; else echo $? > "$tmp/py"; fi &
     local py_pid=$!
-    run_bats; echo $? > "$tmp/bats" &
+    if run_bats; then echo 0 > "$tmp/bats"; else echo $? > "$tmp/bats"; fi &
     local bats_pid=$!
     wait "$web_pid"; wait "$app_pid"; wait "$py_pid"; wait "$bats_pid"
     for f in "$tmp"/*; do
