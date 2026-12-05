@@ -7,7 +7,8 @@
 #
 # Why: a plain `flutter build apk --release` compiles the Dart AOT snapshot
 # and native libs once per ABI. The two-ABI build held a machine build slot
-# for 68 s (perf.heavybuild); one ABI measured 52 s. Release lintVital runs
+# for 68 s (perf.heavybuild). One ABI runs about 13-31 s on the board when
+# uncontended (the Dart kernel compile is ~15 s of that). Release lintVital runs
 # only in CI (app/android/app/build.gradle.kts) for the same reason. CI still builds
 # the all-ABI APK on GitHub's runners (.github/workflows/ci.yml).
 #
@@ -25,6 +26,7 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly REPO
 readonly BUDGET="${BUILD_BUDGET_SEC:-60}"
 readonly LOG="$REPO/app/build/build_apk.log"
+readonly LOCK="${BUILD_LOCK:-/tmp/flutter-build.lock}"
 QUEUED=0
 
 die() { printf '[build_apk] %s\n' "$2" >&2; exit "$1"; }
@@ -37,11 +39,10 @@ abi_for() {
 	esac
 }
 
-# run_build <abi>: build into $LOG; sets QUEUED to the seconds spent waiting
+# run_build <abi>: build into $LOG; adds to QUEUED the seconds spent waiting
 # for the build lock (the gap between its "waiting" line and the next line).
 run_build() {
 	local line now wait_from=0 rc=1
-	QUEUED=0
 	while IFS= read -r line; do
 		printf -v now '%(%s)T' -1
 		if [[ $line == *"waiting for build lock"* ]]; then
@@ -61,11 +62,16 @@ run_build() {
 }
 
 main() {
-	local target="${1:-}" abi start secs
+	local target="${1:-}" abi start secs t0
 	abi="$(abi_for "$target")"
 	mkdir -p "$(dirname "$LOG")"
 	: >"$LOG"
 	start="$(date +%s)"
+	# Overlapping build_apk.sh runs take turns on $LOCK; the wait is queue time.
+	t0="$(date +%s)"
+	exec 9>"$LOCK"
+	flock 9
+	QUEUED=$((QUEUED + $(date +%s) - t0))
 	if ! run_build "$abi"; then
 		tail -n 40 "$LOG" >&2
 		die 1 "flutter build failed ($target, $abi); full log: $LOG"

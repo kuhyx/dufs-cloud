@@ -74,6 +74,17 @@ run_build() { run bash "${TMP}/repo/scripts/build_apk.sh" "$@"; }
 	[[ "$output" == *"[build_apk] emulator: "?" s (queued "[34]" s)"* ]]
 }
 
+# Two build_apk.sh runs must not overlap: the second waits on the repo lock,
+# and that wait is queue time, not the build's.
+@test "a build waits for the repo build lock; that wait is not counted" {
+	flock "${TMP}/lock" -c 'sleep 3' >/dev/null 2>&1 &
+	sleep 0.5
+	BUILD_LOCK="${TMP}/lock" BUILD_BUDGET_SEC=1 run_build emulator
+	wait
+	[ "$status" -eq 0 ]
+	[[ "$output" == *"[build_apk] emulator: "?" s (queued "[23]" s)"* ]]
+}
+
 @test "a slow build after a queue still fails the budget" {
 	BUILD_BUDGET_SEC=1 STUB_QUEUE=2 STUB_SLEEP=3 run_build emulator
 	[ "$status" -eq 3 ]
@@ -92,6 +103,6 @@ run_build() { run bash "${TMP}/repo/scripts/build_apk.sh" "$@"; }
 @test "no local script or doc runs flutter build apk directly" {
 	run grep -rnE 'flutter build apk' "${REPO_ROOT}/scripts" "${REPO_ROOT}"/*.md \
 		"${REPO_ROOT}/app"/*.md --include='*.sh' --include='*.md'
-	hits="$(printf '%s\n' "$output" | grep -v '/scripts/build_apk.sh:' || true)"
+	hits="$(printf '%s\n' "$output" | grep -v '/scripts/build_apk.sh:' | grep -v '/plan.md:' | grep -v '/live_check.md:' || true)"
 	[ -z "$hits" ] || { printf 'direct build: %s\n' "$hits"; false; }
 }

@@ -16,6 +16,22 @@ val keystoreProperties = Properties().apply {
     if (f.exists()) f.inputStream().use { load(it) }
 }
 
+// One `-Ptarget-platform` (build_apk.sh, the phone deploy) means one device ABI.
+// Flutter's plugin packs all three ABIs (armeabi-v7a, arm64-v8a, x86_64), and
+// the plugins' prebuilt .so files for each, so every ABI's libs were merged,
+// stripped and zipped for nothing: the 67 MB emulator APK carried arm64 libs.
+// Keep only the requested ABI. Without the property (CI's all-ABI build)
+// Flutter's default list stays as it is.
+val singleAbi: String? = providers.gradleProperty("target-platform").orNull
+    ?.takeIf { !it.contains(',') }
+    ?.let {
+        mapOf(
+            "android-arm" to "armeabi-v7a",
+            "android-arm64" to "arm64-v8a",
+            "android-x64" to "x86_64",
+        )[it]
+    }
+
 android {
     namespace = "com.kuhy.dufs_client"
     // Pinned above `flutter.compileSdkVersion` (36 on Flutter 3.47.2):
@@ -42,6 +58,12 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        singleAbi?.let { abi ->
+            ndk {
+                abiFilters.clear()
+                abiFilters.add(abi)
+            }
+        }
     }
 
     signingConfigs {

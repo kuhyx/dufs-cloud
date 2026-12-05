@@ -37,9 +37,23 @@ PdfScreen pdfScreen({
 /// the CircularProgressIndicator shown while that's in flight animates
 /// forever and never lets frames go quiet (the same reason
 /// video_screen_test.dart pumps explicitly instead).
-Future<void> pumpUntilSettled(WidgetTester tester) async {
-  for (var i = 0; i < 3000; i++) {
-    if (find.byType(CircularProgressIndicator).evaluate().isEmpty) return;
+///
+/// Waits on the real end state (the spinner is gone once [PdfScreen] has
+/// either a controller or an error) against a wall-clock deadline. A fixed
+/// iteration count used to give up silently under load, so the test failed
+/// later with a misleading assertion; now a timeout fails here, by name.
+Future<void> pumpUntilSettled(
+  WidgetTester tester, {
+  Duration timeout = const Duration(seconds: 60),
+}) async {
+  final deadline = DateTime.now().add(timeout);
+  while (find.byType(CircularProgressIndicator).evaluate().isNotEmpty) {
+    if (DateTime.now().isAfter(deadline)) {
+      fail(
+        'PdfScreen still loading after $timeout: the spinner never cleared '
+        '(init did not reach a controller or an error)',
+      );
+    }
     await Future<void>.delayed(const Duration(milliseconds: 10));
     await tester.pump();
   }
