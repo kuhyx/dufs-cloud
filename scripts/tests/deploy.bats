@@ -107,6 +107,16 @@ teardown() {
 	grep -q old-ui "${CLOUD}/index.html"
 }
 
+@test "web: a system node older than CI's pin uses an nvm node of that major" {
+	printf '#!/bin/bash\necho v24.18.0\n' >"${TMP}/sysbin/node"
+	mkdir -p "${TMP}/.nvm/versions/node/v26.13.0/bin"
+	printf '#!/bin/bash\necho v26.13.0\n' >"${TMP}/.nvm/versions/node/v26.13.0/bin/node"
+	chmod +x "${TMP}/.nvm/versions/node/v26.13.0/bin/node"
+	run bash "${REPO}/scripts/deploy.sh" web
+	[ "$status" -eq 0 ]
+	[[ $output == *"build (node v26.13.0)"* ]]
+}
+
 @test "web: dufs.service down fails the deploy" {
 	STUB_DUFS_DOWN=1 run bash "${REPO}/scripts/deploy.sh" web
 	[ "$status" -ne 0 ]

@@ -72,15 +72,16 @@ check_web() {
 # NODE_BIN_DIR when it has that major; otherwise the newest nvm-installed node of
 # that major (the system node is often older than CI's pin).
 use_pinned_node() {
-	local pin major dir have
+	local pin major dir have sys
 	pin="$(sed -nE 's/^[[:space:]]*node-version:[[:space:]]*"?([0-9][0-9.]*)"?.*/\1/p' \
 		"$REPO_ROOT/.github/workflows/ci.yml" | head -1)"
 	[[ -n $pin ]] || die "no node-version pin in .github/workflows/ci.yml"
 	major="${pin%%.*}"
 	dir="$NODE_BIN_DIR"
-	if [[ "$("$dir/node" -v 2>/dev/null || true)" != v"$major".* ]]; then
+	sys="$("$dir/node" -v 2>/dev/null || echo none)"
+	if [[ $sys != v"$major".* ]]; then
 		dir="$(ls -d "${NVM_DIR:-$HOME/.nvm}"/versions/node/v"$major".*/bin 2>/dev/null | sort -V | tail -1 || true)"
-		[[ -n $dir ]] || die "no node $major in $NODE_BIN_DIR or nvm: install node $pin"
+		[[ -n $dir ]] || die "node $sys in $NODE_BIN_DIR, CI pins $pin: upgrade node"
 	fi
 	export PATH="$dir:$PATH"
 	have="$(node -v)"
