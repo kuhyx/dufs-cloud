@@ -118,7 +118,7 @@ void main() {
     // Pick Japanese by hand, then let the demuxer report tracks again.
     await tester.tap(find.byType(PopupMenuButton<String>));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Japanese — 日本語'));
+    await tester.tap(find.text('Japanese — 日本語'), warnIfMissed: false);
     await tester.pumpAndSettle();
     player.emitTracks(_foxtrot);
     await tester.pumpAndSettle();
@@ -135,7 +135,7 @@ void main() {
 
     await tester.tap(find.byType(PopupMenuButton<String>));
     await tester.pumpAndSettle();
-    await tester.tap(spoken('Off'));
+    await tester.tap(spoken('Off'), warnIfMissed: false);
     await tester.pumpAndSettle();
 
     expect(player.selections.last, isNull);
@@ -198,7 +198,7 @@ void main() {
       SubtitleTrackInfo(id: '7', language: 'tha', title: 'NF'),
     ]);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Japanese — 日本語'));
+    await tester.tap(find.text('Japanese — 日本語'), warnIfMissed: false);
     await tester.pumpAndSettle();
 
     // Never a language the user did not ask for.

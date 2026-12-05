@@ -15,9 +15,23 @@ while IFS= read -r f; do
     [[ -n "$f" && -e "$f" ]] && CHANGED+=("$f")
 done < <({ git diff --name-only HEAD 2>/dev/null || true; git ls-files --others --exclude-standard; } | sort -u)
 
-run_web() { pnpm --dir web exec vitest run --reporter=dot; }
-run_web_related() { pnpm --dir web exec vitest related --run --reporter=dot "${@#web/}"; }
-run_app() { (cd app && flutter test --reporter=failures-only "$@"); }
+# The pnpm and flutter shims queue behind a shared build lock; when the queue
+# wait expires they exit 75 (EX_TEMPFAIL) and ask the caller to re-run. Re-run
+# only on that status, bounded, so real test failures still fail the gate at once.
+retry_on_queue() {
+    local attempt rc=0
+    for attempt in $(seq 1 40); do
+        "$@" && return 0 || rc=$?
+        [[ $rc -eq 75 ]] || return "$rc"
+    done
+    return "$rc"
+}
+run_web() { retry_on_queue pnpm --dir web exec vitest run --reporter=dot; }
+run_web_related() { retry_on_queue pnpm --dir web exec vitest related --run --reporter=dot "${@#web/}"; }
+# Fixed concurrency: fewer flutter_tester processes at once cut total CPU
+# (about 136 -> 117 core-seconds on the full app suite), which matters under the
+# agent CPU cap. The tests run are unchanged.
+run_app() { (cd app && retry_on_queue flutter test --reporter=failures-only --concurrency=4 "$@"); }
 run_py_full() { python3 -m pytest -q --tb=short; }
 run_py() { python3 -m pytest -q --tb=short --no-cov "$@"; }
 run_bats() { bats scripts/tests >/dev/null; }
