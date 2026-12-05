@@ -1,6 +1,8 @@
 import 'package:dufs_client/screens/image_screen.dart';
 import 'package:dufs_client/services/dufs_client.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart' as http_testing;
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -11,8 +13,8 @@ void main() {
       baseUrl: 'https://host',
       username: 'u',
       password: 'p',
+      httpClient: http_testing.MockClient((_) async => http.Response('', 404)),
     );
-    addTearDown(client.close);
     await tester.pumpWidget(
       MaterialApp(
         home: ImageScreen(client: client, path: '/pic.jpg', title: 'pic.jpg'),

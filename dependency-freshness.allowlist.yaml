@@ -9,6 +9,14 @@ exceptions:
     reason: >-
       design_system 0.5.x depends on flutter_svg 2.5.0, whose
       vector_graphics_compiler (newest, 1.3.6) caps xml at <=7.0.1, while
-      app/ pins xml 7.1.0 (newest): pub cannot resolve both, so the shared
+      app/ pins xml 7.2.0 (newest): pub cannot resolve both, so the shared
       theme waits for the SVG compiler.
     blocked_by: transitive:vector_graphics_compiler@1.3.6
+  - ecosystem: pub
+    package: material_ui
+    pinned: "1.11.1"
+    reason: >-
+      material_ui 1.12.0 is the newest stable, but design_system 0.4.1 (the
+      git-tag pin above) requires material_ui 1.11.1, so pub cannot resolve
+      1.12.0 alongside it. The shared theme must move first.
+    blocked_by: transitive:design_system@0.4.1

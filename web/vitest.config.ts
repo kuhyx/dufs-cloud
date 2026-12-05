@@ -4,6 +4,9 @@ import { getViteConfig } from "astro/config";
 export default getViteConfig({
   test: {
     environment: "jsdom",
+    // One jsdom per worker instead of one per file: creating it 68 times
+    // dominated the run. vmThreads keeps per-file module isolation.
+    pool: "vmThreads",
     globals: true,
     // Real CSS text for the motion-css test (the default replaces CSS with "").
     css: { include: [/index\.css/] },

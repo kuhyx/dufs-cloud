@@ -1,3 +1,4 @@
+import { ReadableStream } from "node:stream/web";
 import { describe, it, expect, vi } from "vitest";
 import { createDufsClient } from "./dufs-client.ts";
 
