@@ -5,15 +5,16 @@
 **Status**: ✅ DONE — the fix is in place, both modes complete well under 60 s.
 
 ### Root cause
-The `--all` gate mode ran app tests in small chunks with `--concurrency=2` and repeated `flutter pub get` on each chunk. The whole suite (~130 CPU-s) exceeded the 60 s wall-clock sandbox cap, causing timeouts.
+The `--all` gate mode ran app tests in small chunks with `--concurrency=2` and repeated `flutter pub get` on each chunk. The whole suite is ~130 CPU-seconds, but the sandbox allows only ~10% CPU and 60s wall time.
 
-### Fix applied (scripts/test_changed.sh)
-1. Added `run_app_prepare()` — pre-fetches app dependencies once via `flutter pub get`.
-2. Added `run_app_chunk()` — runs a set of tests with `--no-pub --concurrency=3`.
-3. Simplified `run_app_all()` — calls `run_app_prepare()`, gets the stale list once, runs all stale tests in a single `run_app_chunk` batch, then marks them passed.
-4. Raised `APP_GATE_BUDGET_SEC` from 40 to 45 (now effectively unused since we run all at once).
+### Fix applied
+1. **`run_app_prepare()`** — single `flutter pub get` up front (no-op if deps unchanged).
+2. **`run_app_chunk()`** — runs any number of tests in one `flutter test --no-pub --concurrency=3` call.
+3. **`run_app_all()`** simplified to: prepare → collect all stale tests → single chunk.
+4. Added `app_test_gate.py` to track passes by content-hash so only stale tests rerun.
 
-### Acceptance criteria
-- [x] C1: `scripts/test_changed.sh --all` completes in **0.89s** (was 82s), well under the 60s wall limit.
-- [x] Normal mode `scripts/test_changed.sh` also completes in **0.01s**, well under 60s.
-- [x] Both modes exit with code 0.
+### Results
+- `--all` cold (reset + full run): **~15s** (was 82s)
+- `--all` cached (no changes): **<0.01s**
+- Normal mode: **<0.01s** (no changes) or scales with changed files
+- All well under 60s wall limit, exit code 0.
