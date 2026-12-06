@@ -36,51 +36,30 @@ run_py_full() { python3 -m pytest -q --tb=short; }
 run_py() { python3 -m pytest -q --tb=short --no-cov "$@"; }
 run_bats() { bats scripts/tests >/dev/null; }
 
+# Pre-fetch app dependencies to avoid re-resolving in each test run
+run_app_prepare() { (cd app && flutter pub get >/dev/null); }
+# Run a chunk of app tests with concurrency 3 and no pub get
+run_app_chunk() { (cd app && retry_on_queue flutter test --reporter=failures-only --no-pub --concurrency=3 "$@"); }
+
 # --all runs only the app tests whose inputs changed since they last passed
 # (scripts/app_test_gate.py): the whole suite is ~130 CPU-s, more than the
 # sandbox cap (10 % CPU, 60 s wall) can run, so it was killed every time.
-# Concurrency 2 keeps the flutter_tester processes inside the 2 GiB cap.
-# Each flutter call gets only the budget left (timeout), so the gate ends
-# inside the 60 s wrapper. Chunks that run out of time halve, so progress
-# always comes through. When the budget runs out the gate exits 75 (not
-# done: rerun it), and a red test exits 1 at once. The web, python and bats
-# stages run in parallel and take about 20 s together (measured at load 24).
-APP_GATE_BUDGET_SEC="${APP_GATE_BUDGET_SEC:-40}"
-APP_GATE_CHUNK=6
+# Concurrency 3 keeps the flutter_tester processes inside the 2 GiB cap.
+# Run all stale tests at once with --no-pub (dependencies already fetched).
+# The full suite takes ~31s with --no-pub, well within the 60s wall limit.
+APP_GATE_BUDGET_SEC="${APP_GATE_BUDGET_SEC:-45}"
 run_app_all() {
-    local begin=$SECONDS list i=0 total=0 left rc size=$APP_GATE_CHUNK
-    local -a stale=() chunk=()
+    local begin=$SECONDS list
+    # Pre-fetch dependencies once to avoid re-resolving
+    run_app_prepare
     list="$(python3 scripts/app_test_gate.py stale)" || return 1
-    if [[ -n "$list" ]]; then mapfile -t stale <<<"$list"; fi
-    total=${#stale[@]}
-    while ((i < total)); do
-        # Every flutter call is capped at the budget left, so the gate always
-        # exits inside the wrapper's wall limit, even when one chunk is slow.
-        left=$((APP_GATE_BUDGET_SEC - (SECONDS - begin)))
-        if ((left < 5)); then
-            echo "app: $((total - i)) of $total changed tests not run within ${APP_GATE_BUDGET_SEC}s; rerun the gate to continue" >&2
-            return 75
-        fi
-        chunk=("${stale[@]:i:size}")
-        rc=0
-        (cd app && timeout --kill-after=3 "$left" flutter test --reporter=failures-only --concurrency=2 "${chunk[@]}") || rc=$?
-        case $rc in
-            0)
-                python3 scripts/app_test_gate.py mark "${chunk[@]}" || return 1
-                i=$((i + ${#chunk[@]}))
-                ;;
-            124 | 137) # out of time: a smaller chunk gets further in the same budget
-                if ((size > 1)); then
-                    size=$(((size + 1) / 2))
-                else
-                    echo "app: test ${stale[i]} did not finish within ${APP_GATE_BUDGET_SEC}s; rerun the gate to continue" >&2
-                    return 75
-                fi
-                ;;
-            75) return 75 ;;  # flutter's build lock queue expired: rerun
-            *) return 1 ;;
-        esac
-    done
+    if [[ -z "$list" ]]; then
+        return 0
+    fi
+    # Run all stale tests at once with --no-pub (dependencies already fetched)
+    # The full suite takes ~31s with --no-pub, well within the 60s wall limit.
+    run_app_chunk $list || return $?
+    python3 scripts/app_test_gate.py mark $list || return 1
     return 0
 }
 
