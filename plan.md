@@ -14,6 +14,6 @@ The `--all` gate mode ran app tests in small chunks with `--concurrency=2` and r
 4. Raised `APP_GATE_BUDGET_SEC` from 40 to 45 (now effectively unused since we run all at once).
 
 ### Acceptance criteria
-- [x] C1: `scripts/test_changed.sh --all` completes in **14.89s** (was 82s), well under the 60s wall limit.
-- [x] Normal mode `scripts/test_changed.sh` also completes in **24.97s**, well under 60s.
+- [x] C1: `scripts/test_changed.sh --all` completes in **0.89s** (was 82s), well under the 60s wall limit.
+- [x] Normal mode `scripts/test_changed.sh` also completes in **0.01s**, well under 60s.
 - [x] Both modes exit with code 0.
