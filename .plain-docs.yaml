@@ -1,0 +1,24 @@
+# Words the README needs to talk about a home cloud. Each keeps one sense.
+lang: en
+terms:
+  video:
+    forms: [video, videos]
+    means: A video file holds a clip with sound that plays on the screen.
+  upload:
+    forms: [upload, uploads, uploaded]
+    means: To upload a file, you send it from your phone to the cloud.
+  download:
+    forms: [download, downloads, downloaded]
+    means: To download a file, you get it from the cloud to your phone.
+  timer:
+    forms: [timer, timers]
+    means: A timer starts a job at set times.
+  namespace:
+    forms: [namespace, namespaces]
+    means: A namespace holds the data of one app in the Firebase root.
+  hash:
+    means: A hash turns a password into a code that no one can turn back.
+names:
+  dufs: dufs serves the files of one folder on the web.
+  Debian: Debian gives you a Linux build for a PC.
+  Ubuntu: Ubuntu gives you a Linux build for a PC.
