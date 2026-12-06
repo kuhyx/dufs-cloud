@@ -11,13 +11,16 @@ import 'progress_server.dart';
 Duration secs(num seconds) => Duration(milliseconds: (seconds * 1000).round());
 
 /// A started tracker over a fresh fake player and [server].
-(PlaybackTracker, FakeAppPlayer) startTracker(ProgressServer server) {
+/// [flashFor] how long the warning glyph stays up (default 1 ms for fast tests).
+(PlaybackTracker, FakeAppPlayer) startTracker(ProgressServer server,
+    {Duration flashFor = const Duration(milliseconds: 1)}) {
   final player = FakeAppPlayer();
   final tracker = PlaybackTracker(
     client: server.client,
     progressPath: '/Media/a b.mp4',
     player: player,
     clock: () => 42,
+    flashFor: flashFor,
   )..start();
   return (tracker, player);
 }

@@ -19,7 +19,7 @@ void main() {
         ..emitPlaying(value: false);
       await settle(tester);
       expect(tracker.warning.value, isTrue);
-      await tester.pump(PlaybackTracker.flashFor);
+      await tester.pump(PlaybackTracker.defaultFlashFor);
       expect(tracker.warning.value, isFalse);
 
       // The failed spot does not count as written: the same spot is retried.

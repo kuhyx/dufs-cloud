@@ -16,12 +16,16 @@ import 'package:flutter/widgets.dart';
 class PlaybackTracker with WidgetsBindingObserver {
   /// Tracks [player] playing the cloud file at [progressPath] (the original
   /// path, not a proxy). [clock] gives ms since the epoch (tests pin it).
+  /// [flashFor] is how long the warning glyph stays up after a failed save
+  /// (default [defaultFlashFor]; tests can pass a shorter duration).
   PlaybackTracker({
     required this.client,
     required this.progressPath,
     required this.player,
     int Function()? clock,
-  }) : _clock = clock ?? (() => DateTime.now().millisecondsSinceEpoch);
+    Duration? flashFor,
+  })  : _clock = clock ?? (() => DateTime.now().millisecondsSinceEpoch),
+        flashFor = flashFor ?? defaultFlashFor;
 
   /// How often the spot is saved while playing.
   static const saveEvery = Duration(seconds: 10);
@@ -31,7 +35,12 @@ class PlaybackTracker with WidgetsBindingObserver {
   static const seekSettle = Duration(seconds: 1);
 
   /// How long the warning glyph stays up after a failed save.
-  static const flashFor = Duration(milliseconds: 1500);
+  /// Default value used when no custom duration is provided.
+  static const defaultFlashFor = Duration(milliseconds: 1500);
+
+  /// How long the warning glyph stays up after a failed save.
+  /// Defaults to [defaultFlashFor]; tests can pass a shorter duration.
+  final Duration flashFor;
 
   /// How long opening waits for the saved spot before starting at 0, so a
   /// slow server never holds the player.

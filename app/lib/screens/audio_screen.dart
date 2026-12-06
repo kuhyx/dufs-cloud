@@ -21,6 +21,7 @@ class AudioScreen extends StatefulWidget {
     required this.progressPath,
     required this.title,
     this.playerFactory,
+    this.flashFor,
     super.key,
   });
 
@@ -38,6 +39,10 @@ class AudioScreen extends StatefulWidget {
 
   /// Overrides how the player is built (tests inject a fake).
   final AppPlayerFactory? playerFactory;
+
+  /// How long the warning glyph stays up after a failed save
+  /// (default: [PlaybackTracker.defaultFlashFor]; tests can pass a shorter duration).
+  final Duration? flashFor;
 
   @override
   State<AudioScreen> createState() => _AudioScreenState();
@@ -65,6 +70,7 @@ class _AudioScreenState extends State<AudioScreen> {
       client: widget.client,
       progressPath: widget.progressPath,
       player: player,
+      flashFor: widget.flashFor,
     )..start();
     try {
       _subs

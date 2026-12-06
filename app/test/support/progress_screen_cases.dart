@@ -87,7 +87,7 @@ void progressScreenCases(
     await tester.pump();
     expect(find.byIcon(Icons.warning_amber), findsOneWidget);
     expectNoWords(tester, content: {title});
-    await tester.pump(PlaybackTracker.flashFor);
+    await tester.pump(PlaybackTracker.defaultFlashFor);
     expect(find.byIcon(Icons.warning_amber), findsNothing);
   });
 

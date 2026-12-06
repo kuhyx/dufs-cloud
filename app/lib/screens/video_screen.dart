@@ -24,6 +24,7 @@ class VideoScreen extends StatefulWidget {
     required this.progressPath,
     required this.title,
     this.playerFactory,
+    this.flashFor,
     super.key,
   });
 
@@ -41,6 +42,10 @@ class VideoScreen extends StatefulWidget {
 
   /// Overrides how the player is built (tests inject a fake).
   final AppPlayerFactory? playerFactory;
+
+  /// How long the warning glyph stays up after a failed save
+  /// (default: [PlaybackTracker.defaultFlashFor]; tests can pass a shorter duration).
+  final Duration? flashFor;
 
   @override
   State<VideoScreen> createState() => _VideoScreenState();
@@ -71,6 +76,7 @@ class _VideoScreenState extends State<VideoScreen> {
       client: widget.client,
       progressPath: widget.progressPath,
       player: player,
+      flashFor: widget.flashFor,
     )..start();
     try {
       _tracksSub = player.subtitleTracks.listen(_onTracks);
