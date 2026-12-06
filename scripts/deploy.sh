@@ -123,6 +123,13 @@ deploy_phone() {
 	# session above it, phone_deploy takes a new owner per process.
 	export PHONE_LEASE_OWNER="${PHONE_LEASE_OWNER:-dufs-deploy:$$}"
 	trap close_display EXIT
+	# phone_deploy's install gate refuses an APK older than the build start. A
+	# rebuild that changes nothing (same versionCode from the same phone state,
+	# same sources) is correctly up to date, so gradle never rewrites the APK and
+	# the gate reads the old file as a killed build, on every rerun. Drop the
+	# previous output so this run's assemble always writes a fresh one; a build
+	# that really died then fails as "expected APK missing", not as a stale install.
+	rm -f "$APP/build/app/outputs/flutter-apk/app-release.apk"
 	# Staged, never one-shot: a one-shot run is one multi-ABI `flutter build
 	# apk` holding a build slot for minutes (perf.heavybuild). Each stage
 	# takes the build lock alone and builds the Pixel's ABI only.

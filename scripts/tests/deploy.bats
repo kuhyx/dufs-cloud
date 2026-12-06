@@ -144,6 +144,15 @@ teardown() {
 	[ "$(grep -vc -- '--stage ' "${HOME}/phone_deploy.log")" -eq 0 ]
 }
 
+@test "phone: the previous release APK is removed before the staged build" {
+	apk="${REPO}/app/build/app/outputs/flutter-apk/app-release.apk"
+	mkdir -p "$(dirname "$apk")"
+	printf 'stale\n' >"$apk"
+	run bash "${REPO}/scripts/deploy.sh" phone
+	[ "$status" -eq 0 ]
+	[ ! -e "$apk" ]
+}
+
 @test "phone: a failed stage stops the deploy there" {
 	STUB_PHONE_RC=34 run bash "${REPO}/scripts/deploy.sh" phone
 	[ "$status" -ne 0 ]
