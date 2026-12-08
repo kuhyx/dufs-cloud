@@ -8,6 +8,8 @@ SRC="${BATS_TEST_DIRNAME}/../deploy.sh"
 setup() {
 	TMP="$(mktemp -d)"
 	export HOME="${TMP}"
+	# CI runners export their own NVM_DIR, which would hide the stubbed nvm below.
+	export NVM_DIR="${TMP}/.nvm"
 	REPO="${TMP}/repo"
 	CLOUD="${TMP}/cloud"
 	mkdir -p "${REPO}/scripts" "${REPO}/web" "${REPO}/app" "${CLOUD}" \

@@ -2,7 +2,7 @@ name: dufs_client
 description: "Mobile client for the self-hosted dufs cloud: browse, view, upload."
 publish_to: 'none'
 
-version: 0.1.0+1
+version: 0.1.1+1
 
 environment:
   sdk: ^3.12.2

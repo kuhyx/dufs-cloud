@@ -3,6 +3,17 @@
 # they carry no `expires`.
 
 exceptions:
+  - ecosystem: toolchain
+    package: python
+    pinned: "3.15.2"
+    latest_known: "3.15.3"
+    reason: >-
+      CPython 3.15.3 is out, but actions/setup-python resolves versions from
+      actions/python-versions' manifest, which still lists 3.15.2 as newest:
+      CI failed with "version 3.15.3 ... was not found for Ubuntu 26.04".
+      Move the pin when the manifest has 3.15.3.
+    blocked_by: "github:actions/python-versions"
+    expires: "2027-01-15"
   - ecosystem: gittag
     package: design_system
     pinned: "0.4.1"
