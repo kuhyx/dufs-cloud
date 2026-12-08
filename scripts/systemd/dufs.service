@@ -12,7 +12,11 @@ Wants=network-online.target
 Type=simple
 User=__USER__
 ExecStart=/usr/local/bin/dufs --config __HOME__/.config/dufs/dufs.yaml
-Restart=on-failure
+# always, not on-failure: a SIGTERM exit counts as clean, so on 2026-12-08
+# an agent's `kill $(pgrep -x dufs)` (aimed at its own test server) killed
+# this one too and it stayed down for 12 h; the phone's walk uploads could not
+# land. `systemctl stop` still stops it for good.
+Restart=always
 RestartSec=3
 # Minimal hardening (dufs needs $HOME/.config and the served dir under /home).
 NoNewPrivileges=true
