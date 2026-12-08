@@ -9,22 +9,33 @@
 # a missing crdt_sync after a Python upgrade, a timeout, or an OOM kill.
 #
 # Writes:
-#   ~/.local/state/firebase-backup/failures.log        append-only, every failure
-#   <repo>/prompts/TODO-firebase-backup-failure.md     overwritten: the latest one
+#   ~/.local/state/firebase-backup/failures.log    append-only, every failure,
+#                                                  with the full journal excerpt
+#   ~/.local/state/firebase-backup/fix-prompt.md   overwritten: the latest one
+#   a todo-app task (repo kuhyx/dufs-cloud)        one open task, updated in place
+#
+# Not a TODO*.md in the repo: the shared naming gate bans those (tasks live in
+# the todo app), so the old prompts/TODO-firebase-backup-failure.md could never
+# be committed, and its 60-line excerpt outgrew the 15000-byte file limit and
+# blocked every commit in this repo (2026-12-08). The excerpt in the prompt is
+# now only the tail (EXCERPT_BYTES); the full one is in failures.log.
 #
 # Usage: firebase_backup_on_failure.sh [unit-name]
-# Test hooks: JOURNAL_CMD, NOTIFY_CMD, STATE_DIR, BACKUP_DIR, PROMPT_FILE.
+# Test hooks: JOURNAL_CMD, NOTIFY_CMD, TODO_NOTE_CMD, STATE_DIR, BACKUP_DIR,
+# PROMPT_FILE.
 # ============================================================================
 
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-readonly SCRIPT_DIR REPO_DIR
 readonly UNIT="${1:-firebase-backup.service}"
 readonly STATE_DIR="${STATE_DIR:-$HOME/.local/state/firebase-backup}"
 readonly BACKUP_DIR="${BACKUP_DIR:-$HOME/data/cloud/firebase_backups}"
-readonly PROMPT_FILE="${PROMPT_FILE:-$REPO_DIR/prompts/TODO-firebase-backup-failure.md}"
+readonly PROMPT_FILE="${PROMPT_FILE:-$STATE_DIR/fix-prompt.md}"
+readonly TODO_NOTE_CMD="${TODO_NOTE_CMD:-}"
+readonly TODO_DIR="${TODO_DIR:-$HOME/src/todo}"
+readonly TODO_REPO="kuhyx/dufs-cloud"
+readonly TASK_TITLE_PREFIX="Fix: Firebase daily backup failed"
+readonly EXCERPT_BYTES=4000
 readonly JOURNAL_CMD="${JOURNAL_CMD:-journalctl}"
 readonly NOTIFY_CMD="${NOTIFY_CMD:-notify-send}"
 
@@ -94,13 +105,11 @@ write_prompt() {
     local now="$1" cls="$2" last_good="$3" excerpt="$4"
     mkdir -p "$(dirname "$PROMPT_FILE")"
     cat >"$PROMPT_FILE" <<EOF
-# Fix: Firebase daily backup failed ($cls)
-
-REMOVE ME AFTER FINISH
+# $TASK_TITLE_PREFIX ($cls)
 
 Written by \`scripts/firebase_backup_on_failure.sh\` at $now. Only the most
-recent failure is kept here; every failure is in
-\`$STATE_DIR/failures.log\`.
+recent failure is kept here; every failure, with its full journal excerpt, is
+in \`$STATE_DIR/failures.log\`.
 
 ## what
 The daily \`$UNIT\` (user unit, timer \`firebase-backup.timer\`) failed, so
@@ -115,7 +124,7 @@ $(fix_for "$cls")
 ## done
 \`systemctl --user start $UNIT\` exits 0, a new \`kuhy-syncs-*.json.gz\` appears
 in \`$BACKUP_DIR\`, and \`zcat <it> | jq 'keys'\` lists every namespace.
-Then delete this file and commit the deletion.
+Then close this task with that evidence.
 
 ## verify
 \`\`\`
@@ -124,11 +133,42 @@ ls -la $BACKUP_DIR | tail -3
 journalctl --user -u $UNIT -n 30 --no-pager
 \`\`\`
 
-## journal excerpt (tokens redacted)
+## journal excerpt (last $EXCERPT_BYTES bytes, tokens redacted)
 \`\`\`
 $excerpt
 \`\`\`
 EOF
+}
+
+# The todo CLI; TODO_NOTE_CMD replaces it in tests.
+todo_note() {
+    if [[ -n "$TODO_NOTE_CMD" ]]; then
+        "$TODO_NOTE_CMD" "$@"
+    else
+        # The user manager's PATH is /usr/local/bin:/usr/bin; dart lives in
+        # ~/.local/bin, so without this every run from the unit would fail.
+        (cd "$TODO_DIR" && PATH="$HOME/.local/bin:$PATH" dart run bin/todo_note.dart "$@")
+    fi
+}
+
+# Files the prompt as its own todo-app note (--new-note: without it the text
+# is appended to the repo's shared note), or updates the open one in place so
+# repeated failures do not pile up. Only a note whose TITLE column (5th, tab
+# separated) is ours is ever rewritten -- --search also matches bodies, and
+# --set-text on the shared note would wipe every other dufs-cloud task.
+# Prints the task id.
+file_task() {
+    local open_id
+    open_id="$(todo_note --search "$TASK_TITLE_PREFIX" --repo "$TODO_REPO" --status todo |
+        awk -F'\t' -v t="$TASK_TITLE_PREFIX" \
+            'index($5, t) == 1 || index($5, "# " t) == 1 { print $1; exit }')"
+    if [[ -n "$open_id" ]]; then
+        todo_note --set-text "$open_id" <"$PROMPT_FILE" >/dev/null
+        echo "$open_id"
+    else
+        todo_note --repo "$TODO_REPO" --new-note --by claude --priority high \
+            --done-check "! systemctl --user is-failed --quiet $UNIT" <"$PROMPT_FILE"
+    fi
 }
 
 main() {
@@ -144,12 +184,20 @@ main() {
         echo "$excerpt"
     } >>"$STATE_DIR/failures.log"
 
-    write_prompt "$now" "$cls" "$last_good" "$excerpt"
-    echo "firebase backup FAILED ($cls); prompt written to $PROMPT_FILE"
+    write_prompt "$now" "$cls" "$last_good" "$(tail -c "$EXCERPT_BYTES" <<<"$excerpt")"
+    local where="todo task"
+    local task_id
+    if task_id="$(file_task 2>>"$STATE_DIR/failures.log")" && [[ -n "$task_id" ]]; then
+        where="todo task $task_id"
+    else
+        where="$PROMPT_FILE (filing the todo task FAILED, see failures.log)"
+        echo "filing the todo task failed; prompt kept at $PROMPT_FILE" >&2
+    fi
+    echo "firebase backup FAILED ($cls); fix prompt: $where"
 
     # Best effort: a notification failure is logged, never masks the rest.
     if ! "$NOTIFY_CMD" -u critical "Firebase backup FAILED ($cls)" \
-        "Fix prompt: $PROMPT_FILE" 2>>"$STATE_DIR/failures.log"; then
+        "Fix prompt: $where" 2>>"$STATE_DIR/failures.log"; then
         echo "notify-send failed (logged); prompt file is still written" >&2
     fi
 }
