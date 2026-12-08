@@ -44,7 +44,8 @@ class VideoScreen extends StatefulWidget {
   final AppPlayerFactory? playerFactory;
 
   /// How long the warning glyph stays up after a failed save
-  /// (default: [PlaybackTracker.defaultFlashFor]; tests can pass a shorter duration).
+  /// (default: [PlaybackTracker.defaultFlashFor]; tests can pass a
+  /// shorter duration).
   final Duration? flashFor;
 
   @override

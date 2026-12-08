@@ -1,5 +1,4 @@
 import 'package:dufs_client/screens/video_screen.dart';
-import 'package:dufs_client/services/playback_tracker.dart';
 
 import 'support/progress_screen_cases.dart';
 

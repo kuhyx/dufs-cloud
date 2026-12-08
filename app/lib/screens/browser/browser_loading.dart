@@ -42,6 +42,7 @@ mixin BrowserLoading on BrowserSelection {
       prefs,
       widget.sources ?? DevicePicker(),
       scope: scope,
+      onChange: widget.settings.backupNow,
     );
     onQueueLoaded();
     metaIndex = cache.meta() ?? metaIndex;

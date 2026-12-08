@@ -5,6 +5,7 @@ import 'package:dufs_client/models/upload_source.dart';
 import 'package:dufs_client/screens/browser/browser_transfers.dart';
 import 'package:dufs_client/services/device_picker.dart';
 import 'package:dufs_client/services/network_error.dart';
+import 'package:dufs_client/services/upload_queue.dart';
 import 'package:dufs_client/util/paths.dart' as paths;
 import 'package:dufs_client/widgets/cue.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,6 +19,10 @@ const kUploadRetry = Duration(minutes: 1);
 mixin BrowserUploads on BrowserTransfers {
   Timer? _retry;
   AppLifecycleListener? _lifecycle;
+
+  /// Refs of lost uploads already named once, so the minute retry does not
+  /// raise the same prompt again and again.
+  final Set<String> _lostNamed = <String>{};
 
   /// Starts the resume trigger; call from `initState`.
   void startUploadTriggers() {
@@ -48,15 +53,62 @@ mixin BrowserUploads on BrowserTransfers {
     final client = dufsClient;
     final queue = uploadQueue;
     if (client == null || queue == null || queue.pending.isEmpty) return;
-    final (:sent, :refused) = await queue.drain(client);
+    final (:sent, :refused, :lost) = await queue.drain(client);
     if (!mounted) return;
     _countPending();
+    _askForLost(lost);
     if (sent.isEmpty && refused.isEmpty) return;
     cloudIndex = null;
     _outcome(sent.length + refused.length, [for (final r in refused) r.name]);
     if ([...sent, ...refused].any((i) => i.dir == currentPath)) {
       unawaited(load(currentPath));
     }
+  }
+
+  /// Names waiting uploads whose file the device can no longer open (after a
+  /// reinstall the picker's grant is gone) and offers to pick them again.
+  void _askForLost(List<QueuedUpload> lost) {
+    final fresh = [for (final l in lost) if (_lostNamed.add(l.ref)) l];
+    if (fresh.isEmpty) return;
+    final names = [for (final l in lost) l.name];
+    snack(
+      CueKind.error,
+      '${lost.length} waiting uploads need their file picked again',
+      detail: '${lost.length} · ${names.join(', ')}',
+      duration: const Duration(seconds: 12),
+      action: IconButton(
+        icon: const Icon(Icons.attach_file, semanticLabel: 'Pick again'),
+        onPressed: () {
+          // Dismiss like a SnackBarAction would, so a follow-up cue shows.
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          unawaited(repickLost());
+        },
+      ),
+    );
+  }
+
+  /// Opens the picker for the waiting uploads that lost their file; each
+  /// picked file with the name and size of one takes its place in the queue,
+  /// then the queue is sent again.
+  Future<void> repickLost() async {
+    final queue = uploadQueue;
+    if (queue == null) return;
+    final files = await (widget.pickUploads ?? DevicePicker().pick)();
+    if (files.isEmpty || !mounted) return;
+    final other = <String>[];
+    for (final file in files) {
+      if (!await queue.refind(file)) other.add(file.name);
+    }
+    if (!mounted) return;
+    if (other.isNotEmpty) {
+      snack(
+        CueKind.error,
+        '${other.length} picked files are not waiting to upload',
+        detail: other.join(', '),
+      );
+    }
+    _lostNamed.clear();
+    await drainUploads();
   }
 
   void _countPending() {

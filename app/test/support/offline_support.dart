@@ -4,6 +4,7 @@ import 'package:dufs_client/models/upload_source.dart';
 import 'package:dufs_client/services/settings.dart';
 import 'package:dufs_client/services/upload_queue.dart';
 import 'package:dufs_client/widgets/cue.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -45,6 +46,9 @@ class FakeSources implements SourceStore {
   final Map<String, List<int>> files;
   final Set<String> kept = <String>{};
 
+  /// Refs the device refuses to open, as after a reinstall dropped the grant.
+  final Set<String> unreadable = <String>{};
+
   UploadSource pickable(String name, String ref) => UploadSource(
     name: name,
     size: files[ref]!.length,
@@ -53,7 +57,9 @@ class FakeSources implements SourceStore {
   );
 
   @override
-  Stream<List<int>> open(String ref) => Stream.value(files[ref]!);
+  Stream<List<int>> open(String ref) => unreadable.contains(ref)
+      ? Stream.error(PlatformException(code: 'denied'))
+      : Stream.value(files[ref]!);
 
   @override
   Future<void> keep(String ref) async => kept.add(ref);

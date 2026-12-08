@@ -47,7 +47,7 @@ void main() {
     final live = Completer<http.Response>();
     final slow = MockClient((req) {
       if (req.method == 'PROPFIND') return live.future;
-      return Future.value(http.Response('', 404));
+      return Future.syncValue(http.Response('', 404));
     });
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(browserApp(await Settings.load(), slow));

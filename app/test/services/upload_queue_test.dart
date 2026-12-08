@@ -2,6 +2,7 @@ import 'package:dufs_client/models/upload_source.dart';
 import 'package:dufs_client/services/dufs_client.dart';
 import 'package:dufs_client/services/network_error.dart';
 import 'package:dufs_client/services/upload_queue.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -10,8 +11,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 class _Sources implements SourceStore {
   final Set<String> kept = <String>{};
 
+  final Set<String> unreadable = <String>{};
+
   @override
-  Stream<List<int>> open(String ref) => Stream.value(ref.codeUnits);
+  Stream<List<int>> open(String ref) => unreadable.contains(ref)
+      ? Stream.error(PlatformException(code: 'denied'))
+      : Stream.value(ref.codeUnits);
 
   @override
   Future<void> keep(String ref) async => kept.add(ref);
@@ -63,7 +68,7 @@ void main() {
       if (calls++ == 0) return http.Response('', 201);
       throw http.ClientException('gone');
     });
-    final (:sent, :refused) = await queue.drain(flaky);
+    final (:sent, :refused, lost: _) = await queue.drain(flaky);
     expect(sent.map((i) => i.name), ['a']);
     expect(refused, isEmpty);
     expect(queue.pending.map((i) => i.name), ['b']);
@@ -73,11 +78,45 @@ void main() {
   test('a refused upload is dropped and reported', () async {
     await queue.add('/', _file('a', ref: 'r1'));
     final full = _client((_) async => http.Response('', 507));
-    final (:sent, :refused) = await queue.drain(full);
+    final (:sent, :refused, lost: _) = await queue.drain(full);
     expect(sent, isEmpty);
     expect(refused.map((i) => i.name), ['a']);
     expect(queue.pending, isEmpty);
     expect(sources.kept, isEmpty);
+  });
+
+  test('a file the device cannot open stays queued, the rest go', () async {
+    await queue.add('/', _file('a', ref: 'r1'));
+    await queue.add('/', _file('b', ref: 'r2'));
+    sources.unreadable.add('r1');
+    final ok = _client((_) async => http.Response('', 201));
+    final (:sent, :refused, :lost) = await queue.drain(ok);
+    expect(sent.map((i) => i.name), ['b']);
+    expect(refused, isEmpty);
+    expect(lost.map((i) => i.name), ['a']);
+    expect(queue.pending.map((i) => i.name), ['a']);
+    expect(sources.kept, {'r1'});
+  });
+
+  test('a lost file picked again is sent with its fresh grant', () async {
+    await queue.add('/d', _file('a', ref: 'old'));
+    sources.unreadable.add('old');
+    final ok = _client((_) async => http.Response('', 201));
+    expect((await queue.drain(ok)).lost.map((i) => i.name), ['a']);
+    expect(await queue.refind(_file('a', ref: 'new')), isTrue);
+    expect(queue.pending, [(dir: '/d', name: 'a', size: 1, ref: 'new')]);
+    expect(sources.kept, {'new'});
+    final (:sent, refused: _, :lost) = await queue.drain(ok);
+    expect(sent.map((i) => i.name), ['a']);
+    expect(lost, isEmpty);
+    expect(queue.pending, isEmpty);
+  });
+
+  test('a picked file no upload waits for is not queued', () async {
+    await queue.add('/', _file('a', ref: 'r1'));
+    expect(await queue.refind(_file('b', ref: 'r2')), isFalse);
+    expect(await queue.refind(_file('a')), isFalse);
+    expect(queue.pending.map((i) => i.ref), ['r1']);
   });
 
   test('a second drain while one runs does nothing', () async {

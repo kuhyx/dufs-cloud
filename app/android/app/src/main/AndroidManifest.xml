@@ -4,6 +4,9 @@
          so release builds silently lose network (DNS "Failed host lookup")
          without this line. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Required so the backup file on /sdcard/DufsClient/backup.json survives
+         uninstall/reinstall (Android 11+). -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>
     <application
         android:label="Cloud"
         android:name="${applicationName}"

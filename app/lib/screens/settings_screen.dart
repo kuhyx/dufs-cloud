@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dufs_client/services/backup_service.dart';
 import 'package:dufs_client/services/settings.dart';
 import 'package:kuhy_credit/kuhy_credit.dart';
 import 'package:material_ui/material_ui.dart';
@@ -55,6 +56,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       password: _pass.text,
     );
     if (mounted) Navigator.of(context).pop(true);
+    // Ask for storage permission so the backup file can be written. Done
+    // after popping so saving never waits on the permission prompt.
+    if (!await BackupService.instance.hasStoragePermission()) {
+      unawaited(BackupService.instance.requestStoragePermission());
+    }
   }
 
   @override
