@@ -38,28 +38,44 @@ run_bats() { bats scripts/tests >/dev/null; }
 
 # Pre-fetch app dependencies to avoid re-resolving in each test run
 run_app_prepare() { (cd app && flutter pub get >/dev/null); }
-# Run a chunk of app tests with concurrency 3 and no pub get
-run_app_chunk() { (cd app && retry_on_queue flutter test --reporter=failures-only --no-pub --concurrency=3 "$@"); }
 
-# --all runs only the app tests whose inputs changed since they last passed
-# (scripts/app_test_gate.py): the whole suite is ~130 CPU-s, more than the
-# sandbox cap (10 % CPU, 60 s wall) can run, so it was killed every time.
-# Concurrency 3 keeps the flutter_tester processes inside the 2 GiB cap.
-# Run all stale tests at once with --no-pub (dependencies already fetched).
-# The full suite takes ~31s with --no-pub, well within the 60s wall limit.
+# The whole app suite is ~130 CPU-s, more than one build slot may hold (60 s).
+# So every full-suite run (--all, or a pubspec/uncovered-lib change) goes through
+# scripts/app_test_gate.py: only tests whose inputs changed since they last passed
+# run, in chunks of APP_GATE_CHUNK files. Each chunk is its own `flutter test`
+# call (its own build slot) capped by what is left of APP_GATE_BUDGET_SEC, and its
+# passes are recorded at once. Out of budget exits 75 (rerun): the rerun resumes
+# with the tests still stale, so a cold cache converges in a few runs and a warm
+# one costs nothing. Concurrency 3 keeps flutter_tester inside the 2 GiB cap.
 APP_GATE_BUDGET_SEC="${APP_GATE_BUDGET_SEC:-45}"
+APP_GATE_CHUNK="${APP_GATE_CHUNK:-4}"
 run_app_all() {
-    local begin=$SECONDS list
-    # Pre-fetch dependencies once to avoid re-resolving
+    local begin=$SECONDS list left rc
+    local -a stale=() chunk=()
     run_app_prepare
     list="$(python3 scripts/app_test_gate.py stale)" || return 1
-    if [[ -z "$list" ]]; then
-        return 0
-    fi
-    # Run all stale tests at once with --no-pub (dependencies already fetched)
-    # The full suite takes ~31s with --no-pub, well within the 60s wall limit.
-    run_app_chunk $list || return $?
-    python3 scripts/app_test_gate.py mark $list || return 1
+    [[ -n "$list" ]] || return 0
+    mapfile -t stale <<<"$list"
+    while ((${#stale[@]} > 0)); do
+        left=$((APP_GATE_BUDGET_SEC - (SECONDS - begin)))
+        if ((left < 8)); then
+            echo "app: ${#stale[@]} tests still to run; rerun the gate to continue" >&2
+            return 75
+        fi
+        chunk=("${stale[@]:0:APP_GATE_CHUNK}")
+        stale=("${stale[@]:APP_GATE_CHUNK}")
+        rc=0
+        timeout --kill-after=3 "$left" bash -c \
+            'cd app && flutter test --reporter=failures-only --no-pub --concurrency=3 "$@"' _ "${chunk[@]}" || rc=$?
+        case $rc in
+            0) python3 scripts/app_test_gate.py mark "${chunk[@]}" || return 1 ;;
+            124 | 137)
+                echo "app: chunk not finished within ${left}s; rerun the gate to continue" >&2
+                return 75
+                ;;
+            *) return "$rc" ;;
+        esac
+    done
     return 0
 }
 
@@ -181,7 +197,7 @@ rc=0
 mapped=0
 if [[ $full_web -eq 1 ]]; then mapped=1; run_web || rc=1
 elif [[ ${#web_files[@]} -gt 0 ]]; then mapped=1; run_web_related "${web_files[@]}" || rc=1; fi
-if [[ $full_app -eq 1 ]]; then mapped=1; run_app || rc=1
+if [[ $full_app -eq 1 ]]; then mapped=1; run_app_all || rc=$?
 elif [[ ${#app_files[@]} -gt 0 ]]; then mapped=1; run_app "${app_files[@]}" || rc=1; fi
 if [[ $full_py -eq 1 ]]; then mapped=1; run_py_full || rc=1
 elif [[ ${#py_files[@]} -gt 0 ]]; then mapped=1; run_py "${py_files[@]}" || rc=1; fi
