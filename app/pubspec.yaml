@@ -20,7 +20,7 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_secure_storage: 11.2.0
-  http: 1.6.0
+  http: 1.7.0
   kuhy_credit:
     git:
       url: https://github.com/kuhyx/utils
