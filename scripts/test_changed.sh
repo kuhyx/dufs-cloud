@@ -187,7 +187,7 @@ for f in "${CHANGED[@]}"; do
             t="firebase_backup/tests/test_$(basename "${f#firebase_backup/_}")"
             if [[ -f "$t" ]]; then py_files+=("$t"); else full_py=1; fi
             ;;
-        scripts/*.sh | scripts/tests/*.bats) bats=1 ;;
+        scripts/*.sh | scripts/tests/*.bats | scripts/tests/*.bash) bats=1 ;;
     esac
 done
 

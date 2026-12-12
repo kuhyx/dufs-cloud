@@ -74,7 +74,7 @@ repos:
         entry: bats scripts/tests
         language: system
         pass_filenames: false
-        files: ^scripts/(add_dufs_login\.sh|firebase_backup_on_failure\.sh|tests/.*\.bats)$
+        files: ^scripts/(add_dufs_login\.sh|firebase_backup_on_failure\.sh|tests/.*\.(bats|bash))$
 
       - id: ruff-format
         name: ruff format

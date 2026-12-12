@@ -1,0 +1,84 @@
+# Shared setup for deploy.bats and deploy_phone.bats: pnpm, systemctl, curl,
+# adb, phone_deploy and phone_vd stubbed on PATH, HOME in a temp dir.
+
+SRC="${BATS_TEST_DIRNAME}/../deploy.sh"
+
+setup() {
+	TMP="$(mktemp -d)"
+	export HOME="${TMP}"
+	# The phone stamp lives here, never in the caller's real state dir.
+	export XDG_STATE_HOME="${TMP}/.local/state"
+	# CI runners export their own NVM_DIR, which would hide the stubbed nvm below.
+	export NVM_DIR="${TMP}/.nvm"
+	REPO="${TMP}/repo"
+	CLOUD="${TMP}/cloud"
+	mkdir -p "${REPO}/scripts" "${REPO}/web" "${REPO}/app" "${CLOUD}" \
+		"${TMP}/.config/dufs" "${TMP}/bin"
+	cp "${SRC}" "${REPO}/scripts/deploy.sh"
+	mkdir -p "${REPO}/.github/workflows" "${TMP}/sysbin"
+	printf '          node-version: "26.13.0"\n' >"${REPO}/.github/workflows/ci.yml"
+	printf 'serve-path: %s\nport: 5000\n' "${CLOUD}" >"${TMP}/.config/dufs/dufs.yaml"
+	printf 'old-ui\n' >"${CLOUD}/index.html"
+
+	# Ship's PATH puts an old nvm node first; the system one matches CI's pin.
+	printf '#!/bin/bash\necho v22.18.0\n' >"${TMP}/bin/node"
+	printf '#!/bin/bash\necho %s\n' "${STUB_SYS_NODE:-v26.13.0}" >"${TMP}/sysbin/node"
+	chmod +x "${TMP}/sysbin/node"
+	export NODE_BIN_DIR="${TMP}/sysbin"
+	# pnpm "build" writes a dist with one asset, or fails on STUB_BUILD_FAIL or
+	# when the node it finds is older than Astro's floor (as the real one does).
+	cat >"${TMP}/bin/pnpm" <<'EOF'
+#!/bin/bash
+if [[ " $* " == *" build:share "* ]]; then
+	mkdir -p "$2/dist-share/assets"
+	printf '<script src="/_s/assets/v.js"></script>\n' >"$2/dist-share/index.html"
+	printf 'v\n' >"$2/dist-share/assets/v.js"
+	exit 0
+fi
+[[ " $* " == *" build "* ]] || exit 0
+[[ -z ${STUB_BUILD_FAIL:-} ]] || exit 1
+[[ $(node -v) == v26.* ]] || { echo "Node.js $(node -v) is not supported by Astro!"; exit 1; }
+dist="$2/dist"
+mkdir -p "$dist/assets"
+printf '<script src="/assets/app.js"></script>\n' >"$dist/index.html"
+printf 'js\n' >"$dist/assets/app.js"
+EOF
+	cat >"${TMP}/bin/systemctl" <<'EOF'
+#!/bin/bash
+echo "$*" >>"${HOME}/systemctl.log"
+[[ -z ${STUB_DUFS_DOWN:-} ]]
+EOF
+	cat >"${TMP}/bin/curl" <<'EOF'
+#!/bin/bash
+# The share service (port 5001) answers its probe on its own.
+if [[ $* == *:5001/* ]]; then printf '%s' "${STUB_SHARE_HTTP:-404}"; else printf '%s' "${STUB_HTTP:-401}"; fi
+EOF
+	# adb: `date` gives the deploy start, dumpsys the install time, pidof the pid.
+	cat >"${TMP}/bin/adb" <<'EOF'
+#!/bin/bash
+case "$*" in
+	*" date "*) echo "2026-11-11 15:00:00" ;;
+	*dumpsys*) echo "    lastUpdateTime=${STUB_UPDATED:-2026-11-11 15:02:00}" ;;
+	*pidof*) [[ -n ${STUB_NOT_RUNNING:-} ]] || echo 4242 ;;
+esac
+EOF
+	cat >"${TMP}/bin/phone_deploy" <<'EOF'
+#!/bin/bash
+echo "$*" >>"${HOME}/phone_deploy.log"
+echo "${PHONE_LEASE_OWNER:-unset}" >>"${HOME}/owners.log"
+exit "${STUB_PHONE_RC:-0}"
+EOF
+	cat >"${TMP}/bin/phone_vd" <<'EOF'
+#!/bin/bash
+echo "$* ${PHONE_LEASE_OWNER:-unset}" >>"${HOME}/phone_vd.log"
+exit "${STUB_VD_RC:-0}"
+EOF
+	chmod +x "${TMP}/bin/"*
+	export PATH="${TMP}/bin:${PATH}"
+	export PHONE_DEPLOY="${TMP}/bin/phone_deploy"
+	export PHONE_VD="${TMP}/bin/phone_vd"
+}
+
+teardown() {
+	rm -rf "${TMP}"
+}

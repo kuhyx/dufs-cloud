@@ -15,6 +15,9 @@
 #        phone_deploy.sh (no uninstall, no pm clear: that script has neither).
 #        Check: the package's lastUpdateTime is newer than this run's start on
 #        the phone's clock, and the app is running after the launch.
+#        Skipped when nothing the APK is built from changed since the last
+#        good install and the phone still has that install (PHONE_FORCE=1
+#        builds anyway). Check: the phone's lastUpdateTime is the recorded one.
 #
 # Idempotent: a rerun rebuilds and re-copies the same bytes. Exits non-zero on
 # the first failed step or check; prints one OK line per verified target.
@@ -35,6 +38,7 @@ readonly PKG="com.kuhy.dufs_client"
 readonly SERIAL="${ADB_SERIAL:-23181JEGR08034}"
 readonly PHONE_DEPLOY="${PHONE_DEPLOY:-$HOME/.claude/scripts/phone_deploy.sh}"
 readonly PHONE_VD="${PHONE_VD:-$HOME/.claude/scripts/phone_vd.sh}"
+readonly PHONE_STAMP="${XDG_STATE_HOME:-$HOME/.local/state}/dufs-cloud/phone-deployed"
 # Ship's PATH puts an old nvm node first; the system (pacman) node is the one
 # kept at CI's pin, so the web build runs with it first on PATH.
 readonly NODE_BIN_DIR="${NODE_BIN_DIR:-/usr/bin}"
@@ -147,10 +151,45 @@ close_display() {
 
 phone_now() { adb -s "$SERIAL" shell date "'+%Y-%m-%d %H:%M:%S'" | tr -d '\r'; }
 
+phone_updated() {
+	adb -s "$SERIAL" shell dumpsys package "$PKG" \
+		| sed -nE 's/^[[:space:]]*lastUpdateTime=//p' | head -1 | tr -d '\r'
+}
+
+# What the APK is built from: every file git sees under app/ (tracked or new,
+# not ignored) except the tests, plus the Flutter engine. Empty outside git,
+# which never matches, so the build always runs there.
+app_fingerprint() {
+	git -C "$APP" rev-parse --git-dir >/dev/null 2>&1 || return 0
+	local sdk
+	sdk="$(sed -n 's/^flutter\.sdk=//p' "$APP/android/local.properties" 2>/dev/null || true)"
+	{
+		git -C "$APP" ls-files -z --cached --others --exclude-standard -- . \
+			':!test' ':!integration_test' | (cd "$APP" && xargs -0 -r sha256sum -- 2>/dev/null) || true
+		cat "$sdk/bin/cache/engine.stamp" 2>/dev/null || true
+	} | sha256sum | cut -d' ' -f1
+}
+
+# True when the phone already runs a build of exactly these sources: the stamp
+# of the last good install names this fingerprint and the install time the
+# phone still reports (anything installed since, by hand or by CI, differs).
+phone_current() {
+	local fp="$1" stamp_fp stamp_time
+	[[ -n $fp && -z ${PHONE_FORCE:-} && -f $PHONE_STAMP ]] || return 1
+	read -r stamp_fp stamp_time <"$PHONE_STAMP" || true
+	[[ $stamp_fp == "$fp" && -n $stamp_time ]] || return 1
+	[[ "$(phone_updated | tr ' ' T)" == "$stamp_time" ]]
+}
+
 deploy_phone() {
-	local start updated rc=0
+	local start updated fp rc=0
 	start="$(phone_now)" || die "phone $SERIAL unreachable"
 	[[ -n $start ]] || die "phone $SERIAL gave no clock"
+	fp="$(app_fingerprint)"
+	if phone_current "$fp"; then
+		log "OK phone: $PKG unchanged since its install at $(phone_updated); build skipped"
+		return 0
+	fi
 	log "phone: release build + install ($PKG on $SERIAL)"
 	# One lease owner for every stage and the cleanup: without a claude
 	# session above it, phone_deploy takes a new owner per process.
@@ -165,18 +204,24 @@ deploy_phone() {
 	rm -f "$APP/build/app/outputs/flutter-apk/app-release.apk"
 	# Staged, never one-shot: a one-shot run is one multi-ABI `flutter build
 	# apk` holding a build slot for minutes (perf.heavybuild). Each stage
-	# takes the build lock alone and builds the Pixel's ABI only.
+	# takes the build lock alone and builds the Pixel's ABI only. No separate
+	# kernel/aot stages: `dart` runs that whole compile itself, and a kernel-only
+	# `flutter assemble` saves input hashes for its own targets alone, so the
+	# aot step after it rebuilt everything (11 s instead of 2 s, 2026-12-12).
 	local stage
-	for stage in prep kernel aot dart kotlin assemble install; do
+	for stage in prep dart kotlin assemble install; do
 		ADB_SERIAL="$SERIAL" "$PHONE_DEPLOY" "$APP" --release --stage "$stage" || rc=$?
 		((rc == 0)) || die "phone_deploy.sh --stage $stage exited $rc"
 	done
-	updated="$(adb -s "$SERIAL" shell dumpsys package "$PKG" \
-		| sed -nE 's/^[[:space:]]*lastUpdateTime=//p' | head -1 | tr -d '\r')"
+	updated="$(phone_updated)"
 	[[ -n $updated && ! $updated < $start ]] \
 		|| die "$PKG lastUpdateTime '$updated' is older than this run ($start)"
 	[[ -n "$(adb -s "$SERIAL" shell pidof "$PKG" | tr -d '\r')" ]] \
 		|| die "$PKG is not running after the launch"
+	if [[ -n $fp ]]; then
+		mkdir -p "${PHONE_STAMP%/*}"
+		printf '%s %s\n' "$fp" "${updated// /T}" >"$PHONE_STAMP"
+	fi
 	log "OK phone: $PKG installed $updated and running"
 }
 
