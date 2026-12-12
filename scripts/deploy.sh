@@ -1,7 +1,7 @@
 #!/bin/bash
 # deploy.sh — deploy this checkout everywhere it runs, then prove it landed.
 #
-#   deploy.sh [all|web|phone]   (default: all)
+#   deploy.sh [all|web|phone|prebuild]   (default: all)
 #
 # web:   build web/ and copy dist/ into the dufs cloud root. dufs serves the
 #        files straight from disk, so no restart. Check: dufs.service active,
@@ -18,6 +18,10 @@
 #        Skipped when nothing the APK is built from changed since the last
 #        good install and the phone still has that install (PHONE_FORCE=1
 #        builds anyway). Check: the phone's lastUpdateTime is the recorded one.
+#        An APK `prebuild` made from these exact sources is installed as is.
+# prebuild: the phone build without the install (the post-commit hook runs it
+#        in the background: scripts/prebuild_phone_bg.sh). Phone builds share
+#        one lock, so a deploy started mid-prebuild waits and then installs.
 #
 # Idempotent: a rerun rebuilds and re-copies the same bytes. Exits non-zero on
 # the first failed step or check; prints one OK line per verified target.
@@ -39,6 +43,8 @@ readonly SERIAL="${ADB_SERIAL:-23181JEGR08034}"
 readonly PHONE_DEPLOY="${PHONE_DEPLOY:-$HOME/.claude/scripts/phone_deploy.sh}"
 readonly PHONE_VD="${PHONE_VD:-$HOME/.claude/scripts/phone_vd.sh}"
 readonly PHONE_STAMP="${XDG_STATE_HOME:-$HOME/.local/state}/dufs-cloud/phone-deployed"
+readonly PHONE_BUILT="${PHONE_STAMP%/*}/phone-built"
+readonly APK="$APP/build/app/outputs/flutter-apk/app-release.apk"
 # Ship's PATH puts an old nvm node first; the system (pacman) node is the one
 # kept at CI's pin, so the web build runs with it first on PATH.
 readonly NODE_BIN_DIR="${NODE_BIN_DIR:-/usr/bin}"
@@ -136,94 +142,8 @@ deploy_web() {
 	deploy_share
 }
 
-# EXIT trap of a phone deploy: close the virtual display the install stage
-# launched the app on, which drops the package lease. Left open, it held the
-# lease for minutes and the next deploy failed with exit 40. Runs on failure
-# too; a deploy that cannot close it fails, since the lease blocks the next.
-close_display() {
-	local rc=$?
-	if ! "$PHONE_VD" stop >/dev/null 2>&1; then
-		printf '[deploy] FAIL: virtual display not closed; %s stays leased\n' "$PKG" >&2
-		((rc != 0)) || rc=1
-	fi
-	exit "$rc"
-}
-
-phone_now() { adb -s "$SERIAL" shell date "'+%Y-%m-%d %H:%M:%S'" | tr -d '\r'; }
-
-phone_updated() {
-	adb -s "$SERIAL" shell dumpsys package "$PKG" \
-		| sed -nE 's/^[[:space:]]*lastUpdateTime=//p' | head -1 | tr -d '\r'
-}
-
-# What the APK is built from: every file git sees under app/ (tracked or new,
-# not ignored) except the tests, plus the Flutter engine. Empty outside git,
-# which never matches, so the build always runs there.
-app_fingerprint() {
-	git -C "$APP" rev-parse --git-dir >/dev/null 2>&1 || return 0
-	local sdk
-	sdk="$(sed -n 's/^flutter\.sdk=//p' "$APP/android/local.properties" 2>/dev/null || true)"
-	{
-		git -C "$APP" ls-files -z --cached --others --exclude-standard -- . \
-			':!test' ':!integration_test' | (cd "$APP" && xargs -0 -r sha256sum -- 2>/dev/null) || true
-		cat "$sdk/bin/cache/engine.stamp" 2>/dev/null || true
-	} | sha256sum | cut -d' ' -f1
-}
-
-# True when the phone already runs a build of exactly these sources: the stamp
-# of the last good install names this fingerprint and the install time the
-# phone still reports (anything installed since, by hand or by CI, differs).
-phone_current() {
-	local fp="$1" stamp_fp stamp_time
-	[[ -n $fp && -z ${PHONE_FORCE:-} && -f $PHONE_STAMP ]] || return 1
-	read -r stamp_fp stamp_time <"$PHONE_STAMP" || true
-	[[ $stamp_fp == "$fp" && -n $stamp_time ]] || return 1
-	[[ "$(phone_updated | tr ' ' T)" == "$stamp_time" ]]
-}
-
-deploy_phone() {
-	local start updated fp rc=0
-	start="$(phone_now)" || die "phone $SERIAL unreachable"
-	[[ -n $start ]] || die "phone $SERIAL gave no clock"
-	fp="$(app_fingerprint)"
-	if phone_current "$fp"; then
-		log "OK phone: $PKG unchanged since its install at $(phone_updated); build skipped"
-		return 0
-	fi
-	log "phone: release build + install ($PKG on $SERIAL)"
-	# One lease owner for every stage and the cleanup: without a claude
-	# session above it, phone_deploy takes a new owner per process.
-	export PHONE_LEASE_OWNER="${PHONE_LEASE_OWNER:-dufs-deploy:$$}"
-	trap close_display EXIT
-	# phone_deploy's install gate refuses an APK older than the build start. A
-	# rebuild that changes nothing (same versionCode from the same phone state,
-	# same sources) is correctly up to date, so gradle never rewrites the APK and
-	# the gate reads the old file as a killed build, on every rerun. Drop the
-	# previous output so this run's assemble always writes a fresh one; a build
-	# that really died then fails as "expected APK missing", not as a stale install.
-	rm -f "$APP/build/app/outputs/flutter-apk/app-release.apk"
-	# Staged, never one-shot: a one-shot run is one multi-ABI `flutter build
-	# apk` holding a build slot for minutes (perf.heavybuild). Each stage
-	# takes the build lock alone and builds the Pixel's ABI only. No separate
-	# kernel/aot stages: `dart` runs that whole compile itself, and a kernel-only
-	# `flutter assemble` saves input hashes for its own targets alone, so the
-	# aot step after it rebuilt everything (11 s instead of 2 s, 2026-12-12).
-	local stage
-	for stage in prep dart kotlin assemble install; do
-		ADB_SERIAL="$SERIAL" "$PHONE_DEPLOY" "$APP" --release --stage "$stage" || rc=$?
-		((rc == 0)) || die "phone_deploy.sh --stage $stage exited $rc"
-	done
-	updated="$(phone_updated)"
-	[[ -n $updated && ! $updated < $start ]] \
-		|| die "$PKG lastUpdateTime '$updated' is older than this run ($start)"
-	[[ -n "$(adb -s "$SERIAL" shell pidof "$PKG" | tr -d '\r')" ]] \
-		|| die "$PKG is not running after the launch"
-	if [[ -n $fp ]]; then
-		mkdir -p "${PHONE_STAMP%/*}"
-		printf '%s %s\n' "$fp" "${updated// /T}" >"$PHONE_STAMP"
-	fi
-	log "OK phone: $PKG installed $updated and running"
-}
+# shellcheck source=lib/deploy_phone.sh
+source "$HERE/lib/deploy_phone.sh"
 
 main() {
 	local target="${1:-all}"
@@ -233,7 +153,8 @@ main() {
 		all) (deploy_web); deploy_phone ;;
 		web) deploy_web ;;
 		phone) deploy_phone ;;
-		*) printf 'usage: %s [all|web|phone]\n' "$0" >&2; exit 2 ;;
+		prebuild) prebuild_phone ;;
+		*) printf 'usage: %s [all|web|phone|prebuild]\n' "$0" >&2; exit 2 ;;
 	esac
 }
 

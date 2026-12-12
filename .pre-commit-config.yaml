@@ -31,6 +31,17 @@ repos:
         always_run: true
         pass_filenames: false
 
+      # Build the phone APK right after a commit, in the background, so the
+      # next scripts/deploy.sh only installs it (the release compile is ~30 s
+      # of the deploy and cannot be made incremental).
+      - id: phone-prebuild
+        name: start the phone APK build (background)
+        entry: scripts/prebuild_phone_bg.sh
+        language: system
+        stages: [post-commit, post-rewrite]
+        always_run: true
+        pass_filenames: false
+
       - id: todo-import-pr-merge
         name: import PR Todo sections (pull)
         entry: scripts/todo_hooks.sh import-pr post-merge
@@ -74,7 +85,7 @@ repos:
         entry: bats scripts/tests
         language: system
         pass_filenames: false
-        files: ^scripts/(add_dufs_login\.sh|firebase_backup_on_failure\.sh|tests/.*\.(bats|bash))$
+        files: ^scripts/(add_dufs_login\.sh|firebase_backup_on_failure\.sh|deploy\.sh|prebuild_phone_bg\.sh|lib/deploy_phone\.sh|tests/.*\.(bats|bash))$
 
       - id: ruff-format
         name: ruff format

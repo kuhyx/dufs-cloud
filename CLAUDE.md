@@ -2,7 +2,7 @@
 
 Four suites: `web/` (Astro, vitest), `app/` (Flutter), `firebase_backup/` (Python), `scripts/` (bats).
 
-- deploy: `git -C ~/src/dufs-cloud pull --ff-only && ~/src/dufs-cloud/scripts/deploy.sh` (web build into the dufs cloud root + release APK onto the Pixel via phone_deploy; `scripts/deploy.sh web|phone` for one target; exits non-zero unless each health check passes)
+- deploy: `git -C ~/src/dufs-cloud pull --ff-only && ~/src/dufs-cloud/scripts/deploy.sh` (web build into the dufs cloud root + release APK onto the Pixel via phone_deploy; `scripts/deploy.sh web|phone` for one target; exits non-zero unless each health check passes; the post-commit hook runs `deploy.sh prebuild` in the background, so the deploy after a commit only installs the APK, log in `~/.local/state/dufs-cloud/prebuild.log`, `DUFS_NO_PREBUILD=1` turns it off)
 - run: `pnpm --dir web dev`
 - build-apk: `scripts/build_apk.sh emulator|pixel` (one-ABI release APK, under 60 s)
 - test: `scripts/test_changed.sh --all`

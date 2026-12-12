@@ -25,8 +25,9 @@ load deploy_helpers
 	apk="${REPO}/app/build/app/outputs/flutter-apk/app-release.apk"
 	mkdir -p "$(dirname "$apk")"
 	printf 'stale\n' >"$apk"
-	run bash "${REPO}/scripts/deploy.sh" phone
-	[ "$status" -eq 0 ]
+	# assemble fails, so no new APK replaces it: the old one must be gone.
+	STUB_FAIL_STAGE=assemble:34 run bash "${REPO}/scripts/deploy.sh" phone
+	[ "$status" -ne 0 ]
 	[ ! -e "$apk" ]
 }
 
@@ -75,14 +76,9 @@ load deploy_helpers
 	[[ $output == *"lease"* ]]
 }
 
-# Skip an unchanged app. The stubbed phone keeps reporting the install time
-# the first deploy recorded, as the real one does until something reinstalls.
-git_app() {
-	mkdir -p "${REPO}/app/lib" "${REPO}/app/test"
-	printf 'void main() {}\n' >"${REPO}/app/lib/main.dart"
-	printf 'void main() {}\n' >"${REPO}/app/test/a_test.dart"
-	git -C "${REPO}" init -q
-}
+# Skip an unchanged app (git_app: deploy_helpers.bash). The stubbed phone
+# keeps reporting the install time the first deploy recorded, as the real one
+# does until something reinstalls.
 
 # deploy_twice <cmd...>: deploy, run <cmd> between, deploy again.
 deploy_twice() {
