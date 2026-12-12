@@ -1,14 +1,16 @@
-// <gallery-dialogs> props: client, path, selectedCount, dialogs (store), mutations. Events: reload.
+// <gallery-dialogs> props: client, shares, path, selectedCount, dialogs (store), mutations. Events: reload.
 import type { DufsClient } from "../api/dufs-client.ts";
+import { createShareClient, type ShareClient } from "../api/share-client.ts";
 import type { DirEntry } from "../api/types.ts";
 import type { GalleryDialogs as DialogStore } from "../stores/gallery-dialogs.ts";
 import type { Mutations } from "../stores/mutations.ts";
 import { ConfirmDialog } from "./confirm-dialog.ts";
 import "./folder-picker.ts";
 import { define, emit } from "./element-kit.ts";
+import { ShareDialog } from "./share-dialog.ts";
 import { TextEditor } from "./text-editor.ts";
 
-type SlotName = "edit" | "delete" | "deleteSelected" | "move";
+type SlotName = "edit" | "delete" | "deleteSelected" | "move" | "share";
 interface Slot {
   readonly key: object | true;
   readonly el: HTMLElement;
@@ -26,9 +28,11 @@ function on(el: HTMLElement, type: string, run: (detail: unknown) => void): void
   });
 }
 
-/** Text editor, delete confirmations and the move picker. */
+/** Text editor, delete confirmations, the move picker and the share dialog. */
 export class GalleryDialogs extends HTMLElement {
   client!: DufsClient;
+  /** The owner's share-link API; made on first use when not set. */
+  shares: ShareClient | null = null;
   path = "/";
   mutations!: Mutations;
   #selectedCount = 0;
@@ -83,6 +87,7 @@ export class GalleryDialogs extends HTMLElement {
       this.#confirmDeleteSelected(dialogs),
     );
     this.#slot("move", s.showMove || null, () => this.#picker(dialogs));
+    this.#slot("share", s.sharePaths, (paths) => this.#share(dialogs, paths));
     const confirm = this.#slots.get("deleteSelected")?.el;
     if (confirm instanceof ConfirmDialog) {
       confirm.message = this.#selectedMessage();
@@ -162,6 +167,16 @@ export class GalleryDialogs extends HTMLElement {
         dialogs.setShowDeleteSelected(false);
       },
     );
+  }
+
+  #share(dialogs: DialogStore, paths: readonly string[]): HTMLElement {
+    const el = new ShareDialog();
+    el.shares = this.shares ??= createShareClient();
+    el.paths = paths;
+    on(el, "close", () => {
+      dialogs.setSharePaths(null);
+    });
+    return el;
   }
 
   #picker(dialogs: DialogStore): HTMLElement {

@@ -29,6 +29,12 @@ setup() {
 	# when the node it finds is older than Astro's floor (as the real one does).
 	cat >"${TMP}/bin/pnpm" <<'EOF'
 #!/bin/bash
+if [[ " $* " == *" build:share "* ]]; then
+	mkdir -p "$2/dist-share/assets"
+	printf '<script src="/_s/assets/v.js"></script>\n' >"$2/dist-share/index.html"
+	printf 'v\n' >"$2/dist-share/assets/v.js"
+	exit 0
+fi
 [[ " $* " == *" build "* ]] || exit 0
 [[ -z ${STUB_BUILD_FAIL:-} ]] || exit 1
 [[ $(node -v) == v26.* ]] || { echo "Node.js $(node -v) is not supported by Astro!"; exit 1; }
@@ -39,11 +45,13 @@ printf 'js\n' >"$dist/assets/app.js"
 EOF
 	cat >"${TMP}/bin/systemctl" <<'EOF'
 #!/bin/bash
+echo "$*" >>"${HOME}/systemctl.log"
 [[ -z ${STUB_DUFS_DOWN:-} ]]
 EOF
 	cat >"${TMP}/bin/curl" <<'EOF'
 #!/bin/bash
-printf '%s' "${STUB_HTTP:-401}"
+# The share service (port 5001) answers its probe on its own.
+if [[ $* == *:5001/* ]]; then printf '%s' "${STUB_SHARE_HTTP:-404}"; else printf '%s' "${STUB_HTTP:-401}"; fi
 EOF
 	# adb: `date` gives the deploy start, dumpsys the install time, pidof the pid.
 	cat >"${TMP}/bin/adb" <<'EOF'
@@ -127,6 +135,34 @@ teardown() {
 @test "web: dufs answering 502 fails the deploy" {
 	STUB_HTTP=502 run bash "${REPO}/scripts/deploy.sh" web
 	[ "$status" -ne 0 ]
+}
+
+@test "web: without the share service the viewer is skipped" {
+	run bash "${REPO}/scripts/deploy.sh" web
+	[ "$status" -eq 0 ]
+	[[ $output == *"viewer skipped"* ]]
+	[ ! -e "${HOME}/.local/share/dufs-share" ]
+}
+
+@test "web: with the share service the viewer is copied and the service restarted" {
+	mkdir -p "${HOME}/.config/systemd/user"
+	touch "${HOME}/.config/systemd/user/dufs-share.service"
+	run bash "${REPO}/scripts/deploy.sh" web
+	[ "$status" -eq 0 ]
+	grep -q '_s/assets/v.js' "${HOME}/.local/share/dufs-share/web/index.html"
+	[ -f "${HOME}/.local/share/dufs-share/web/assets/v.js" ]
+	grep -q -- '--user restart dufs-share.service' "${HOME}/systemctl.log"
+	[[ $output == *"OK share viewer"* ]]
+}
+
+@test "web: a share service that does not answer fails the deploy" {
+	mkdir -p "${HOME}/.config/systemd/user"
+	touch "${HOME}/.config/systemd/user/dufs-share.service"
+	printf '#!/bin/bash\n' >"${TMP}/bin/sleep"
+	chmod +x "${TMP}/bin/sleep"
+	STUB_SHARE_HTTP=000 run bash "${REPO}/scripts/deploy.sh" web
+	[ "$status" -ne 0 ]
+	[[ $output == *"want 404"* ]]
 }
 
 @test "phone: release build via phone_deploy, never an uninstall" {

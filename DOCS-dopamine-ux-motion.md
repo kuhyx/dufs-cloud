@@ -6,7 +6,7 @@
   `design_system` dependency and hand-restates the palette in
   `app/lib/ui/theme.dart`.
 - Web tokens come from `@kuhyx/web-ui` imported in `web/src/main.tsx`;
-  `web/src/index.css` declares only `--overlay`. New tokens arrive **only** after
+  `web/src/styles/base.css` declares only `--overlay`. New tokens arrive **only** after
   the tag bump — this is the step that is easy to forget and silently produces
   "the variable doesn't exist".
 - `upload()` uses a non-streaming `_http.put`, so real byte-level upload progress

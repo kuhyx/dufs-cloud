@@ -19,15 +19,16 @@ describe("selection-bar", () => {
     expect(bar.querySelector(".selbar")).not.toBeNull();
     expect(screen.getByRole("button", { name: "Delete" })).toHaveClass("danger");
     const seen = vi.fn();
-    for (const type of ["move", "download", "delete", "clear"]) {
+    expect(screen.getByRole("button", { name: "Share link" })).toHaveTextContent("🔗");
+    for (const type of ["share", "move", "download", "delete", "clear"]) {
       document.body.addEventListener(type, () => {
         seen(type);
       });
     }
-    for (const name of ["Move", "Download", "Delete", "Clear"]) {
+    for (const name of ["Share link", "Move", "Download", "Delete", "Clear"]) {
       await userEvent.click(screen.getByRole("button", { name }));
     }
-    expect(seen.mock.calls).toEqual([["move"], ["download"], ["delete"], ["clear"]]);
+    expect(seen.mock.calls).toEqual([["share"], ["move"], ["download"], ["delete"], ["clear"]]);
     bar.count = 5;
     expect(bar.count).toBe(5);
     expect(screen.getByRole("status", { name: "5 selected" })).toBeInTheDocument();

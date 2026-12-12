@@ -165,23 +165,14 @@ class DufsClient {
   }
 
   /// Moves [fromPath] into directory [destDir], keeping its base name (MOVE).
-  Future<void> move(String fromPath, String destDir) async {
-    final dest = paths.joinPath(destDir, paths.basename(fromPath));
-    final request = http.Request('MOVE', _uri(fromPath))
-      ..headers.addAll(<String, String>{
-        ...authHeaders,
-        'destination': _uri(dest).toString(),
-        'overwrite': 'F',
-      });
-    final response = await _http.send(request);
-    if (response.statusCode >= 400) {
-      throw Exception('MOVE $fromPath -> ${response.statusCode}');
-    }
-  }
+  Future<void> move(String fromPath, String destDir) =>
+      _moveTo(fromPath, paths.joinPath(destDir, paths.basename(fromPath)));
 
   /// Renames [path] to [newName], keeping it in the same directory (MOVE).
-  Future<void> rename(String path, String newName) async {
-    final dest = paths.joinPath(paths.parentPath(path), newName);
+  Future<void> rename(String path, String newName) =>
+      _moveTo(path, paths.joinPath(paths.parentPath(path), newName));
+
+  Future<void> _moveTo(String path, String dest) async {
     final request = http.Request('MOVE', _uri(path))
       ..headers.addAll(<String, String>{
         ...authHeaders,
@@ -192,6 +183,15 @@ class DufsClient {
     if (response.statusCode >= 400) {
       throw Exception('MOVE $path -> ${response.statusCode}');
     }
+  }
+
+  /// [method] on server [path] with the login and [body] (if any) as JSON.
+  /// The status is unchecked: the caller reads it.
+  Future<http.Response> sendJson(String method, String path, [Object? body]) {
+    final request = http.Request(method, _uri(path))
+      ..headers.addAll({...authHeaders, 'content-type': 'application/json'});
+    if (body != null) request.body = jsonEncode(body);
+    return _http.send(request).then(http.Response.fromStream);
   }
 
   /// Reads a text file's contents.

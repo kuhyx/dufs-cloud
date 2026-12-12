@@ -1,5 +1,6 @@
 import 'package:dufs_client/screens/browser/browser_body.dart';
 import 'package:dufs_client/ui/theme.dart';
+import 'package:dufs_client/widgets/share_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The two app bars: browsing and the contextual one shown while selecting.
@@ -44,6 +45,14 @@ mixin BrowserBars on BrowserBody {
                 semanticLabel: 'Filters',
               ),
               onPressed: openFilterSheet,
+            ),
+          ),
+        if (dufsClient case final client?)
+          glyphTip(
+            'Shared',
+            IconButton(
+              icon: const Icon(Icons.link, semanticLabel: 'Shared links'),
+              onPressed: () => showShareSheet(context, client, const []),
             ),
           ),
         if (dufsClient != null)
@@ -101,6 +110,18 @@ mixin BrowserBars on BrowserBody {
           ),
           onPressed: busy ? null : toggleRangeArmed,
         ),
+        if (dufsClient case final client?)
+          glyphTip(
+            'Share',
+            IconButton(
+              icon: const Icon(Icons.link, semanticLabel: 'Share link'),
+              onPressed: busy
+                  ? null
+                  : () => showShareSheet(context, client, [
+                      for (final e in selectedEntries) e.path,
+                    ]),
+            ),
+          ),
         glyphTip(
           'Move',
           IconButton(

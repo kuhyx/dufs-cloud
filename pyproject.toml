@@ -15,13 +15,13 @@ dev = [
     "ruff==0.17.7",
 ]
 
-# Only the Python package; app/ (Flutter) and web/ (React) are not Python.
+# The Python packages; app/ (Flutter) and web/ (Astro) are not Python.
 [tool.setuptools.packages.find]
-include = ["firebase_backup*"]
+include = ["firebase_backup*", "share_links*"]
 
 [tool.ruff]
 target-version = "py314"
-include = ["firebase_backup/**/*.py"]
+include = ["firebase_backup/**/*.py", "share_links/**/*.py"]
 
 [tool.ruff.lint]
 select = ["ALL"]
@@ -37,13 +37,13 @@ convention = "google"
 
 [tool.ruff.lint.isort]
 force-sort-within-sections = true
-known-first-party = ["firebase_backup"]
+known-first-party = ["firebase_backup", "share_links"]
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"
 
 [tool.pytest.ini_options]
-testpaths = ["firebase_backup/tests"]
+testpaths = ["firebase_backup/tests", "share_links/tests"]
 
 [tool.coverage.run]
-omit = ["firebase_backup/tests/*"]
+omit = ["firebase_backup/tests/*", "share_links/tests/*"]

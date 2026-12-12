@@ -53,6 +53,10 @@ describe("cloud-gallery listing", () => {
     const bar = g.kid("selection-bar");
     expect(bar?.count).toBe(1);
     const dialogs = () => (g.kid("gallery-dialogs")?.dialogs as { getState: () => Record<string, unknown> }).getState();
+    fire(bar as HTMLElement, "share");
+    expect(dialogs().sharePaths).toEqual(["/pic.jpg"]);
+    fire(g.kid("gallery-topbar") as HTMLElement, "shares");
+    expect(dialogs().sharePaths).toEqual([]);
     fire(bar as HTMLElement, "move");
     expect(dialogs().showMove).toBe(true);
     fire(bar as HTMLElement, "delete");

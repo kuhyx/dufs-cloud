@@ -1,7 +1,7 @@
 import type { DirEntry } from "../api/types.ts";
 import { createStore, type Readable } from "./store.ts";
 
-/** Which modal (edit/delete/rename/new-folder/move) is currently open. */
+/** Which modal (edit/delete/rename/new-folder/move/share) is currently open. */
 export interface GalleryDialogState {
   readonly editEntry: DirEntry | null;
   readonly deleteEntry: DirEntry | null;
@@ -9,6 +9,8 @@ export interface GalleryDialogState {
   readonly showNewFolder: boolean;
   readonly showMove: boolean;
   readonly showDeleteSelected: boolean;
+  /** The paths to share (empty: only manage links), or null when closed. */
+  readonly sharePaths: readonly string[] | null;
 }
 
 export interface GalleryDialogs extends Readable<GalleryDialogState> {
@@ -21,6 +23,7 @@ export interface GalleryDialogs extends Readable<GalleryDialogState> {
   openNewFolder: () => void;
   openMove: () => void;
   openDeleteSelected: () => void;
+  setSharePaths: (paths: readonly string[] | null) => void;
   dispose: () => void;
 }
 
@@ -32,6 +35,7 @@ export function createGalleryDialogs(): GalleryDialogs {
     showNewFolder: false,
     showMove: false,
     showDeleteSelected: false,
+    sharePaths: null,
   });
   const patch = (change: Partial<GalleryDialogState>): void => {
     store.setState((cur) => ({ ...cur, ...change }));
@@ -65,6 +69,9 @@ export function createGalleryDialogs(): GalleryDialogs {
     },
     openDeleteSelected: () => {
       patch({ showDeleteSelected: true });
+    },
+    setSharePaths: (sharePaths) => {
+      patch({ sharePaths });
     },
     dispose: () => undefined,
   };

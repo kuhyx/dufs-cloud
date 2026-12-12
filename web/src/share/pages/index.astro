@@ -1,0 +1,30 @@
+---
+// The share-link viewer. Built on its own (astro.share.config.mjs, base
+// /_s/) because a visitor has no dufs login: the share service serves this
+// page and its /_s/assets/, never dufs.
+import "@kuhyx/web-ui/tokens.css";
+import "../../index.css";
+import "../share.css";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>🔗</title>
+  </head>
+  <body>
+    <script>
+      import { createShareApi, tokenFromPath } from "../share-api.ts";
+      import { ShareViewer } from "../share-viewer.ts";
+
+      const viewer = new ShareViewer();
+      viewer.api = createShareApi(tokenFromPath(location.pathname) ?? "-");
+      document.body.append(viewer);
+    </script>
+  </body>
+</html>

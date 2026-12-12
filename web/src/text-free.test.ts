@@ -3,7 +3,7 @@
 // symbols, numbers, measures ("12 MB"), bare unit symbols and user content
 // (file and folder names from the fixtures). Old wording lives on as
 // aria-label, which screen readers speak and nothing paints.
-import css from "./index.css?raw";
+import { galleryCss as css } from "./test/gallery-css.ts";
 import astro from "./pages/index.astro?raw";
 import { beforeAll, describe, it, expect, vi } from "vitest";
 import { stubDialog } from "./test/dialog-stub.ts";
@@ -49,7 +49,7 @@ function wordsIn(s: string): string[] {
     .split(/[\s/·,()–—:]+/)
     .filter((t) => /\p{L}/u.test(t))
     .filter((t) => !UNIT.test(t))
-    .filter((t) => !/^\d+(\.\d+)?(B|KB|MB|GB|TB|MP|h|m|s|ms)$/.test(t));
+    .filter((t) => !/^\d+(\.\d+)?(B|KB|MB|GB|TB|MP|d|h|m|s|ms)$/.test(t));
 }
 
 /** Emoji that paint Latin letters (🔤 shows "abc", 🅰, ℹ, Ⓜ): words in
@@ -104,6 +104,26 @@ describe("text-free gallery", () => {
     fire(g.kid("selection-bar") as HTMLElement, "delete");
     await flush();
     expectNoWords();
+  });
+
+  it("share dialog: lifetimes, a new link and the live links", async () => {
+    vi.stubGlobal("fetch", vi.fn((_url: string, init?: RequestInit) => Promise.resolve(Response.json(
+      init?.method === "POST"
+        ? { id: "n", paths: ["/pic.jpg"], createdAt: 0, expiresAt: 1, url: "/_s/tok" }
+        : [{ id: "a", paths: ["/Media/pic.jpg"], createdAt: 0, expiresAt: Date.UTC(2026, 0, 2) }, { id: "b", paths: ["/a.txt"], createdAt: 0, expiresAt: null }],
+    ))));
+    const g = await mountGallery();
+    fire(g.main, "toggle-select", { entry: pic, shiftKey: false });
+    await flush();
+    fire(g.kid("selection-bar") as HTMLElement, "share");
+    await flush();
+    expectNoWords();
+    g.el.querySelector<HTMLButtonElement>(".share-lifetimes button")?.click();
+    await flush();
+    await flush();
+    expect(g.el.querySelector(".share-url")).not.toBeNull();
+    expectNoWords();
+    vi.unstubAllGlobals();
   });
 
   it("new folder, rename and delete dialogs", async () => {

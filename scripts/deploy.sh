@@ -7,6 +7,10 @@
 #        files straight from disk, so no restart. Check: dufs.service active,
 #        dufs answers on 127.0.0.1:5000 (200 or the auth gate's 401), the served
 #        index.html is byte-equal to the build and every asset it names exists.
+#        Then the share-link viewer (web build:share) goes to the share
+#        service's web dir and the service restarts, once
+#        setup_share_links.sh has installed it. Check: it answers on
+#        127.0.0.1:5001 (404 for a missing asset) and serves the new page.
 # phone: release build + `adb install -r` of app/ onto the Pixel through
 #        phone_deploy.sh (no uninstall, no pm clear: that script has neither).
 #        Check: the package's lastUpdateTime is newer than this run's start on
@@ -24,6 +28,9 @@ readonly WEB="$REPO_ROOT/web"
 readonly APP="$REPO_ROOT/app"
 readonly DUFS_YAML="$HOME/.config/dufs/dufs.yaml"
 readonly DUFS_URL="${DUFS_URL:-http://127.0.0.1:5000/}"
+readonly SHARE_UNIT="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/dufs-share.service"
+readonly SHARE_WEB="${SHARE_WEB:-$HOME/.local/share/dufs-share/web}"
+readonly SHARE_URL="${SHARE_URL:-http://127.0.0.1:5001}"
 readonly PKG="com.kuhy.dufs_client"
 readonly SERIAL="${ADB_SERIAL:-23181JEGR08034}"
 readonly PHONE_DEPLOY="${PHONE_DEPLOY:-$HOME/.claude/scripts/phone_deploy.sh}"
@@ -88,6 +95,31 @@ use_pinned_node() {
 	[[ ${have#v} == "$major".* ]] || die "node $have in $dir, CI pins $pin: upgrade node"
 }
 
+# The share viewer: the service reads index.html and assets/ from disk on
+# each request. Same order as publish_web: assets first, the page last.
+deploy_share() {
+	local dist="$WEB/dist-share" code _
+	if [[ ! -f $SHARE_UNIT ]]; then
+		log "share links not installed (scripts/setup_share_links.sh): viewer skipped"
+		return
+	fi
+	pnpm --dir "$WEB" run build:share
+	[[ -f "$dist/index.html" ]] || die "build:share produced no $dist/index.html"
+	mkdir -p "$SHARE_WEB/assets"
+	cp -R "$dist/assets/." "$SHARE_WEB/assets/"
+	cp -f "$dist/index.html" "$SHARE_WEB/index.html.new"
+	mv -f "$SHARE_WEB/index.html.new" "$SHARE_WEB/index.html"
+	# Restart too: a pull may have changed the service's own code.
+	systemctl --user restart dufs-share.service || die "dufs-share.service did not restart"
+	for _ in $(seq 1 20); do
+		code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "$SHARE_URL/_s/assets/probe-missing" || true)"
+		[[ $code == 404 ]] && break
+		sleep 0.5
+	done
+	[[ $code == 404 ]] || die "share service at $SHARE_URL answered '$code', want 404"
+	log "OK share viewer: $(sha256sum "$SHARE_WEB/index.html" | cut -c1-12) in $SHARE_WEB"
+}
+
 deploy_web() {
 	local root; root="$(cloud_root)"
 	use_pinned_node
@@ -97,6 +129,7 @@ deploy_web() {
 	[[ -f "$WEB/dist/index.html" ]] || die "build produced no $WEB/dist/index.html"
 	publish_web "$root"
 	check_web "$root"
+	deploy_share
 }
 
 # EXIT trap of a phone deploy: close the virtual display the install stage

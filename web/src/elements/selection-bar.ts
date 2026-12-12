@@ -1,4 +1,4 @@
-// <selection-bar> props: count. Events: move, download, delete, clear.
+// <selection-bar> props: count. Events: share, move, download, delete, clear.
 import { h } from "./dom.ts";
 import { define, emit } from "./element-kit.ts";
 
@@ -39,6 +39,7 @@ export class SelectionBar extends HTMLElement {
         "div",
         { class: "selbar" },
         this.#label,
+        button("share", "Share link", "🔗"),
         button("move", "Move", "➜📁"),
         button("download", "Download", "⭳"),
         button("delete", "Delete", "🗑", "danger"),

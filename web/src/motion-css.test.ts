@@ -1,4 +1,4 @@
-import css from "./index.css?raw";
+import { galleryCss as css } from "./test/gallery-css.ts";
 import { describe, it, expect } from "vitest";
 
 describe("index.css motion", () => {

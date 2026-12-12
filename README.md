@@ -12,13 +12,14 @@ One folder on your PC holds the one true copy of all files.
 `dufs` serves that folder.
 Both apps reach the same `WebDAV` URL.
 
-## The repo has four parts
+## The repo has five parts
 
 | `web/` | `Astro` and `TypeScript` build a fixed site for the browser, and `dufs` serves it. |
 | --- | --- |
 | `app/` | The `Flutter` app for Android (`com.kuhy.dufs_client`) calls `WebDAV` with `Basic auth`. |
 | `scripts/` | Bash scripts set up `dufs`, deploy the web view, sync files, and more. |
 | `firebase_backup/` | Python code saves the Firebase `RTDB` (`kuhy-syncs`) each day and brings it back. |
+| `share_links/` | A small Python service serves share links: anyone with the link sees the shared files. |
 
 The Bash scripts install tools and run jobs that stay up in the back.
 The Python code puts each backup in the cloud.
@@ -172,6 +173,27 @@ scripts/add_dufs_login.sh todo /todo-images --rotate  # This makes a new passwor
 - The password has 32 signs from `a-z`, `A-Z`, and `0-9`.
 - When you run it again, it does nothing.
 - `bats scripts/tests` runs the tests.
+
+### A share link lets anyone see some files
+
+You pick files or folders, in the web view or in the app.
+The 🔗 button makes a link to them.
+The link works for 1 hour, 1 day, 7 days, 30 days, or for good.
+Anyone with the link can see the files, play them, and save them.
+They do not need to sign in.
+
+- The link holds 256 random bits, so no one can guess it.
+- The server keeps just a hash of each link.
+- The 🔗 button at the top lists your links.
+- The 🗑 button next to a link ends it at once.
+- A sign in can share just the folders it can reach.
+- The `share_links/` service runs next to `dufs` on `127.0.0.1:5001`.
+- `Caddy` sends each path under `/_s/` to it.
+- Run `scripts/setup_share_links.sh` once to turn it on.
+- It needs no `sudo`.
+- It puts in the `dufs-share` user `service` and sets up `Caddy`.
+- If `Caddy` fails to load the new setup, it puts back the old one.
+- `scripts/deploy.sh web` then builds the link page and copies it in.
 
 ## CI checks each push
 

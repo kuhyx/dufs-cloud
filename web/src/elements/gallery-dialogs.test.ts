@@ -118,6 +118,19 @@ describe("gallery-dialogs", () => {
     expect(el.querySelector("folder-picker")).toBeNull();
   });
 
+  it("opens the share dialog with the paths and closes it", () => {
+    const { el, dialogs } = mount();
+    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(Response.json([]))));
+    dialogs.setSharePaths(["/Media/pic.jpg"]);
+    const share = el.querySelector("share-dialog") as unknown as { paths: string[]; shares: unknown } & HTMLElement;
+    expect(share.paths).toEqual(["/Media/pic.jpg"]);
+    expect(share.shares).toBe(el.shares);
+    share.dispatchEvent(new CustomEvent("close", { bubbles: true }));
+    expect(dialogs.getState().sharePaths).toBeNull();
+    expect(el.querySelector("share-dialog")).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
   it("stops listening when removed and resubscribes to a new store", () => {
     const { el, dialogs } = mount();
     el.remove();

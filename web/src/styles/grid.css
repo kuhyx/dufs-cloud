@@ -1,0 +1,306 @@
+/* folder picker */
+.picker-path {
+  font-size: 0.82rem;
+  word-break: break-all;
+  margin: 0 0 var(--space-2);
+}
+.picker-list {
+  list-style: none;
+  margin: 0 0 var(--space-1);
+  padding: 0;
+  max-height: 50vh;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.picker-list li {
+  padding: 0.1rem var(--space-2);
+}
+.picker-row {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: var(--space-2);
+  border-radius: calc(var(--radius-sm) - 0.1rem);
+}
+.picker-row:hover {
+  background: var(--surface-1);
+}
+.prompt-input {
+  width: 100%;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.content {
+  flex: 1 1 auto;
+  padding: var(--space-3);
+}
+.muted {
+  color: var(--text-muted);
+}
+.error {
+  color: var(--danger);
+}
+
+/* grid */
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+.tile {
+  position: relative;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.tile-main {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border: none;
+  background: none;
+  padding: 0;
+  text-align: left;
+}
+.tile-preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  background: color-mix(in srgb, var(--surface-1) 85%, var(--bg) 15%);
+  overflow: hidden;
+}
+.thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.thumb-fallback,
+.tile-icon {
+  font-size: 2.4rem;
+}
+.play-badge {
+  position: absolute;
+  bottom: 0.35rem;
+  right: 0.4rem;
+  background: rgba(33, 29, 27, 0.6);
+  color: var(--on-scrim);
+  border-radius: 50%;
+  width: 1.6rem;
+  height: 1.6rem;
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+}
+.tile-name {
+  padding: var(--space-2) var(--space-2) 0.1rem;
+  /* The one label users actually read to identify a file — the 16px body
+     floor (rule 20), not a chrome-sized caption. */
+  font-size: 1rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tile-size {
+  padding: 0 var(--space-2) 0.45rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+}
+.tile-actions {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.3rem;
+  display: flex;
+  gap: 0.25rem;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+.tile:hover .tile-actions,
+.tile:focus-within .tile-actions {
+  opacity: 1;
+}
+.tile-act {
+  background: rgba(33, 29, 27, 0.55);
+  color: var(--on-scrim);
+  border: none;
+  border-radius: calc(var(--radius-sm) - 0.15rem);
+  padding: 0.15rem 0.35rem;
+  font-size: 0.8rem;
+  text-decoration: none;
+  line-height: 1;
+}
+.tile-act.danger:hover {
+  background: var(--danger);
+}
+
+/* playback progress: a thin bar on the tile's bottom edge, a done glyph once
+   finished, and a one-shot warning glyph on the player when a save fails */
+.progress-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: rgba(33, 29, 27, 0.55);
+}
+.progress-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.done-badge {
+  position: absolute;
+  bottom: 0.35rem;
+  left: 0.4rem;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-fill);
+  display: grid;
+  place-items: center;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.progress-warn {
+  position: absolute;
+  top: 0.8rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.6rem;
+  color: var(--warning);
+  pointer-events: none;
+  animation: progress-warn 1.6s var(--ease-standard) forwards;
+}
+@keyframes progress-warn {
+  0%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* overlays / dialogs */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: var(--overlay);
+}
+dialog.overlay {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  color: inherit;
+}
+dialog.overlay:not([open]) {
+  display: none;
+}
+dialog.overlay::backdrop {
+  background: transparent;
+}
+.dialog {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.1rem 1.2rem;
+  max-width: min(92vw, 40rem);
+  width: 100%;
+  /* Same depth technique as .extpicker-menu (one shadow tier, floating
+     overlays only) rather than border-only — consolidated per rule 27.
+     Larger tier since a modal sits above a dropdown. Cleared in dark mode. */
+  box-shadow: var(--shadow-2);
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.dialog-actions button {
+  border: 1px solid var(--border);
+  background: var(--surface-1);
+}
+.dialog-actions .danger {
+  background: var(--danger);
+  color: var(--on-fill);
+  border-color: var(--danger);
+}
+.dialog-actions .primary {
+  background: var(--accent);
+  color: var(--on-fill);
+  border-color: var(--accent);
+}
+
+/* share dialog: lifetime row, the new link, the live links */
+.share-lifetimes,
+.share-made,
+.share-link {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin-top: var(--space-3);
+}
+.share-lifetimes button,
+.share-made button,
+.share-link button {
+  border: 1px solid var(--border);
+  background: var(--surface-1);
+}
+.share-made .primary {
+  background: var(--accent);
+  color: var(--on-fill);
+  border-color: var(--accent);
+}
+.share-link .danger {
+  color: var(--danger);
+}
+.share-url.prompt-input {
+  flex: 1;
+  min-width: 0;
+  margin-top: 0;
+}
+.share-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+.share-paths {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.share-expiry {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.share-error {
+  color: var(--danger);
+  margin: var(--space-2) 0 0;
+}
+.share-error:empty {
+  display: none;
+}

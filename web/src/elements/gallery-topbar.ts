@@ -1,4 +1,4 @@
-// <gallery-topbar> props: path, busy (Busy | null). Events: go path, new-folder, upload-picked FileList|null. Owns the persisted completion-sound toggle.
+// <gallery-topbar> props: path, busy (Busy | null). Events: go path, new-folder, shares, upload-picked FileList|null. Owns the persisted completion-sound toggle.
 import { BUSY_GLYPH, busyRunning, type Busy } from "../lib/busy.ts";
 import { crumbs } from "../lib/paths.ts";
 import { cueEnabled, setCueEnabled } from "../lib/completion-cue.ts";
@@ -33,6 +33,10 @@ export class GalleryTopbar extends HTMLElement {
     newFolder.addEventListener("click", () => {
       emit(this, "new-folder");
     });
+    const shares = iconButton("Shared links", "🔗");
+    shares.addEventListener("click", () => {
+      emit(this, "shares");
+    });
     const upload = iconButton("Upload", "⭱", "primary");
     upload.addEventListener("click", () => {
       fileInput.click();
@@ -41,6 +45,7 @@ export class GalleryTopbar extends HTMLElement {
       "div",
       { class: "tools" },
       newFolder,
+      shares,
       upload,
       fileInput,
       h("label", { class: "cue-toggle" }, cue, h("span", { "aria-hidden": "true" }, "🔔")),

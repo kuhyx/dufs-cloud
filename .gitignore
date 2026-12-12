@@ -1,6 +1,7 @@
 # Node / web
 web/node_modules/
 web/dist/
+web/dist-share/
 web/coverage/
 node_modules/
 

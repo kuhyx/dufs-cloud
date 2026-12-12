@@ -1,0 +1,18 @@
+[Unit]
+# Public share links for the dufs cloud (share_links/ in this repo). A --user
+# unit on 127.0.0.1:5001; Caddy sends it every request under /_s/.
+# __REPO__ is set by scripts/setup_share_links.sh at install time.
+Description=dufs cloud share links
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=__REPO__
+ExecStart=/usr/bin/python3 -m share_links
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target

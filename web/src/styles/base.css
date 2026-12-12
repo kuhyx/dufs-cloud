@@ -1,0 +1,193 @@
+/* Design tokens come from @kuhyx/web-ui (imported in main.tsx) -- the palette,
+   spacing, radius, type scale, shadow tiers and focus ring. This file used to
+   declare them itself; the copy is deleted rather than shadowed, so a change to
+   the design system reaches this app without a second edit here.
+   NOTE: the shared tokens default to DARK with a light override, which is the
+   inverse of the block that used to live here. The rendered result is the same
+   -- both honour prefers-color-scheme -- but the default with no media query is
+   now dark. */
+:root {
+  color-scheme: light dark;
+
+  /* App-specific: the scrim behind the media viewer and dialogs. Not a design
+     system token because nothing else needs a full-bleed backdrop, but it is
+     ink-tinted (never pure black) per the shadow policy. */
+  --overlay: rgba(33, 29, 27, 0.82);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --overlay: rgba(33, 29, 27, 0.9);
+  }
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.gallery {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+/* top bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: 0.6rem var(--space-3);
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.topbar kuhy-credit {
+  --kuhy-credit-size: 2.25rem;
+  flex: 0 0 auto;
+}
+.crumbs {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.crumb {
+  background: none;
+  border: none;
+  color: var(--accent);
+  padding: var(--space-1) 0.2rem;
+}
+.crumb:hover {
+  text-decoration: underline;
+}
+.crumb-sep {
+  color: var(--text-muted);
+  margin: 0 0.1rem;
+}
+.tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.busy {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+/* A failed action: red plus the ⚠ glyph, so colour is never the only cue. */
+.busy-error {
+  color: var(--danger);
+}
+
+/* Text-free states (empty folder, no match, load error, indexing): one large
+   glyph, centred; its sentence is the aria-label. */
+.state-glyph {
+  margin: var(--space-6) 0;
+  font-size: 3rem;
+  text-align: center;
+}
+.state-glyph.error {
+  color: var(--danger);
+}
+
+/* ⟳ turns while work runs (motion is the second channel next to the glyph). */
+.spinner {
+  display: inline-block;
+  animation: spin 1.2s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Transfer banner: raised by a fill step, never a shadow (dark surfaces get
+   no shadow). Same 8px/16px padding pair as the toolbar buttons. */
+.transfer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--border);
+}
+.transfer-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.transfer-title,
+.transfer-detail {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.transfer-title {
+  font-size: 0.9rem;
+}
+.transfer-detail {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  margin-top: var(--space-1);
+}
+.transfer-bar {
+  display: block;
+  width: 100%;
+  height: var(--space-2);
+  margin-top: var(--space-2);
+  accent-color: var(--accent);
+}
+
+/* Every button shares one padding pair, 8px/16px — half of the app-wide
+   canonical 12px/24px but the same exact 2x ratio (rule 22), deliberately
+   sized down for this toolbar's information density. */
+button.primary,
+button.ghost,
+.tools button:not(.primary),
+.selbar button,
+.dialog-actions button {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+}
+button.primary {
+  background: var(--accent);
+  color: var(--on-fill);
+  border: none;
+}
+button.primary:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button.ghost,
+.tools button:not(.primary),
+.selbar button {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+}
+
+button.danger {
+  background: var(--danger);
+  color: var(--on-fill);
+  border-color: var(--danger);
+}

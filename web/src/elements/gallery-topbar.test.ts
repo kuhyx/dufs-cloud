@@ -9,7 +9,7 @@ function mount(props: Partial<Record<string, unknown>> = {}): {
   const bar = document.createElement("gallery-topbar");
   Object.assign(bar, props);
   const events: { type: string; detail: unknown }[] = [];
-  for (const type of ["go", "new-folder", "upload-picked"]) {
+  for (const type of ["go", "new-folder", "shares", "upload-picked"]) {
     bar.addEventListener(type, (e) => {
       events.push({ type, detail: (e as CustomEvent).detail });
     });
@@ -65,10 +65,11 @@ describe("gallery-topbar", () => {
     expect(note).toHaveTextContent("⚠1/2a.txt");
   });
 
-  it("emits new-folder", () => {
+  it("emits new-folder and shares", () => {
     const { events } = mount();
     fireEvent.click(screen.getByRole("button", { name: "New folder" }));
-    expect(events).toEqual([{ type: "new-folder", detail: null }]);
+    fireEvent.click(screen.getByRole("button", { name: "Shared links" }));
+    expect(events).toEqual([{ type: "new-folder", detail: null }, { type: "shares", detail: null }]);
   });
 
   it("Upload opens the hidden picker and reports the picked files", () => {

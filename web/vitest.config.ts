@@ -9,7 +9,7 @@ export default getViteConfig({
     pool: "vmThreads",
     globals: true,
     // Real CSS text for the motion-css test (the default replaces CSS with "").
-    css: { include: [/index\.css/] },
+    css: { include: [/index\.css/, /styles\/.*\.css/] },
     setupFiles: ["./src/test/setup.ts"],
     include: ["src/**/*.test.ts"],
     coverage: {

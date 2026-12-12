@@ -3,7 +3,7 @@
 # ============================================================================
 # Run only the tests related to files changed vs HEAD (staged, unstaged and
 # untracked). Quiet: failures plus a one-line summary. Four suites live here:
-# web/ (vitest), app/ (flutter), firebase_backup/ (pytest), scripts/ (bats).
+# web/ (vitest), app/ (flutter), firebase_backup/ + share_links/ (pytest), scripts/ (bats).
 # A change that maps to no suite falls back to every suite. `--all` runs all.
 # ============================================================================
 
@@ -141,10 +141,10 @@ run_all() {
     local web_pid=$!
     if run_app_all; then echo 0 > "$tmp/app"; else echo $? > "$tmp/app"; fi &
     local app_pid=$!
-    if suite_pass py "$(python3 --version 2>&1)" firebase_backup pyproject.toml -- \
+    if suite_pass py "$(python3 --version 2>&1)" firebase_backup share_links pyproject.toml -- \
         python3 -m pytest -q --tb=short; then echo 0 > "$tmp/py"; else echo $? > "$tmp/py"; fi &
     local py_pid=$!
-    if suite_pass bats "$(bats --version 2>/dev/null)" . ':!app' ':!firebase_backup' ':!web' -- \
+    if suite_pass bats "$(bats --version 2>/dev/null)" . ':!app' ':!firebase_backup' ':!share_links' ':!web' -- \
         bash -c 'bats scripts/tests >/dev/null'; then echo 0 > "$tmp/bats"; else echo $? > "$tmp/bats"; fi &
     local bats_pid=$!
     wait "$web_pid"; wait "$app_pid"; wait "$py_pid"; wait "$bats_pid"
@@ -167,7 +167,7 @@ web_files=() app_files=() py_files=()
 full_web=0 full_app=0 full_py=0 bats=0
 for f in "${CHANGED[@]}"; do
     case "$f" in
-        web/package.json | web/pnpm-lock.yaml | web/vite.config.ts | web/tsconfig.json) full_web=1 ;;
+        web/package.json | web/pnpm-lock.yaml | web/vite.config.ts | web/tsconfig.json | web/astro.share.config.mjs) full_web=1 ;;
         web/src/*.ts | web/src/*.tsx) web_files+=("$f") ;;
         app/pubspec.yaml | app/pubspec.lock) full_app=1 ;;
         app/test/*_test.dart) app_files+=("${f#app/}") ;;
@@ -180,6 +180,8 @@ for f in "${CHANGED[@]}"; do
             fi
             ;;
         pyproject.toml | firebase_backup/tests/conftest.py) full_py=1 ;;
+        # share_links tests cover the package as a whole, not file by file.
+        share_links/*.py) full_py=1 ;;
         firebase_backup/tests/test_*.py) py_files+=("$f") ;;
         firebase_backup/*.py)
             t="firebase_backup/tests/test_$(basename "${f#firebase_backup/_}")"
@@ -189,7 +191,7 @@ for f in "${CHANGED[@]}"; do
     esac
 done
 
-if ! printf '%s\n' "${CHANGED[@]}" | grep -qE '^(web/|app/|firebase_backup/|scripts/|pyproject\.toml)'; then
+if ! printf '%s\n' "${CHANGED[@]}" | grep -qE '^(web/|app/|firebase_backup/|share_links/|scripts/|pyproject\.toml)'; then
     echo "no code changes: nothing to test"; exit 0
 fi
 

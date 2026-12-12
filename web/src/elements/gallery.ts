@@ -83,6 +83,9 @@ export class CloudGallery extends HTMLElement {
     const { signal } = this.#wiring;
     this.#own(this.#topbar, "go", st.go);
     this.#own(this.#topbar, "new-folder", st.dialogs.openNewFolder);
+    this.#own(this.#topbar, "shares", () => {
+      st.dialogs.setSharePaths([]);
+    });
     this.#own(this.#topbar, "upload-picked", (files: FileList | null) => {
       st.uploadInto(st.snapshot().path, files);
     });
@@ -147,6 +150,9 @@ export class CloudGallery extends HTMLElement {
     if (s.selection.selectedEntries.length === 0) return (this.#selBar = null);
     if (this.#selBar === null) {
       const bar = make("selection-bar");
+      this.#own(bar, "share", () => {
+        st.dialogs.setSharePaths(st.snapshot().selection.selectedEntries.map((e) => e.path));
+      });
       this.#own(bar, "move", st.dialogs.openMove);
       this.#own(bar, "download", st.downloadSelected);
       this.#own(bar, "delete", st.dialogs.openDeleteSelected);

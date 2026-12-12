@@ -12,6 +12,7 @@ describe("createGalleryDialogs", () => {
       showNewFolder: false,
       showMove: false,
       showDeleteSelected: false,
+      sharePaths: null,
     });
     dialogs.setEditEntry(e);
     dialogs.setDeleteEntry(e);
@@ -19,6 +20,7 @@ describe("createGalleryDialogs", () => {
     dialogs.setShowNewFolder(true);
     dialogs.setShowMove(true);
     dialogs.setShowDeleteSelected(true);
+    dialogs.setSharePaths(["/a.txt"]);
     expect(dialogs.getState()).toEqual({
       editEntry: e,
       deleteEntry: e,
@@ -26,6 +28,7 @@ describe("createGalleryDialogs", () => {
       showNewFolder: true,
       showMove: true,
       showDeleteSelected: true,
+      sharePaths: ["/a.txt"],
     });
     dialogs.setEditEntry(null);
     expect(dialogs.getState().editEntry).toBeNull();
