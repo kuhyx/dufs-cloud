@@ -83,7 +83,14 @@ class ShareHandler(BaseHTTPRequestHandler):
     def log_message(self, format: str, *args: object) -> None:  # noqa: A002
         """Log as http.server does, with every token blanked out."""
         text = format % args
-        super().log_message("%s", _TOKEN_IN_TEXT.sub("<token>", text))
+        # Python 3.15 logs a request from self.requestline, not from the text
+        # passed in, so blank the token there too while the line is written.
+        line = self.requestline
+        self.requestline = _TOKEN_IN_TEXT.sub("<token>", line)
+        try:
+            super().log_message("%s", _TOKEN_IN_TEXT.sub("<token>", text))
+        finally:
+            self.requestline = line
 
     def send_json(self, status: int, body: object) -> None:
         """Answer with a JSON body that no cache keeps."""

@@ -8,6 +8,9 @@ setup() {
 	# Run from a git hook (pre-commit), GIT_DIR and friends point at the caller's
 	# repository: the git calls below would work on it, not on the temp repo.
 	unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX
+	# CI exports CI=true (the prebuild hook then does nothing) and runners may set
+	# these paths; the tests expect the defaults under their temp HOME.
+	unset CI DUFS_NO_PREBUILD SHARE_WEB XDG_CONFIG_HOME
 	TMP="$(mktemp -d)"
 	export HOME="${TMP}"
 	# The phone stamp lives here, never in the caller's real state dir.
