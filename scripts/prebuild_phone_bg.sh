@@ -9,6 +9,10 @@
 # checkout's APK, and phone_deploy refuses worktree builds).
 set -euo pipefail
 
+# A git hook runs with GIT_DIR / GIT_INDEX_FILE / GIT_WORK_TREE of the repo that
+# fired it; `git -C $REPO_ROOT` must look at $REPO_ROOT's own repository instead.
+unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX
+
 HERE="$(dirname "$(readlink -f "$0")")"
 readonly HERE
 readonly REPO_ROOT="${HERE%/scripts}"

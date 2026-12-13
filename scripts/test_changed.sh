@@ -36,8 +36,18 @@ run_py_full() { python3 -m pytest -q --tb=short; }
 run_py() { python3 -m pytest -q --tb=short --no-cov "$@"; }
 run_bats() { bats scripts/tests >/dev/null; }
 
-# Pre-fetch app dependencies to avoid re-resolving in each test run
-run_app_prepare() { (cd app && flutter pub get >/dev/null); }
+# Pre-fetch app dependencies to avoid re-resolving in each test run. `flutter pub
+# get` takes a build slot and, cold or behind the queue, held one for 68 s. So it
+# is skipped when the resolution on disk is already current (package_config.json
+# newer than pubspec.yaml and pubspec.lock), tried --offline first (the pub cache
+# usually has every pinned package), and only then goes to the network.
+run_app_prepare() {
+    local cfg=app/.dart_tool/package_config.json
+    if [[ -f "$cfg" && -f app/pubspec.lock && "$cfg" -nt app/pubspec.yaml && "$cfg" -nt app/pubspec.lock ]]; then
+        return 0
+    fi
+    (cd app && { flutter pub get --offline || flutter pub get; } >/dev/null)
+}
 
 # The whole app suite is ~130 CPU-s, more than one build slot may hold (60 s).
 # So every full-suite run (--all, or a pubspec/uncovered-lib change) goes through
@@ -47,7 +57,7 @@ run_app_prepare() { (cd app && flutter pub get >/dev/null); }
 # passes are recorded at once. Out of budget exits 75 (rerun): the rerun resumes
 # with the tests still stale, so a cold cache converges in a few runs and a warm
 # one costs nothing. Concurrency 3 keeps flutter_tester inside the 2 GiB cap.
-APP_GATE_BUDGET_SEC="${APP_GATE_BUDGET_SEC:-45}"
+APP_GATE_BUDGET_SEC="${APP_GATE_BUDGET_SEC:-35}"
 APP_GATE_CHUNK="${APP_GATE_CHUNK:-4}"
 run_app_all() {
     local begin=$SECONDS list left rc
@@ -85,7 +95,7 @@ run_app_all() {
 # capped by what is left of the gate's budget: out of time exits 75 (rerun)
 # instead of the wrapper killing the whole gate at 60 s.
 SUITE_CACHE="${SUITE_GATE_CACHE:-$HOME/.cache/dufs-cloud/suite-pass}"
-GATE_BUDGET_SEC="${GATE_BUDGET_SEC:-45}"
+GATE_BUDGET_SEC="${GATE_BUDGET_SEC:-35}"
 GATE_BEGIN=$SECONDS
 
 # suite_key <pathspec...>: hash of every tracked or untracked file under them.

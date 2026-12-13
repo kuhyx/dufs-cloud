@@ -5,6 +5,9 @@
 SRC="${BATS_TEST_DIRNAME}/../deploy.sh"
 
 setup() {
+	# Run from a git hook (pre-commit), GIT_DIR and friends point at the caller's
+	# repository: the git calls below would work on it, not on the temp repo.
+	unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX
 	TMP="$(mktemp -d)"
 	export HOME="${TMP}"
 	# The phone stamp lives here, never in the caller's real state dir.
