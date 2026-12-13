@@ -10,7 +10,8 @@
  * The library is anime muxed as Matroska — subtitles are *embedded* ASS tracks
  * (one file carries 17 languages), extracted offline by
  * `scripts/extract_subtitles.sh`. Sidecar `.ass`/`.srt` files next to a video
- * are also supported, but none exist in the library today. */
+ * are also supported: `scripts/sync_media_to_cloud.sh` brings movie releases'
+ * subtitles along as `<video stem>[.tag].<ext>`. */
 
 import type {
   DirEntry,
@@ -53,10 +54,21 @@ const ENGLISH_TAGS = new Set([
  * picker reads "Polish" rather than "pol". Unknown tags fall through to the raw
  * tag, which is still better than an opaque track number. */
 const LANGUAGE_NAMES: Readonly<Record<string, string>> = {
+  // ISO 639-1 codes, as hand-named sidecars ("Movie.en.srt") tend to use.
+  de: "German",
+  en: "English",
+  es: "Spanish",
+  fr: "French",
+  it: "Italian",
+  ja: "Japanese",
+  pl: "Polish",
   ara: "Arabic",
   chi: "Chinese",
+  deu: "German",
   dut: "Dutch",
   eng: "English",
+  english: "English",
+  fra: "French",
   fre: "French",
   ger: "German",
   ind: "Indonesian",
@@ -151,6 +163,9 @@ export function pickDefaultSubtitle(
 
   return (
     english.find((t) => t.isDefault) ??
+    // Plain English before its SDH twin: a release's "English.srt" and
+    // "English(SDH).srt" are both untagged as default, and SDH adds noise.
+    english.find((t) => !isSdh(t.title)) ??
     english[0] ??
     usable.find((t) => t.isDefault) ??
     null
@@ -184,6 +199,40 @@ export function embeddedTracks(
   return manifest.tracks.map((t) => fromManifestEntry(subtitlesPath, t));
 }
 
+/** Whether a track title marks it as subtitles for the deaf / closed captions. */
+function isSdh(title: string): boolean {
+  return /\b(sdh|cc|hi)\b/i.test(title);
+}
+
+/** Display text for qualifiers found after a sidecar's language tag. */
+const SIDECAR_QUALIFIERS: ReadonlyMap<string, string> = new Map([
+  ["sdh", "SDH"],
+  ["cc", "CC"],
+  ["hi", "SDH"],
+]);
+
+/** Split a sidecar's tag into language and title: "eng-sdh" and "en.sdh" →
+ * ("eng"/"en", "SDH"); "pol" → ("pol", ""). A tag that is itself a known
+ * language ("en-us") stays whole, and one that does not *start* with a known
+ * language is kept as-is, so nothing is ever dropped. "forced" is left out of
+ * the title because `isForced` (read from the file name) already flags it. */
+function parseSidecarTag(tag: string): { language: string; title: string } {
+  const lower = tag.toLowerCase();
+  if (lower === "" || isEnglish(lower) || Object.hasOwn(LANGUAGE_NAMES, lower)) {
+    return { language: tag, title: "" };
+  }
+  const [first = "", ...rest] = tag.split(/[.\-_ ]+/).filter((w) => w !== "");
+  const firstLower = first.toLowerCase();
+  if (!isEnglish(firstLower) && !Object.hasOwn(LANGUAGE_NAMES, firstLower)) {
+    return { language: tag, title: "" };
+  }
+  const title = rest
+    .filter((w) => w.toLowerCase() !== "forced")
+    .map((w) => SIDECAR_QUALIFIERS.get(w.toLowerCase()) ?? w)
+    .join(" ");
+  return { language: first, title };
+}
+
 /** Strip the extension from a file name, e.g. "ep01.en.ass" → "ep01.en".
  *
  * Unlike a basename-oriented strip, a leading dot IS an extension separator
@@ -199,6 +248,8 @@ function withoutExtension(name: string): string {
  * Matches on basename prefix: `Show - 01.mkv` claims `Show - 01.ass` and
  * `Show - 01.pol.ass`. The remainder after the video's basename is read as a
  * language tag, so `X.pol.ass` is labelled Polish; a bare `X.ass` has no tag.
+ * Qualifiers after the language become the title: `X.eng-sdh.srt` is
+ * "English — SDH".
  *
  * The prefix must be followed by a "." so that `Show - 1.mkv` does not claim
  * `Show - 10.ass`. */
@@ -217,13 +268,13 @@ export function sidecarTracks(
     // "Show - 01" + ".ass" (no tag) or + ".pol.ass" (tag "pol").
     const rest = withoutExtension(entry.name.slice(base.length));
     if (rest !== "" && !rest.startsWith(".")) continue;
-    const language = rest === "" ? "" : rest.slice(1);
+    const { language, title } = parseSidecarTag(rest === "" ? "" : rest.slice(1));
 
     out.push({
       id: `sidecar:${entry.path}`,
       url: entry.path,
       language,
-      title: "",
+      title,
       isDefault: false,
       isForced: looksForcedTitle(entry.name),
       source: "sidecar",

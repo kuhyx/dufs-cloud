@@ -6,6 +6,7 @@ import 'package:dufs_client/screens/pdf_screen.dart';
 import 'package:dufs_client/screens/text_editor_screen.dart';
 import 'package:dufs_client/screens/video_screen.dart';
 import 'package:dufs_client/services/dufs_client.dart';
+import 'package:dufs_client/util/sidecar_subtitles.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Opening an entry in the viewer that matches its type.
@@ -44,6 +45,8 @@ mixin BrowserOpener on BrowserBatch {
           // Progress is keyed on the original, as on the web client.
           progressPath: entry.path,
           title: entry.name,
+          // `Movie.eng.srt` beside `Movie.mkv`, as the web client pairs them.
+          sidecars: sidecarSubtitles(entry, listing),
         ),
       );
     } else if (entry.isAudio) {

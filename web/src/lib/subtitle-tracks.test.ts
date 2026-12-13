@@ -2,7 +2,9 @@ import { describe, it, expect } from "vitest";
 import {
   allTracks,
   embeddedTracks,
+  pickDefaultSubtitle,
   sidecarTracks,
+  subtitleLabel,
 } from "./subtitles.ts";
 import { entry, file, manifest } from "../test/subtitle-fixtures.ts";
 
@@ -105,6 +107,46 @@ describe("sidecarTracks", () => {
   it("handles an extensionless video name", () => {
     const got = sidecarTracks(file("Show"), [file("Show.pol.ass")]);
     expect(got[0]?.language).toBe("pol");
+  });
+
+  it("splits a qualifier off the language: eng-sdh is English — SDH", () => {
+    const got = sidecarTracks(video, [file("Show - 01.eng-sdh.srt")]);
+    expect(got[0]?.language).toBe("eng");
+    expect(got[0]?.title).toBe("SDH");
+    expect(subtitleLabel(got[0]!)).toBe("English — SDH");
+  });
+
+  it("reads dotted qualifiers and two-letter codes too", () => {
+    const got = sidecarTracks(video, [file("Show - 01.en.sdh.srt")]);
+    expect(got[0]?.language).toBe("en");
+    expect(subtitleLabel(got[0]!)).toBe("English — SDH");
+  });
+
+  it("keeps a whole known tag such as en-us as the language", () => {
+    const got = sidecarTracks(video, [file("Show - 01.en-us.srt")]);
+    expect(got[0]?.language).toBe("en-us");
+    expect(got[0]?.title).toBe("");
+  });
+
+  it("leaves an unknown tag whole rather than guessing", () => {
+    const got = sidecarTracks(video, [file("Show - 01.constructor-x.srt")]);
+    expect(got[0]?.language).toBe("constructor-x");
+    expect(got[0]?.title).toBe("");
+  });
+
+  it("drops 'forced' from the title, flagging the track instead", () => {
+    const got = sidecarTracks(video, [file("Show - 01.eng-forced.ass")]);
+    expect(got[0]?.title).toBe("");
+    expect(got[0]?.isForced).toBe(true);
+    expect(subtitleLabel(got[0]!)).toBe("English (forced)");
+  });
+
+  it("opens plain English rather than its SDH twin, whatever the order", () => {
+    const got = sidecarTracks(video, [
+      file("Show - 01.eng-sdh.srt"),
+      file("Show - 01.eng.srt"),
+    ]);
+    expect(pickDefaultSubtitle(got)?.url).toBe("/Media/Show - 01.eng.srt");
   });
 
   it("keys tracks by path so two sidecars stay distinct", () => {

@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:dufs_client/services/app_player.dart';
 import 'package:dufs_client/services/dufs_client.dart';
 import 'package:dufs_client/services/playback_tracker.dart';
+import 'package:dufs_client/services/sidecar_loader.dart';
 import 'package:dufs_client/ui/theme.dart';
+import 'package:dufs_client/util/sidecar_subtitles.dart';
 import 'package:dufs_client/util/subtitle_track.dart';
 import 'package:dufs_client/widgets/cue.dart';
 import 'package:dufs_client/widgets/playback_overlay.dart';
@@ -23,6 +26,7 @@ class VideoScreen extends StatefulWidget {
     required this.path,
     required this.progressPath,
     required this.title,
+    this.sidecars = const [],
     this.playerFactory,
     this.flashFor,
     super.key,
@@ -39,6 +43,9 @@ class VideoScreen extends StatefulWidget {
 
   /// Title shown in the app bar.
   final String title;
+
+  /// Subtitle files beside the video, loaded as extra tracks once it opens.
+  final List<SidecarSubtitle> sidecars;
 
   /// Overrides how the player is built (tests inject a fake).
   final AppPlayerFactory? playerFactory;
@@ -60,10 +67,19 @@ class _VideoScreenState extends State<VideoScreen> {
   SubtitleTrackInfo? _selected;
   String? _error;
 
+  /// Where [VideoScreen.sidecars] are downloaded to; deleted on dispose.
+  Directory? _sidecarDir;
+
   /// Whether the automatic track choice has already been applied. Matroska
   /// tracks arrive after playback starts and the stream fires repeatedly, so
   /// without this the player would keep overriding a manual selection.
   bool _autoSelected = false;
+
+  /// Whether sidecar tracks are still on their way. Until they are in, only
+  /// an English choice is final, so an embedded non-English default does not
+  /// beat an English sidecar (the web client, seeing both at once, would not
+  /// let it).
+  late bool _sidecarsPending = widget.sidecars.isNotEmpty;
 
   @override
   void initState() {
@@ -95,6 +111,32 @@ class _VideoScreenState extends State<VideoScreen> {
       tracker.dispose();
       await player.dispose();
       if (mounted) setState(() => _error = '$e');
+      return;
+    }
+    unawaited(_loadSidecars(player));
+  }
+
+  /// Adds [VideoScreen.sidecars] as tracks. Outside [_init]'s error handling
+  /// on purpose: a subtitle problem must never stop a video that plays.
+  Future<void> _loadSidecars(AppPlayer player) async {
+    if (widget.sidecars.isEmpty) return;
+    try {
+      final dir = _sidecarDir = await Directory.systemTemp.createTemp('subs');
+      if (!mounted) return unawaited(_deleteSidecarDir());
+      await loadSidecars(
+        client: widget.client,
+        player: player,
+        sidecars: widget.sidecars,
+        dir: dir,
+        isActive: () => mounted,
+      );
+    } on FileSystemException catch (e) {
+      debugPrint('sidecar subtitles unavailable: $e');
+    } finally {
+      _sidecarsPending = false;
+      // Settle the automatic choice now, whether or not a sidecar loaded:
+      // a failed one never triggers another track-list emission.
+      if (mounted) _onTracks(_tracks);
     }
   }
 
@@ -109,6 +151,7 @@ class _VideoScreenState extends State<VideoScreen> {
     // still to come — burning the latch there would leave subtitles off for
     // the whole file.
     if (pick == null) return;
+    if (_sidecarsPending && !isEnglish(pick.language)) return;
     _autoSelected = true;
     unawaited(_select(pick));
   }
@@ -125,7 +168,18 @@ class _VideoScreenState extends State<VideoScreen> {
     // Before the player goes: the tracker saves the spot it holds right now.
     _tracker?.dispose();
     unawaited(_player?.dispose());
+    unawaited(_deleteSidecarDir());
     super.dispose();
+  }
+
+  /// libmpv reads a sidecar in full when it is added, so the copies can go
+  /// as soon as the screen does.
+  Future<void> _deleteSidecarDir() async {
+    try {
+      await _sidecarDir?.delete(recursive: true);
+    } on FileSystemException catch (_) {
+      // Already gone or never written; the OS clears its temp dir anyway.
+    }
   }
 
   /// Menu value meaning "no subtitles".

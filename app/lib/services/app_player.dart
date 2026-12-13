@@ -36,6 +36,17 @@ abstract class AppPlayer {
   /// Selects [track], or turns subtitles off when it is null.
   Future<void> setSubtitleTrack(SubtitleTrackInfo? track);
 
+  /// Adds the local subtitle file at [filePath] as one more selectable track,
+  /// without selecting it: it then arrives on [subtitleTracks] like an
+  /// embedded one, so the picker and the automatic choice treat both alike.
+  /// Waits for the file opened by [open] to load first, and completes only
+  /// once the new track has been listed on [subtitleTracks].
+  Future<void> addSubtitleFile(
+    String filePath, {
+    required String title,
+    required String language,
+  });
+
   /// Playback position, as it advances.
   Stream<Duration> get position;
 
@@ -138,6 +149,41 @@ class MediaKitPlayer implements AppPlayer {
             ? SubtitleTrack.no()
             : SubtitleTrack(track.id, track.title, track.language),
       );
+
+  @override
+  Future<void> addSubtitleFile(
+    String filePath, {
+    required String title,
+    required String language,
+  }) async {
+    // `sub-add` fails while no file is loaded, and `open` returns before mpv
+    // has loaded it; a real (non-placeholder) video track means it has.
+    bool loaded(Tracks t) => t.video.any((v) => v.id != 'auto' && v.id != 'no');
+    final ready =
+        loaded(_player.state.tracks) ||
+        // `any`, not `firstWhere`: it answers false rather than throwing when
+        // the screen closes (and the stream with it) mid-wait.
+        await _player.stream.tracks
+            .any(loaded)
+            .timeout(const Duration(seconds: 30));
+    final native = _player.platform! as NativePlayer;
+    if (!ready || native.disposed) return;
+    final before = _player.state.tracks.subtitle.length;
+    // `auto`, not media_kit's `select`: the screen chooses the track.
+    await native.command([
+      'sub-add',
+      filePath,
+      'auto',
+      title,
+      if (language.isNotEmpty) language,
+    ]);
+    // mpv lists the track a moment after `sub-add` returns; a caller that
+    // re-reads the list right away (the screen's automatic choice) needs it.
+    if (_player.state.tracks.subtitle.length > before) return;
+    await _player.stream.tracks
+        .any((t) => t.subtitle.length > before)
+        .timeout(const Duration(seconds: 5), onTimeout: () => false);
+  }
 
   @override
   Stream<Duration> get position => _player.stream.position;

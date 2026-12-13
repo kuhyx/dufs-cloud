@@ -75,6 +75,24 @@ class FakeAppPlayer implements AppPlayer {
     selections.add(track);
   }
 
+  /// Subtitle files added, in order: (path, title, language).
+  final List<({String path, String title, String language})> addedSubtitles =
+      [];
+
+  /// Runs inside [addSubtitleFile], before it returns — where libmpv would
+  /// list the new track (a test emits the grown track list from here).
+  void Function(String title, String language)? onAddSubtitle;
+
+  @override
+  Future<void> addSubtitleFile(
+    String filePath, {
+    required String title,
+    required String language,
+  }) async {
+    addedSubtitles.add((path: filePath, title: title, language: language));
+    onAddSubtitle?.call(title, language);
+  }
+
   @override
   Stream<Duration> get position => _position.stream;
 

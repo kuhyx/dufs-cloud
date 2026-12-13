@@ -1,13 +1,16 @@
 /// Subtitle-track description and selection, kept free of any player plugin so
 /// it stays unit-testable.
 ///
-/// The cloud library is anime muxed as Matroska: subtitles are *embedded* ASS
-/// tracks (one file carries 17 languages), never sidecar files. So the picker
-/// has to label many same-language tracks distinguishably, and something has
-/// to choose sensibly before the user touches anything.
+/// The cloud library is mostly anime muxed as Matroska: subtitles are
+/// *embedded* ASS tracks (one file carries 17 languages). Movies also bring
+/// sidecar files (`Movie.eng.srt`, see `sidecar_subtitles.dart`), which the
+/// player loads as extra tracks. So the picker has to label many
+/// same-language tracks distinguishably, and something has to choose sensibly
+/// before the user touches anything.
 library;
 
-/// One embedded subtitle track, flattened from the player's native track list.
+/// One subtitle track (embedded or a loaded sidecar), flattened from the
+/// player's native track list.
 class SubtitleTrackInfo {
   /// Creates a track description.
   const SubtitleTrackInfo({
@@ -41,10 +44,21 @@ const _englishTags = {'en', 'eng', 'english', 'en-us', 'en-gb'};
 /// picker reads "Polish" rather than "pol". Unknown tags fall through to the
 /// raw tag, which is still better than an opaque track number.
 const _languageNames = <String, String>{
+  // ISO 639-1 codes, as hand-named sidecars (`Movie.en.srt`) tend to use.
+  'de': 'German',
+  'en': 'English',
+  'es': 'Spanish',
+  'fr': 'French',
+  'it': 'Italian',
+  'ja': 'Japanese',
+  'pl': 'Polish',
   'ara': 'Arabic',
   'chi': 'Chinese',
+  'deu': 'German',
   'dut': 'Dutch',
   'eng': 'English',
+  'english': 'English',
+  'fra': 'French',
   'fre': 'French',
   'ger': 'German',
   'ind': 'Indonesian',
@@ -65,6 +79,21 @@ const _languageNames = <String, String>{
 bool isEnglish(String language) =>
     _englishTags.contains(language.toLowerCase());
 
+/// Human-readable name for a language tag, falling back to the raw tag.
+String languageName(String language) {
+  final tag = language.trim();
+  return _languageNames[tag.toLowerCase()] ?? tag;
+}
+
+/// Whether [tag] is a language this module can name (or recognises as
+/// English), as opposed to a free-form suffix such as `sdh`.
+bool isKnownLanguage(String tag) =>
+    isEnglish(tag) || _languageNames.containsKey(tag.toLowerCase());
+
+/// Whether a track title marks it as subtitles for the deaf / closed captions.
+bool _isSdh(String title) =>
+    RegExp(r'\b(sdh|cc|hi)\b', caseSensitive: false).hasMatch(title);
+
 /// Guesses whether a track titled [title] is a "forced"/signs-only track.
 ///
 /// This is a heuristic on purpose: media_kit surfaces `isDefault` but has no
@@ -83,9 +112,14 @@ bool looksForcedTitle(String title) {
 /// file can hold "English — Foxtrot" and "English — signs/songs", and the
 /// 17-track releases repeat the same title across every language.
 String subtitleLabel(SubtitleTrackInfo track) {
-  final language = track.language.trim();
-  final title = track.title.trim();
-  final named = _languageNames[language.toLowerCase()] ?? language;
+  final named = languageName(track.language);
+  // "(forced)" is appended below, so a title that only repeats it ("forced",
+  // a sidecar's "English forced") would say it twice.
+  final title = track.isForced
+      ? track.title
+            .replaceAll(RegExp(r'\bforced\b', caseSensitive: false), '')
+            .trim()
+      : track.title.trim();
 
   final parts = <String>[
     if (named.isNotEmpty) named,
@@ -111,8 +145,9 @@ String subtitleLabel(SubtitleTrackInfo track) {
 /// dialogue, so auto-selecting it looks like broken subtitles. It stays
 /// available in the picker.
 ///
-/// Order: default-flagged English, then any English, then a default-flagged
-/// track, then nothing. It deliberately never falls back to "first available":
+/// Order: default-flagged English, then plain (non-SDH) English, then any
+/// English, then a default-flagged track, then nothing. It deliberately never
+/// falls back to "first available":
 /// silently defaulting an English reader into Thai is worse than no subtitles.
 SubtitleTrackInfo? pickDefaultSubtitle(List<SubtitleTrackInfo> tracks) {
   final usable = tracks.where((t) => !t.isForced).toList();
@@ -120,6 +155,11 @@ SubtitleTrackInfo? pickDefaultSubtitle(List<SubtitleTrackInfo> tracks) {
 
   for (final track in english) {
     if (track.isDefault) return track;
+  }
+  // Plain English before its SDH twin: a release's "English.srt" and
+  // "English(SDH).srt" are both loaded as non-default sidecars.
+  for (final track in english) {
+    if (!_isSdh(track.title)) return track;
   }
   if (english.isNotEmpty) return english.first;
   for (final track in usable) {

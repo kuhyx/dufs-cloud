@@ -84,6 +84,20 @@ void main() {
       );
     });
 
+    test('does not say forced twice for a forced sidecar', () {
+      expect(
+        subtitleLabel(
+          _t('8', language: 'eng', title: 'English forced', isForced: true),
+        ),
+        'English (forced)',
+      );
+    });
+
+    test('names two-letter codes, as hand-named sidecars use', () {
+      expect(subtitleLabel(_t('2', language: 'en')), 'English');
+      expect(subtitleLabel(_t('2', language: 'pl')), 'Polish');
+    });
+
     test('falls back to the track handle when nothing is labelled', () {
       expect(subtitleLabel(_t('7')), 'Track 7');
     });
@@ -146,6 +160,19 @@ void main() {
         _t('14', language: 'tha', title: 'NF'),
       ];
       expect(pickDefaultSubtitle(tracks), isNull);
+    });
+
+    test('opens plain English rather than its SDH twin', () {
+      final tracks = [
+        _t('3', language: 'eng', title: 'SDH'),
+        _t('4', language: 'eng', title: 'English'),
+      ];
+      expect(pickDefaultSubtitle(tracks)?.id, '4');
+    });
+
+    test('still opens SDH English when it is the only English', () {
+      final tracks = [_t('3', language: 'eng', title: 'SDH')];
+      expect(pickDefaultSubtitle(tracks)?.id, '3');
     });
 
     test('ignores a forced track even when it is the only default', () {
