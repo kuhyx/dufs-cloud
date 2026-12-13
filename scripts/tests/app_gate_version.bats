@@ -9,7 +9,9 @@ setup() {
 	printf '#!/bin/bash\necho "$*" >>"%s/calls"\necho "Flutter 1.2.3"\n' "${TMP}" >"${TMP}/sdk/bin/flutter"
 	chmod +x "${TMP}/sdk/bin/flutter"
 	ln -s "${TMP}/sdk/bin/flutter" "${TMP}/bin/flutter"
-	ln -s "$(command -v python3)" "${TMP}/bin/python3"
+	# The real interpreter, not a pyenv shim: a shim is a bash script, and
+	# PATH below holds only ${TMP}/bin, so env could not find bash (exit 127).
+	ln -s "$(python3 -c 'import sys; print(sys.executable)')" "${TMP}/bin/python3"
 	GATE="${BATS_TEST_DIRNAME}/../app_test_gate.py"
 }
 
