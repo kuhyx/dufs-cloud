@@ -101,3 +101,37 @@ media() { printf '%s' "${CLOUD_ROOT}/Media/2026/08"; }
 	[ ! -e "${DL}/Movie/Movie.mp4" ]
 	[ "$(cat "$(media)/Movie.srt")" = subs ]
 }
+
+@test "a file another program still holds open stays in Downloads" {
+	command -v fuser >/dev/null || command -v lsof >/dev/null || skip "no fuser/lsof"
+	make "${DL}/Movie/Movie.mkv" partial
+	make "${DL}/Movie/Movie.srt" subs
+	sleep 30 <"${DL}/Movie/Movie.mkv" 3>&- &
+	holder=$!
+	for _ in $(seq 50); do  # wait until the holder has the file open
+		{ fuser -s "${DL}/Movie/Movie.mkv" || lsof "${DL}/Movie/Movie.mkv"; } >/dev/null 2>&1 && break
+		sleep 0.1
+	done
+	run "${SCRIPT}"
+	kill "${holder}"
+	[ "${status}" -eq 0 ]
+	[ -f "${DL}/Movie/Movie.mkv" ]
+	[ -f "${DL}/Movie/Movie.srt" ]
+	[ ! -e "$(media)/Movie.mkv" ]
+}
+
+@test "a video whose start is all zero bytes (unwritten torrent piece) is skipped" {
+	mkdir -p "${DL}/Che"
+	{ head -c 70000 /dev/zero; printf 'tail-data'; } >"${DL}/Che/Che.mp4"
+	touch -d '2026-08-01 12:00' "${DL}/Che/Che.mp4"
+	make "${DL}/Che/Che.srt" subs
+	make "${DL}/empty.mp4" ""
+	: >"${DL}/empty.mp4"; touch -d '2026-08-01 12:00' "${DL}/empty.mp4"
+	make "${DL}/ok.mp4" real
+	run "${SCRIPT}"
+	[ "${status}" -eq 0 ]
+	[ -f "${DL}/Che/Che.mp4" ]
+	[ -f "${DL}/Che/Che.srt" ]
+	[ -f "${DL}/empty.mp4" ]
+	[ -f "$(media)/ok.mp4" ]
+}

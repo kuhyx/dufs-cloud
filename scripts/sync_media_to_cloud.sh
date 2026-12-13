@@ -10,7 +10,9 @@
 # no extra disk), or a copy-then-remove-source across filesystems (mv removes
 # the source only after a successful copy, so an interruption never loses data).
 # The destination name is pre-checked to be free, so nothing is clobbered. Files
-# modified in the last 2 minutes are skipped (they may still be downloading). A
+# modified in the last 2 minutes are skipped (they may still be downloading), as
+# are files another program holds open or that start blank (see
+# still_downloading). A
 # file identical to one already in the cloud is de-duplicated (source removed).
 # Collisions with a different file get a numeric suffix. flock-guarded.
 # A video's subtitles (beside it, or in Subs/) move with it, renamed to
@@ -144,6 +146,24 @@ move_subtitles() {
 	)
 }
 
+# still_downloading <file>: a stalled torrent can sit untouched past the quiesce
+# window, so also skip a file another process still holds open (the client), or
+# whose first 64 KiB are all zero bytes (preallocated, piece never written — no
+# real image/video starts like that; an empty file counts too).
+still_downloading() {
+	local f="$1" size n
+	[[ "$f" == /* ]] || f="./$f"   # fuser takes no "--"; never let a name look like a flag
+	if command -v fuser >/dev/null; then
+		fuser -s "$f" 2>/dev/null && return 0
+	elif command -v lsof >/dev/null; then
+		lsof "$f" >/dev/null 2>&1 && return 0
+	fi
+	size="$(stat -c%s "$f" 2>/dev/null || echo 0)"
+	(( size == 0 )) && return 0
+	n=$(( size < 65536 ? size : 65536 ))
+	cmp -s -n "$n" "$f" /dev/zero
+}
+
 # --- serialize ---------------------------------------------------------------
 STATE_DIR="${MEDIA_SYNC_STATE:-$HOME/.local/state/media-cloud-sync}"
 mkdir -p "$STATE_DIR" "$MEDIA_DEST"
@@ -170,6 +190,10 @@ for src in "${SOURCES[@]}"; do
 		mtime="$(stat -c%Y "$f" 2>/dev/null || echo 0)"
 		if (( now - mtime < QUIESCE_SECONDS )); then
 			log "skip (modified <${QUIESCE_SECONDS}s ago, may be downloading): $f"
+			skipped=$((skipped + 1)); continue
+		fi
+		if still_downloading "$f"; then
+			log "skip (open in another program or starts blank, likely incomplete): $f"
 			skipped=$((skipped + 1)); continue
 		fi
 		ext="${f##*.}"; ext="${ext,,}"
