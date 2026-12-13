@@ -57,17 +57,42 @@ def rel(path: Path) -> str:
     return str(path.relative_to(REPO))
 
 
+def _sdk_version_files() -> list[Path]:
+    """Candidate flutter.version.json files: FLUTTER_ROOT, then each `flutter` on PATH."""
+    roots: list[Path] = []
+    if os.environ.get("FLUTTER_ROOT"):
+        roots.append(Path(os.environ["FLUTTER_ROOT"]))
+    for d in os.environ.get("PATH", "").split(os.pathsep):
+        exe = Path(d or ".") / "flutter"
+        if exe.is_file():
+            real = exe.resolve()
+            roots.extend([real.parent.parent, real.parent])
+    return [r / "bin/cache/flutter.version.json" for r in roots]
+
+
 def flutter_version() -> str:
-    # `--version` is a probe: the build shim does not queue it behind the lock.
-    out = subprocess.run(
-        ["flutter", "--version", "--machine"],
+    """Framework version/engine revision, without a build-slot `flutter` call.
+
+    `flutter --version --machine` has two arguments, so the build shim queues it
+    behind the build lock like a build (one call held a slot for 73 s). The SDK
+    writes the same JSON to bin/cache/flutter.version.json: read that. If it is
+    nowhere to be found, fall back to a plain `flutter --version`, the one form
+    the shim never queues.
+    """
+    for path in _sdk_version_files():
+        try:
+            info = json.loads(path.read_text())
+        except (OSError, ValueError):
+            continue
+        if info.get("frameworkVersion"):
+            return f"{info['frameworkVersion']}/{info.get('engineRevision')}"
+    return subprocess.run(
+        ["flutter", "--version"],
         cwd=APP,
         capture_output=True,
         text=True,
         check=True,
-    ).stdout
-    info = json.loads(out)
-    return f"{info.get('frameworkVersion')}/{info.get('engineRevision')}"
+    ).stdout.strip()
 
 
 def global_key(fv: str) -> str:
