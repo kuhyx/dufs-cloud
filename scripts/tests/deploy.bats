@@ -87,7 +87,7 @@ load deploy_helpers
 	[[ $output == *"want 404"* ]]
 }
 
-@test "all: runs web then phone" {
+@test "all: runs web and phone" {
 	run bash "${REPO}/scripts/deploy.sh"
 	[ "$status" -eq 0 ]
 	[ -f "${CLOUD}/assets/app.js" ]
@@ -99,8 +99,78 @@ load deploy_helpers
 	[ "$status" -eq 2 ]
 }
 
-@test "all: a failed web check stops before the phone" {
+@test "all: a failed web check fails the deploy" {
 	STUB_DUFS_DOWN=1 run bash "${REPO}/scripts/deploy.sh"
 	[ "$status" -ne 0 ]
-	[ ! -f "${HOME}/phone_deploy.log" ]
+	[[ $output == *"web half failed"* ]]
+}
+
+@test "all: a failed phone half fails the deploy and the web half still lands" {
+	STUB_FAIL_STAGE=prep:7 run bash "${REPO}/scripts/deploy.sh"
+	[ "$status" -ne 0 ]
+	[[ $output == *"phone half failed"* ]]
+	[ -f "${CLOUD}/assets/app.js" ]
+}
+
+@test "all: prints each step with its seconds and a total" {
+	run bash "${REPO}/scripts/deploy.sh"
+	[ "$status" -eq 0 ]
+	[[ $output == *"web: build: "*" s"* ]]
+	[[ $output == *"phone: stage assemble done in "*" s"* ]]
+	[[ $output == *"[deploy] done in "*" s"* ]]
+}
+
+@test "a failing build names the step and the command" {
+	STUB_BUILD_FAIL=1 run bash "${REPO}/scripts/deploy.sh" web
+	[ "$status" -ne 0 ]
+	[[ $output == *"FAIL: web: build exited 1 after "*"pnpm"* ]]
+}
+
+web_repo() {
+	git -C "${REPO}" init -q
+	git -C "${REPO}" config user.email t@t
+	git -C "${REPO}" config user.name t
+	printf 'dist\ndist-share\n' >"${REPO}/web/.gitignore"
+	printf 'page\n' >"${REPO}/web/page.txt"
+	git -C "${REPO}" add web
+	git -C "${REPO}" commit -qm web
+}
+
+@test "web: unchanged sources skip the build but still publish and check" {
+	web_repo
+	bash "${REPO}/scripts/deploy.sh" web
+	rm -f "${CLOUD}/index.html"
+	: >"${HOME}/pnpm.log"
+	run bash "${REPO}/scripts/deploy.sh" web
+	[ "$status" -eq 0 ]
+	[[ $output == *"build skipped"* ]]
+	[ ! -s "${HOME}/pnpm.log" ]
+	grep -q 'assets/app.js' "${CLOUD}/index.html"
+}
+
+@test "web: a changed source builds again" {
+	web_repo
+	bash "${REPO}/scripts/deploy.sh" web
+	printf 'more\n' >>"${REPO}/web/page.txt"
+	: >"${HOME}/pnpm.log"
+	run bash "${REPO}/scripts/deploy.sh" web
+	[ "$status" -eq 0 ]
+	grep -q 'run build' "${HOME}/pnpm.log"
+}
+
+@test "web: a failed build is not recorded, so the next run builds again" {
+	web_repo
+	STUB_BUILD_FAIL=1 run bash "${REPO}/scripts/deploy.sh" web
+	[ "$status" -ne 0 ]
+	: >"${HOME}/pnpm.log"
+	run bash "${REPO}/scripts/deploy.sh" web
+	[ "$status" -eq 0 ]
+	grep -q 'run build' "${HOME}/pnpm.log"
+}
+
+@test "a failing bare command names its line and command" {
+	printf 'not a dir\n' >"${CLOUD}/assets"
+	run bash "${REPO}/scripts/deploy.sh" web
+	[ "$status" -ne 0 ]
+	[[ $output == *"FAIL: exit 1 at deploy.sh line "*"mkdir -p"* ]]
 }

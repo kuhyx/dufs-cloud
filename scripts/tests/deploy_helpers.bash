@@ -38,6 +38,7 @@ setup() {
 	# when the node it finds is older than Astro's floor (as the real one does).
 	cat >"${TMP}/bin/pnpm" <<'EOF'
 #!/bin/bash
+printf '%s\n' "$*" >>"$HOME/pnpm.log"
 if [[ " $* " == *" build:share "* ]]; then
 	mkdir -p "$2/dist-share/assets"
 	printf '<script src="/_s/assets/v.js"></script>\n' >"$2/dist-share/index.html"
@@ -80,6 +81,7 @@ echo "${PHONE_LEASE_OWNER:-unset}" >>"${HOME}/owners.log"
 for fd in /proc/$$/fd/*; do
 	[[ $(readlink "$fd") != *phone-build.lock ]] || echo "$4" >>"${HOME}/lock_leaks.log"
 done
+[[ -z ${STUB_STAGE_SLEEP:-} ]] || sleep "$STUB_STAGE_SLEEP"
 if [[ ${STUB_FAIL_STAGE:-} == "$4":* ]]; then exit "${STUB_FAIL_STAGE#*:}"; fi
 if [[ $4 == assemble ]]; then
 	mkdir -p "$1/build/app/outputs/flutter-apk"

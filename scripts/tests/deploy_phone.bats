@@ -144,3 +144,9 @@ deploy_twice() {
 	[ "$status" -eq 0 ]
 	[ -s "${HOME}/phone_deploy.log" ]
 }
+
+@test "phone: a long stage prints a heartbeat line while it runs" {
+	DUFS_HEARTBEAT_S=1 STUB_STAGE_SLEEP=3 run bash "${REPO}/scripts/deploy.sh" phone
+	[ "$status" -eq 0 ]
+	[[ $output == *"stage prep still running ("*" s)"* ]]
+}

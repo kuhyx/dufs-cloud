@@ -26,7 +26,7 @@
 # Idempotent: a rerun rebuilds and re-copies the same bytes. Exits non-zero on
 # the first failed step or check; prints one OK line per verified target.
 
-set -euo pipefail
+set -Eeuo pipefail
 
 HERE="$(dirname "$(readlink -f "$0")")"
 readonly HERE
@@ -44,6 +44,7 @@ readonly PHONE_DEPLOY="${PHONE_DEPLOY:-$HOME/.claude/scripts/phone_deploy.sh}"
 readonly PHONE_VD="${PHONE_VD:-$HOME/.claude/scripts/phone_vd.sh}"
 readonly PHONE_STAMP="${XDG_STATE_HOME:-$HOME/.local/state}/dufs-cloud/phone-deployed"
 readonly PHONE_BUILT="${PHONE_STAMP%/*}/phone-built"
+readonly WEB_STAMP="${PHONE_STAMP%/*}/web-built"
 readonly APK="$APP/build/app/outputs/flutter-apk/app-release.apk"
 # Ship's PATH puts an old nvm node first; the system (pacman) node is the one
 # kept at CI's pin, so the web build runs with it first on PATH.
@@ -51,6 +52,22 @@ readonly NODE_BIN_DIR="${NODE_BIN_DIR:-/usr/bin}"
 
 log() { printf '[deploy] %s\n' "$*"; }
 die() { printf '[deploy] FAIL: %s\n' "$*" >&2; exit 1; }
+# A bare non-zero exit (a build, pnpm, curl) said nothing but its code; name the
+# line and the command, so a red deploy explains itself (dufs-cloud:nolimit-deploy).
+trap 'rc=$?; printf "[deploy] FAIL: exit %s at %s line %s after %s s: %s\n" \
+	"$rc" "${BASH_SOURCE[0]##*/}" "$LINENO" "$SECONDS" "$BASH_COMMAND" >&2' ERR
+
+# timed <label> <command...>: run it, then say how long it took.
+timed() {
+	local label="$1" t0=$SECONDS rc=0
+	shift
+	"$@" || rc=$?
+	if ((rc != 0)); then
+		printf '[deploy] FAIL: %s exited %s after %s s: %s\n' "$label" "$rc" "$((SECONDS - t0))" "$*" >&2
+		exit "$rc"
+	fi
+	log "$label: $((SECONDS - t0)) s"
+}
 
 cloud_root() {
 	local sp=""
@@ -113,7 +130,6 @@ deploy_share() {
 		log "share links not installed (scripts/setup_share_links.sh): viewer skipped"
 		return
 	fi
-	pnpm --dir "$WEB" run build:share
 	[[ -f "$dist/index.html" ]] || die "build:share produced no $dist/index.html"
 	mkdir -p "$SHARE_WEB/assets"
 	cp -R "$dist/assets/." "$SHARE_WEB/assets/"
@@ -130,13 +146,49 @@ deploy_share() {
 	log "OK share viewer: $(sha256sum "$SHARE_WEB/index.html" | cut -c1-12) in $SHARE_WEB"
 }
 
+# What the web builds are made from: every file git sees under web/ (tracked or
+# new, not ignored) plus the node that builds it. Empty outside git, which never
+# matches, so the build always runs there.
+web_fingerprint() {
+	git -C "$WEB" rev-parse --git-dir >/dev/null 2>&1 || return 0
+	{
+		git -C "$WEB" ls-files -z --cached --others --exclude-standard -- . \
+			| (cd "$WEB" && xargs -0 -r sha256sum -- 2>/dev/null) || true
+		node -v
+	} | sha256sum | cut -d' ' -f1
+}
+
+# Build both web bundles, or keep the last ones when nothing they are built
+# from changed (the build is most of the web half). Publishing and every
+# check still run, so a served page that drifted is still caught.
+build_web() {
+	local fp stamp=""
+	fp="$(web_fingerprint)"
+	[[ -f $WEB_STAMP ]] && stamp="$(<"$WEB_STAMP")"
+	if [[ -n $fp && $fp == "$stamp" && -z ${WEB_FORCE:-} && -f $WEB/dist/index.html ]] \
+		&& { [[ ! -f $SHARE_UNIT ]] || [[ -f $WEB/dist-share/index.html ]]; }; then
+		log "web: sources unchanged since the last build; build skipped"
+		return
+	fi
+	rm -f "$WEB_STAMP"
+	log "web: build (node $(node -v))"
+	timed "web: install" pnpm --dir "$WEB" install --frozen-lockfile
+	timed "web: build" pnpm --dir "$WEB" run build
+	[[ -f "$WEB/dist/index.html" ]] || die "build produced no $WEB/dist/index.html"
+	if [[ -f $SHARE_UNIT ]]; then
+		timed "web: share build" pnpm --dir "$WEB" run build:share
+		[[ -f "$WEB/dist-share/index.html" ]] || die "build:share produced no $WEB/dist-share/index.html"
+	fi
+	if [[ -n $fp ]]; then
+		mkdir -p "${WEB_STAMP%/*}"
+		printf '%s\n' "$fp" >"$WEB_STAMP"
+	fi
+}
+
 deploy_web() {
 	local root; root="$(cloud_root)"
 	use_pinned_node
-	log "web: build (node $(node -v))"
-	pnpm --dir "$WEB" install --frozen-lockfile
-	pnpm --dir "$WEB" run build
-	[[ -f "$WEB/dist/index.html" ]] || die "build produced no $WEB/dist/index.html"
+	build_web
 	publish_web "$root"
 	check_web "$root"
 	deploy_share
@@ -148,14 +200,29 @@ source "$HERE/lib/deploy_phone.sh"
 main() {
 	local target="${1:-all}"
 	case "$target" in
-		# Subshell: use_pinned_node's PATH must not reach the phone build
-		# (/usr/bin holds a different flutter than ~/.local/bin).
-		all) (deploy_web); deploy_phone ;;
+		all) deploy_all ;;
 		web) deploy_web ;;
 		phone) deploy_phone ;;
 		prebuild) prebuild_phone ;;
 		*) printf 'usage: %s [all|web|phone|prebuild]\n' "$0" >&2; exit 2 ;;
 	esac
+	log "done in $SECONDS s"
+}
+
+# Web and phone share nothing (node against gradle and the phone), so they run
+# side by side: the deploy takes as long as the slower half, not both. Each half
+# is a subshell, so use_pinned_node's PATH stays out of the phone build
+# (/usr/bin holds a different flutter than ~/.local/bin). Both are waited for,
+# and either failing fails the deploy.
+deploy_all() {
+	local web_pid phone_pid web_rc=0 phone_rc=0
+	(deploy_web) & web_pid=$!
+	(deploy_phone) & phone_pid=$!
+	wait "$web_pid" || web_rc=$?
+	wait "$phone_pid" || phone_rc=$?
+	((web_rc == 0)) || log "web half failed (exit $web_rc)"
+	((phone_rc == 0)) || log "phone half failed (exit $phone_rc)"
+	((web_rc == 0 && phone_rc == 0)) || exit 1
 }
 
 main "$@"

@@ -1,5 +1,5 @@
 #!/bin/bash
-# prebuild_phone_bg.sh: post-commit / post-rewrite hook. Starts
+# prebuild_phone_bg.sh: post-commit / post-rewrite / post-merge hook. Starts
 # `deploy.sh prebuild` detached and returns at once, so the phone APK is
 # being built while you get on with things and the next `deploy.sh` only
 # installs it. Output goes to $XDG_STATE_HOME/dufs-cloud/prebuild.log.

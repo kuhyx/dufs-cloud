@@ -56,7 +56,10 @@ phone_current() {
 build_lock() {
 	mkdir -p "${PHONE_STAMP%/*}"
 	exec {BUILD_LOCK_FD}>"${PHONE_STAMP%/*}/phone-build.lock"
-	flock "$BUILD_LOCK_FD"
+	if ! flock -n "$BUILD_LOCK_FD"; then
+		log "phone: waiting for the build lock (another phone build is running)"
+		flock "$BUILD_LOCK_FD"
+	fi
 }
 
 # run_stages <stage...>: one phone_deploy call per stage. Staged, never one-shot:
@@ -67,10 +70,31 @@ build_lock() {
 # its own targets alone, so the aot step after it rebuilt everything (11 s
 # instead of 2 s, 2026-12-12). Returns the first failing stage's exit code.
 run_stages() {
-	local stage rc=0
+	local stage rc=0 t0 hb
 	for stage in "$@"; do
+		t0=$SECONDS
+		log "phone: stage $stage"
+		heartbeat "phone: stage $stage still running" &
+		hb=$!
 		ADB_SERIAL="$SERIAL" "$PHONE_DEPLOY" "$APP" --release --stage "$stage" {BUILD_LOCK_FD}>&- || rc=$?
+		kill "$hb" 2>/dev/null || true
+		wait "$hb" 2>/dev/null || true
 		((rc == 0)) || { log "phone_deploy.sh --stage $stage exited $rc"; return "$rc"; }
+		log "phone: stage $stage done in $((SECONDS - t0)) s"
+	done
+}
+
+# heartbeat <text>: print "<text> (N s)" every 10 s until killed, so a long
+# stage is never a silent minute (the runner files quiet stretches as stalls).
+# Sleeps with a bash read on a pipe nothing writes to: no child process is left
+# holding the caller's pipes when it is killed, and the build lock fd is shut.
+heartbeat() {
+	local t0=$SECONDS fd
+	[[ -z ${BUILD_LOCK_FD:-} ]] || exec {BUILD_LOCK_FD}>&-
+	exec {fd}<> <(:)
+	while :; do
+		read -r -t "${DUFS_HEARTBEAT_S:-10}" -u "$fd" || true
+		log "$1 ($((SECONDS - t0)) s)"
 	done
 }
 
