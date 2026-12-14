@@ -5,6 +5,8 @@
 # untracked). Quiet: failures plus a one-line summary. Four suites live here:
 # web/ (vitest), app/ (flutter), firebase_backup/ + share_links/ (pytest), scripts/ (bats).
 # A change that maps to no suite falls back to every suite. `--all` runs all.
+# `--step web|py|bats K/N|app K/N` runs one piece of `--all`: the no-limit
+# runner's gate steps, listed by scripts/gate_steps.sh.
 # ============================================================================
 
 set -euo pipefail
@@ -63,7 +65,7 @@ run_app_all() {
     local begin=$SECONDS list left rc
     local -a stale=() chunk=()
     run_app_prepare
-    list="$(python3 scripts/app_test_gate.py stale)" || return 1
+    list="$(python3 scripts/app_test_gate.py stale "$@")" || return 1
     [[ -n "$list" ]] || return 0
     mapfile -t stale <<<"$list"
     while ((${#stale[@]} > 0)); do
@@ -141,21 +143,62 @@ suite_pass() {
     esac
 }
 
+suite_web() {
+    suite_pass web "$(node --version 2>/dev/null)" web -- pnpm --dir web exec vitest run --reporter=dot
+}
+suite_py() {
+    suite_pass py "$(python3 --version 2>&1)" firebase_backup share_links pyproject.toml -- \
+        python3 -m pytest -q --tb=short
+}
+# suite_bats [K/N]: every bats file, or slice K of N of them (sorted, in
+# consecutive runs of ceil(files/N)); each slice keeps its own pass marker.
+suite_bats() {
+    local name=bats k n size
+    local -a files=(scripts/tests/*.bats)
+    if (($# > 0)); then
+        k=${1%/*} n=${1#*/}
+        size=$(((${#files[@]} + n - 1) / n))
+        files=("${files[@]:(k - 1) * size:size}")
+        name="bats-$k-$n"
+    fi
+    suite_pass "$name" "$(bats --version 2>/dev/null)" . ':!app' ':!firebase_backup' ':!share_links' ':!web' -- \
+        bash -c 'bats "$@" >/dev/null' _ "${files[@]}"
+}
+
+# --step: one suite, or one slice of one, as its own call. The no-limit runner
+# cuts each step at 60 s, so a step gets STEP_BUDGET_SEC rather than the
+# 35 s that all four suites share under --all.
+STEP_BUDGET_SEC="${STEP_BUDGET_SEC:-50}"
+run_step() {
+    local suite=${1:-} part=${2:-} sliced=0
+    if [[ $part =~ ^([1-9][0-9]*)/([1-9][0-9]*)$ ]] && ((BASH_REMATCH[1] <= BASH_REMATCH[2])); then
+        sliced=1
+    fi
+    GATE_BUDGET_SEC=$STEP_BUDGET_SEC APP_GATE_BUDGET_SEC=$STEP_BUDGET_SEC GATE_BEGIN=$SECONDS
+    case "$suite:$#:$sliced" in
+        web:1:0) suite_web ;;
+        py:1:0) suite_py ;;
+        bats:2:1) suite_bats "$part" ;;
+        app:2:1) run_app_all "$part" ;;
+        *)
+            echo "usage: $0 --step web|py|bats K/N|app K/N" >&2
+            return 2
+            ;;
+    esac
+}
+
 run_all() {
     local rc=0
     local tmp="$(mktemp -d)"
     trap 'rm -rf "$tmp"' RETURN
     GATE_BEGIN=$SECONDS
-    if suite_pass web "$(node --version 2>/dev/null)" web -- \
-        pnpm --dir web exec vitest run --reporter=dot; then echo 0 > "$tmp/web"; else echo $? > "$tmp/web"; fi &
+    if suite_web; then echo 0 > "$tmp/web"; else echo $? > "$tmp/web"; fi &
     local web_pid=$!
     if run_app_all; then echo 0 > "$tmp/app"; else echo $? > "$tmp/app"; fi &
     local app_pid=$!
-    if suite_pass py "$(python3 --version 2>&1)" firebase_backup share_links pyproject.toml -- \
-        python3 -m pytest -q --tb=short; then echo 0 > "$tmp/py"; else echo $? > "$tmp/py"; fi &
+    if suite_py; then echo 0 > "$tmp/py"; else echo $? > "$tmp/py"; fi &
     local py_pid=$!
-    if suite_pass bats "$(bats --version 2>/dev/null)" . ':!app' ':!firebase_backup' ':!share_links' ':!web' -- \
-        bash -c 'bats scripts/tests >/dev/null'; then echo 0 > "$tmp/bats"; else echo $? > "$tmp/bats"; fi &
+    if suite_bats; then echo 0 > "$tmp/bats"; else echo $? > "$tmp/bats"; fi &
     local bats_pid=$!
     wait "$web_pid"; wait "$app_pid"; wait "$py_pid"; wait "$bats_pid"
     for f in "$tmp"/*; do
@@ -171,6 +214,11 @@ run_all() {
 }
 
 if [[ "${1:-}" == "--all" ]]; then run_all; exit $?; fi
+if [[ "${1:-}" == "--step" ]]; then
+    shift
+    run_step "$@"
+    exit $?
+fi
 if [[ ${#CHANGED[@]} -eq 0 ]]; then echo "no changes vs HEAD: nothing to test"; exit 0; fi
 
 web_files=() app_files=() py_files=()

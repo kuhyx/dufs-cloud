@@ -14,8 +14,9 @@ APP_GATE_CACHE (default ~/.cache/dufs-cloud/app-test-pass), so a worktree with
 the same inputs reuses them.
 
 Usage, from the repo root:
-  scripts/app_test_gate.py stale        print the test files (relative to app/)
-                                        that need a run, one per line
+  scripts/app_test_gate.py stale [K/N]  print the test files (relative to app/)
+                                        that need a run, one per line; with
+                                        K/N, only those in slice K of N
   scripts/app_test_gate.py mark FILE... record FILE... as passed on the current inputs
 """
 
@@ -145,11 +146,28 @@ def all_tests() -> list[Path]:
     return sorted(APP.glob("test/**/*_test.dart"))
 
 
-def cmd_stale() -> int:
+def parse_slice(spec: str) -> tuple[int, int] | None:
+    """`K/N` as (K, N) with 1 <= K <= N, else None."""
+    match = re.fullmatch(r"([1-9][0-9]*)/([1-9][0-9]*)", spec)
+    if not match:
+        return None
+    k, n = int(match[1]), int(match[2])
+    return (k, n) if k <= n else None
+
+
+def slice_tests(tests: list[Path], k: int, n: int) -> list[Path]:
+    """Slice K of N: consecutive runs of ceil(len/N) tests, so none holds more."""
+    size = -(-len(tests) // n)
+    return tests[(k - 1) * size : k * size]
+
+
+def cmd_stale(part: tuple[int, int] | None = None) -> int:
     gkey = global_key(flutter_version())
     memo: dict[Path, str] = {}
     stale: list[str] = []
     tests = all_tests()
+    if part is not None:
+        tests = slice_tests(tests, *part)
     for test in tests:
         name = str(test.relative_to(APP))
         key = test_key(test, gkey, memo)
@@ -181,6 +199,8 @@ def cmd_mark(names: list[str]) -> int:
 def main(argv: list[str]) -> int:
     if argv[:1] == ["stale"] and len(argv) == 1:
         return cmd_stale()
+    if argv[:1] == ["stale"] and len(argv) == 2 and parse_slice(argv[1]):
+        return cmd_stale(parse_slice(argv[1]))
     if argv[:1] == ["mark"] and len(argv) > 1:
         return cmd_mark(argv[1:])
     print(__doc__, file=sys.stderr)
