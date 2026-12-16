@@ -1,10 +1,14 @@
 #!/bin/bash
-# setup_share_links.sh — run the share-link service and route /_s/ to it.
+# setup_share_links.sh — run the cloud's two public routes and point Caddy at them.
 #
-# Installs the dufs-share --user unit (python3 -m share_links on
-# 127.0.0.1:5001), then splits the cloud's Caddy site: /_s/* goes to the share
-# service, the rest to dufs as before. Proves both: the service answers on
-# loopback and the public /_s/ route reaches it. Idempotent; no sudo.
+# Installs two --user units: dufs-share (python3 -m share_links on
+# 127.0.0.1:5001) and dufs-apps-public (a read-only dufs on 127.0.0.1:5002 that
+# serves only <cloud>/apps/public, the app store's public shelf; kuhy
+# 2026-12-16: "password should be required only for private projects, public
+# ones should be always shown"). Then it splits the cloud's Caddy site: /_s/*
+# goes to the share service, /apps/public/* to the public shelf, the rest to
+# dufs and its logins as before. Proves each: the service answers on loopback
+# and its public route reaches it. Idempotent; no sudo.
 #
 # Usage:
 #   scripts/setup_share_links.sh          Install / update
@@ -15,32 +19,53 @@ set -euo pipefail
 HERE="$(dirname "$(readlink -f "$0")")"
 readonly HERE
 readonly REPO_ROOT="${HERE%/scripts}"
-readonly UNIT_SRC="$HERE/systemd/dufs-share.service"
+readonly UNITS=(dufs-share dufs-apps-public)
 readonly UNIT_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
 readonly SITE="${SHARE_CADDY_SITE:-$HOME/services/gitea/sites/kuhy-cloud.duckdns.org.caddy}"
 readonly DOMAIN="${SHARE_DOMAIN:-kuhy-cloud.duckdns.org}"
 readonly CADDY_CONTAINER="gitea-caddy"
 readonly SHARE_URL="http://127.0.0.1:5001"
+readonly APPS_URL="http://127.0.0.1:5002"
+readonly APPS_PATH="/apps/public/"
 
 log() { printf '[share-links] %s\n' "$*"; }
 die() { printf '[share-links] FAIL: %s\n' "$*" >&2; exit 1; }
 
-install_unit() {
-	mkdir -p "$UNIT_DIR"
-	sed "s#__REPO__#$REPO_ROOT#g" "$UNIT_SRC" >"$UNIT_DIR/dufs-share.service"
-	systemctl --user daemon-reload
-	systemctl --user enable dufs-share.service >/dev/null
-	systemctl --user restart dufs-share.service
-	log "unit installed and (re)started"
+# The dufs serve-path (dufs.yaml), where the app store keeps its shelf.
+cloud_root() {
+	local cfg="${HOME}/.config/dufs/dufs.yaml" root=""
+	[[ -f $cfg ]] && root="$(sed -n 's/^serve-path:[[:space:]]*//p' "$cfg" | head -n 1)"
+	printf '%s' "${root:-${HOME}/data/cloud}"
 }
 
-# The site block Caddy needs: /_s/* to the share service, all else to dufs.
+install_units() {
+	local unit shelf
+	shelf="$(cloud_root)/apps/public"
+	mkdir -p "$UNIT_DIR"
+	for unit in "${UNITS[@]}"; do
+		sed -e "s#__REPO__#$REPO_ROOT#g" -e "s#__SHELF__#$shelf#g" \
+			"$HERE/systemd/$unit.service" >"$UNIT_DIR/$unit.service"
+	done
+	systemctl --user daemon-reload
+	for unit in "${UNITS[@]}"; do
+		systemctl --user enable "$unit.service" >/dev/null
+		systemctl --user restart "$unit.service"
+	done
+	log "units installed and (re)started: ${UNITS[*]}"
+}
+
+# The site block Caddy needs: /_s/* to the share service, /apps/public/* to the
+# public shelf, all else to dufs.
 site_block() {
 	cat <<EOF
-# Written by scripts/setup_share_links.sh: /_s/* is the share-link service.
+# Written by scripts/setup_share_links.sh: /_s/* is the share-link service,
+# /apps/public/* the app store's public shelf (no login, read-only).
 $DOMAIN {
 	handle /_s/* {
 		reverse_proxy 127.0.0.1:5001
+	}
+	handle /apps/public/* {
+		reverse_proxy 127.0.0.1:5002
 	}
 	handle {
 		reverse_proxy 127.0.0.1:5000
@@ -52,7 +77,7 @@ EOF
 configure_caddy() {
 	[[ -f $SITE ]] || die "Caddy site $SITE missing: run setup_dufs_cloud.sh first"
 	if cmp -s <(site_block) "$SITE"; then
-		log "Caddy already routes /_s/"
+		log "Caddy already routes /_s/ and /apps/public/"
 		return
 	fi
 	cp -f "$SITE" "$SITE.bak"
@@ -61,7 +86,7 @@ configure_caddy() {
 		cp -f "$SITE.bak" "$SITE"
 		die "caddy reload failed; old site restored"
 	fi
-	log "Caddy routes /_s/ to the share service"
+	log "Caddy routes /_s/ to the share service and /apps/public/ to the public shelf"
 }
 
 # A missing viewer asset: the share service answers 404, dufs would say 401.
@@ -79,11 +104,22 @@ check() {
 		--resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN$PROBE" || true)"
 	[[ $code == 404 ]] || die "https://$DOMAIN/_s/ answered '$code', want 404 from the share service"
 	log "OK: share service up, https://$DOMAIN/_s/ reaches it"
+	# The shelf's folder listing: 200 from the public shelf, 401 from dufs.
+	for _ in $(seq 1 20); do
+		code="$(curl -s -o /dev/null -w '%{http_code}' "$APPS_URL$APPS_PATH" || true)"
+		[[ $code == 200 ]] && break
+		sleep 0.5
+	done
+	[[ $code == 200 ]] || die "public shelf on $APPS_URL answered '$code', want 200"
+	code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 \
+		--resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN$APPS_PATH" || true)"
+	[[ $code == 200 ]] || die "https://$DOMAIN$APPS_PATH answered '$code', want 200 from the public shelf"
+	log "OK: public shelf up, https://$DOMAIN$APPS_PATH reaches it with no login"
 }
 
 main() {
 	[[ ${1:-} == -h || ${1:-} == --help ]] && { sed '/^set -euo/q' "$0" | grep -E '^#( |$)' | sed -E 's/^# ?//'; exit 0; }
-	install_unit
+	install_units
 	configure_caddy
 	check
 }

@@ -195,6 +195,19 @@ They do not need to sign in.
 - If `Caddy` fails to load the new setup, it puts back the old one.
 - `scripts/deploy.sh web` then builds the link page and copies it in.
 
+### The app store's public shelf needs no sign in
+
+The app store (`kuhyx/app-store`) keeps the apps of public repos in `apps/public`.
+The whole web can read that one folder with no sign in.
+
+- A second `dufs` on `127.0.0.1:5002` serves `apps/public` and nothing else.
+- It can just read: it takes no upload and drops no file.
+- `Caddy` sends each path in `/apps/public/` to it.
+- `scripts/setup_share_links.sh` puts in its user `service` (`dufs-apps-public`) too.
+- The main `dufs` keeps each sign in as it was.
+- A guest rule in `dufs.yaml` would show the cloud's front page to all.
+- So this repo does not use one.
+
 ## CI checks each push
 
 - `.github/workflows/ci.yml` runs on each push and each pull request.

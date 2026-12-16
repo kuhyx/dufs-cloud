@@ -1,0 +1,20 @@
+[Unit]
+# The app store's public shelf (kuhyx/app-store): apps built from kuhy's public
+# repos, readable with no login. A second, read-only dufs on 127.0.0.1:5002
+# that can only ever see <cloud>/apps/public; Caddy sends it /apps/public/*.
+# The main dufs and its logins are untouched (a guest rule there would open
+# the cloud's front page). __SHELF__ is set by scripts/setup_share_links.sh.
+Description=dufs cloud: the app store's public shelf (no login, read-only)
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStartPre=/usr/bin/mkdir -p __SHELF__
+ExecStart=/usr/local/bin/dufs __SHELF__ --bind 127.0.0.1 --port 5002 --path-prefix /apps/public
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target
