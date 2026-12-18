@@ -24,7 +24,7 @@ dependencies:
   kuhy_credit:
     git:
       url: https://github.com/kuhyx/utils
-      ref: kuhy-credit-v0.3.4
+      ref: kuhy-credit-v0.3.7
       path: kuhy_credit/flutter
   material_ui: 1.11.1
   media_kit: 1.2.6
@@ -32,7 +32,7 @@ dependencies:
   media_kit_libs_linux: 1.2.1
   media_kit_video: 2.0.1
   path: 1.9.1
-  path_provider: 2.1.6
+  path_provider: 2.1.7
   permission_handler: 13.1.1
   shared_preferences: 2.5.6
   webview_flutter: 4.14.1
