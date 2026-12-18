@@ -249,7 +249,7 @@ for f in "${CHANGED[@]}"; do
     esac
 done
 
-if ! printf '%s\n' "${CHANGED[@]}" | grep -qE '^(web/|app/|firebase_backup/|share_links/|scripts/|pyproject\.toml)'; then
+if ! printf '%s\n' "${CHANGED[@]}" | grep -E '^(web/|app/|firebase_backup/|share_links/|scripts/|pyproject\.toml)' >/dev/null; then
     echo "no code changes: nothing to test"; exit 0
 fi
 
