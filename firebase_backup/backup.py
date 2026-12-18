@@ -27,11 +27,29 @@ from firebase_backup._archive import (
     write_snapshot,
 )
 from firebase_backup._auth import load_config, session_token
-from firebase_backup._errors import BackupError
+from firebase_backup._errors import BackupError, PayloadTooLargeError
 from firebase_backup._log import setup_logging
 from firebase_backup._rtdb import RtdbClient
 
 _logger = logging.getLogger("firebase_backup")
+
+
+def _get_split(client: RtdbClient, path: str) -> object:
+    """Return the JSON at ``path``, fetching child by child if it is too big.
+
+    The server refuses a single GET above a size limit (HTTP 413) and the
+    database outgrows it. Then the children are listed with ``shallow=true``
+    and fetched one by one, recursively, so only a single leaf bigger than the
+    limit can still fail (with the original 413 error).
+    """
+    try:
+        return client.get(path)
+    except PayloadTooLargeError:
+        keys = client.child_keys(path)
+        if not keys:
+            raise
+        _logger.warning("413 for %r, fetching %d children separately", path, len(keys))
+        return {key: _get_split(client, f"{path}/{key}".lstrip("/")) for key in keys}
 
 
 def export_tree(client: RtdbClient) -> dict[str, object]:
@@ -40,7 +58,7 @@ def export_tree(client: RtdbClient) -> dict[str, object]:
     Raises:
         BackupError: ``EMPTY`` if the database returned null or a non-object.
     """
-    data = client.get()
+    data = _get_split(client, "")
     if not isinstance(data, dict) or not data:
         msg = f"EMPTY the database export was {type(data).__name__} {data!r:.80}"
         raise BackupError(msg)

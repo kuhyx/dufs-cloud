@@ -13,7 +13,7 @@ import pytest
 from firebase_backup import _paths, _rtdb, backup
 from firebase_backup._archive import latest_snapshot, read_snapshot, write_snapshot
 from firebase_backup._errors import BackupError
-from firebase_backup.tests.conftest import FakeClient
+from firebase_backup.tests.conftest import FakeClient, LimitedClient
 from firebase_backup.tests.test_auth import CONFIG
 
 if TYPE_CHECKING:
@@ -27,6 +27,20 @@ NOW = dt.datetime(2026, 9, 26, 0, 0, tzinfo=dt.UTC)
 def test_export_rejects_empty_or_non_object(tree: object) -> None:
     with pytest.raises(BackupError, match=r"^EMPTY "):
         backup.export_tree(FakeClient(tree))
+
+
+def test_export_splits_by_child_when_server_says_413() -> None:
+    tree = {"a": {"x": "1" * 50, "y": "2" * 50}, "b": {"z": 3}}
+    client = LimitedClient(tree, limit=80)
+    assert backup.export_tree(client) == tree
+    assert client.gets[0] == ""
+    assert "a/x" in client.gets
+
+
+def test_export_413_on_a_single_leaf_still_fails() -> None:
+    client = LimitedClient({"a": "1" * 50}, limit=20)
+    with pytest.raises(BackupError, match=r"^HTTP .* 413"):
+        backup.export_tree(client)
 
 
 def test_first_backup_writes_snapshot(fake_client: FakeClient, tmp_path: Path) -> None:

@@ -3,13 +3,14 @@
 
 from __future__ import annotations
 
+import json
 import logging
 from typing import TYPE_CHECKING
 
 import pytest
 
 from firebase_backup import _paths
-from firebase_backup._errors import BackupError
+from firebase_backup._errors import BackupError, PayloadTooLargeError
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -63,3 +64,30 @@ class FakeClient:
 def fake_client() -> FakeClient:
     """A database holding two namespaces."""
     return FakeClient({"todo-sync": {"r1": {"t": "milk"}}, "diet-guard-sync": {"x": 1}})
+
+
+class LimitedClient(FakeClient):
+    """FakeClient whose GET refuses (413) any subtree above ``limit`` bytes."""
+
+    def __init__(self, tree: object, limit: int) -> None:
+        super().__init__(tree)
+        self.limit = limit
+        self.gets: list[str] = []
+
+    def _at(self, path: str) -> object:
+        node = self.tree
+        for part in filter(None, path.split("/")):
+            node = node.get(part) if isinstance(node, dict) else None
+        return node
+
+    def get(self, path: str = "") -> object:
+        self.gets.append(path)
+        node = self._at(path)
+        if len(json.dumps(node)) > self.limit:
+            msg = f"HTTP GET /{path}.json returned 413: Payload is too large"
+            raise PayloadTooLargeError(msg)
+        return node
+
+    def child_keys(self, path: str = "") -> list[str]:
+        node = self._at(path)
+        return sorted(node) if isinstance(node, dict) else []

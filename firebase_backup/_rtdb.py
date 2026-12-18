@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING
 
 import requests
 
-from firebase_backup._errors import BackupError
+from firebase_backup._errors import BackupError, PayloadTooLargeError
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -29,6 +29,7 @@ if TYPE_CHECKING:
 # attempt racing the network is the expected case, not an edge case.
 _TIMEOUT_SECONDS = 120.0
 _REDACTED = "<redacted>"
+_PAYLOAD_TOO_LARGE = 413
 
 
 @dataclass(frozen=True)
@@ -72,9 +73,19 @@ class RtdbClient:
         self._retry = retry if retry is not None else Retry()
 
     def get(self, path: str = "") -> object:
-        """Return the decoded JSON at ``path`` (``""`` = the whole database)."""
+        """Return the decoded JSON at ``path`` (``""`` = the whole database).
+
+        Raises:
+            PayloadTooLargeError: HTTP 413, the subtree is too big for one GET.
+        """
         response = self._send("GET", path, None)
         return response.json()
+
+    def child_keys(self, path: str = "") -> list[str]:
+        """Return the names of the children at ``path`` without their contents."""
+        response = self._send("GET", path, None, shallow=True)
+        data = response.json()
+        return sorted(data) if isinstance(data, dict) else []
 
     def put(self, path: str, value: object) -> None:
         """Replace the value at ``path`` with ``value``."""
@@ -85,9 +96,13 @@ class RtdbClient:
             raise BackupError(msg)
         self._send("PUT", path, json.dumps(value, separators=(",", ":")))
 
-    def _send(self, method: str, path: str, body: str | None) -> requests.Response:
+    def _send(
+        self, method: str, path: str, body: str | None, *, shallow: bool = False
+    ) -> requests.Response:
         token = self._token()
         params = {"auth": token}
+        if shallow:
+            params["shallow"] = "true"
         if self._emulator_ns:
             params["ns"] = self._emulator_ns
         url = f"{self._base}/{path.strip('/')}.json"
@@ -111,5 +126,7 @@ class RtdbClient:
             if not response.ok:
                 detail = redact(response.text[:500], token)
                 msg = f"HTTP {method} {url} returned {response.status_code}: {detail}"
+                if response.status_code == _PAYLOAD_TOO_LARGE:
+                    raise PayloadTooLargeError(msg)
                 raise BackupError(msg)
             return response

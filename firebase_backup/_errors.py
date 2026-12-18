@@ -11,3 +11,7 @@ class BackupError(Exception):
     ``AUTH``, ``NETWORK``, ``HTTP``, ``EMPTY``, ``SHRINK``, ``VERIFY``) that
     the OnFailure handler greps to pick the right fix instructions.
     """
+
+
+class PayloadTooLargeError(BackupError):
+    """The server answered 413: the requested subtree is too big for one GET."""
