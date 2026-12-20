@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:dufs_client/screens/browser_screen.dart';
+import 'package:dufs_client/services/auto_move.dart';
+import 'package:dufs_client/services/auto_move_task.dart';
 import 'package:dufs_client/services/settings.dart';
 import 'package:dufs_client/ui/theme.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +14,8 @@ Future<void> main() async {
   MediaKit.ensureInitialized();
   final settings = await Settings.load();
   runApp(DufsApp(settings: settings));
+  // Phone media to the cloud every 15 minutes, app open or not.
+  unawaited(startAutoMove(AutoMovePrefs(settings.prefs)));
 }
 
 /// Root widget of the dufs mobile client.

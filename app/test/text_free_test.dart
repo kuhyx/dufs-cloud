@@ -3,6 +3,7 @@
 import 'package:dufs_client/models/transfer_progress.dart';
 import 'package:dufs_client/screens/settings_screen.dart';
 import 'package:dufs_client/screens/text_editor_screen.dart';
+import 'package:dufs_client/services/auto_move.dart';
 import 'package:dufs_client/services/cloud_index.dart';
 import 'package:dufs_client/services/dufs_client.dart';
 import 'package:dufs_client/ui/theme.dart';
@@ -91,6 +92,9 @@ void main() {
 
   testWidgets('settings screen has no words', (tester) async {
     final settings = await testSettings(configured: true);
+    await AutoMovePrefs(
+      settings.prefs,
+    ).setLast(AutoMoveReport(finishedAt: DateTime.now(), moved: 3, failed: 1));
     await tester.pumpWidget(_shell(SettingsScreen(settings: settings)));
     await tester.pumpAndSettle();
     expectNoWords(tester, content: {'https://h', 'u'});

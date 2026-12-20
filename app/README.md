@@ -86,6 +86,24 @@ credentials), launch, screenshot. Then verify on-device (see the
   upload button's badge counts what waits. Both are keyed by server URL and
   user, so another login never sees or receives them. Check: `flutter test
   test/browser_screen_offline_test.dart test/browser_screen_upload_queue_test.dart`.
+- `lib/services/auto_move.dart` moves phone files to the cloud.
+  It checks four phone folders: `Download`, `Pictures`, `DCIM`, `Movies`.
+  It takes each image and video there.
+  It puts each one in `/Phone/<same path>` in the cloud.
+  It first sends the file as `.<name>.part`, then gives it its real name.
+  A fresh `PROPFIND` then checks the size in the cloud.
+  Only then does the app wipe the phone copy.
+  `dufs` drops the `Overwrite: F` rule of a `MOVE`.
+  So a fresh list of the folder picks a free name, like `<stem>_1.<ext>`.
+  The cloud may hold a file of the same name and size.
+  The app then just wipes the phone copy.
+  The app skips new files, empty files and files with a dot name.
+  It skips its own saves in `Download/` too.
+  `lib/services/auto_move_task.dart` asks `workmanager` for a run each 15 minutes.
+  A run stops new sends after 8 minutes, and small files go first.
+  The app asks the user once for `MANAGE_EXTERNAL_STORAGE`.
+  The gear page has the switch, the folders and a button to run now.
+  `flutter test test/services/auto_move_test.dart` checks it.
 - `lib/services/settings.dart` — URL/user in `shared_preferences`, password in
   `flutter_secure_storage`.
 - `lib/screens/` — browser, image viewer, video player, audio, PDF, text

@@ -62,11 +62,21 @@ class DufsClient {
   }
 
   /// Lists directory [dirPath] via WebDAV PROPFIND.
-  Future<List<DirEntry>> list(String dirPath) async {
+  Future<List<DirEntry>> list(String dirPath) async =>
+      (await listOrNull(dirPath, missingIsNull: false))!;
+
+  /// Lists [dirPath] like [list], but answers null when the folder does not
+  /// exist (404) instead of throwing. Any other failure still throws, so a
+  /// caller never mistakes an unreachable server for an empty folder.
+  Future<List<DirEntry>?> listOrNull(
+    String dirPath, {
+    bool missingIsNull = true,
+  }) async {
     final request = http.Request('PROPFIND', _uri(dirPath))
       ..headers.addAll(<String, String>{...authHeaders, 'depth': '1'});
     final response = await _http.send(request);
     final body = await response.stream.bytesToString();
+    if (missingIsNull && response.statusCode == 404) return null;
     if (response.statusCode >= 400) {
       throw Exception('PROPFIND $dirPath -> ${response.statusCode}');
     }

@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:dufs_client/services/auto_move.dart';
+import 'package:dufs_client/services/auto_move_runner.dart';
+import 'package:dufs_client/services/auto_move_task.dart';
 import 'package:dufs_client/services/backup_service.dart';
 import 'package:dufs_client/services/settings.dart';
 import 'package:kuhy_credit/kuhy_credit.dart';
@@ -8,10 +11,17 @@ import 'package:material_ui/material_ui.dart';
 /// Screen to enter and save the dufs URL, username and password.
 class SettingsScreen extends StatefulWidget {
   /// Creates the settings screen backed by [settings].
-  const SettingsScreen({required this.settings, super.key});
+  const SettingsScreen({
+    required this.settings,
+    this.runAutoMove = runAutoMoveOnce,
+    super.key,
+  });
 
   /// The settings store to edit.
   final Settings settings;
+
+  /// Runs one auto-move sweep now (injectable for tests).
+  final Future<AutoMoveReport?> Function({bool force}) runAutoMove;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -23,6 +33,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
   final TextEditingController _pass = TextEditingController();
   bool _saving = false;
   late bool _cue = widget.settings.completionSound;
+  late final AutoMovePrefs _move = AutoMovePrefs(widget.settings.prefs);
+  late bool _autoMove = _move.enabled;
+  late final TextEditingController _folders = TextEditingController(
+    text: _move.folders.join(', '),
+  );
+  bool _sweeping = false;
 
   @override
   void initState() {
@@ -33,6 +49,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
           : widget.settings.baseUrl,
     );
     _user = TextEditingController(text: widget.settings.username);
+    // The WorkManager isolate writes the last sweep's report: read it fresh.
+    unawaited(
+      widget.settings.prefs.reload().then((_) {
+        if (mounted) setState(() {});
+      }),
+    );
     unawaited(
       widget.settings.password().then((p) {
         if (mounted) _pass.text = p;
@@ -45,7 +67,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _url.dispose();
     _user.dispose();
     _pass.dispose();
+    _folders.dispose();
     super.dispose();
+  }
+
+  /// Auto-move needs all-files access; asks for it when it is missing.
+  Future<void> _ensureAccess() async {
+    final backup = BackupService.instance;
+    if (!await backup.hasStoragePermission()) {
+      await backup.requestStoragePermission();
+    }
+  }
+
+  Future<void> _setAutoMove(bool enabled) async {
+    setState(() => _autoMove = enabled);
+    await _move.setEnabled(enabled: enabled);
+    if (enabled) await _ensureAccess();
+    await scheduleAutoMove(enabled: enabled);
+  }
+
+  Future<void> _sweepNow() async {
+    setState(() => _sweeping = true);
+    try {
+      await _move.setFoldersText(_folders.text);
+      await _ensureAccess();
+      await widget.runAutoMove(force: true);
+    } finally {
+      if (mounted) setState(() => _sweeping = false);
+    }
   }
 
   Future<void> _save() async {
@@ -90,6 +139,51 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 unawaited(widget.settings.setCompletionSound(enabled: v));
               },
             ),
+            SwitchListTile(
+              key: const Key('auto_move'),
+              contentPadding: EdgeInsets.zero,
+              title: const Align(
+                alignment: Alignment.centerLeft,
+                child: Icon(
+                  Icons.drive_folder_upload,
+                  semanticLabel: 'Move phone media to the cloud',
+                ),
+              ),
+              subtitle: AutoMoveStatus(report: _move.last),
+              value: _autoMove,
+              onChanged: (v) => unawaited(_setAutoMove(v)),
+            ),
+            if (_autoMove)
+              Row(
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      label: 'Phone folders',
+                      child: TextField(
+                        key: const Key('auto_move_folders'),
+                        controller: _folders,
+                        onChanged: (t) => unawaited(_move.setFoldersText(t)),
+                        decoration: const InputDecoration(
+                          prefixIcon: Icon(
+                            Icons.folder,
+                            semanticLabel: 'Phone folders',
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    key: const Key('auto_move_now'),
+                    onPressed: _sweeping ? null : _sweepNow,
+                    icon: _sweeping
+                        ? const SizedBox.square(
+                            dimension: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.sync, semanticLabel: 'Move now'),
+                  ),
+                ],
+              ),
             const SizedBox(height: 24),
             FilledButton(
               key: const Key('save'),
@@ -122,4 +216,66 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     ),
   );
+}
+
+/// The last auto-move sweep in glyphs and numbers: files that left the
+/// phone, files that failed, files waiting, and when it ran. A sweep that
+/// could not run shows a warning glyph carrying the reason for screen
+/// readers.
+class AutoMoveStatus extends StatelessWidget {
+  /// Shows [report]; nothing when no sweep has run.
+  const AutoMoveStatus({required this.report, super.key});
+
+  /// The last sweep, or null.
+  final AutoMoveReport? report;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = report;
+    if (r == null) return const SizedBox.shrink();
+    final error = Theme.of(context).colorScheme.error;
+    Widget count(IconData icon, String spoken, int n, {Color? color}) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 16, color: color, semanticLabel: spoken),
+        const SizedBox(width: 4),
+        Text('$n'),
+        const SizedBox(width: 12),
+      ],
+    );
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        if (r.error != null)
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Icon(
+              Icons.warning_amber,
+              size: 16,
+              color: error,
+              semanticLabel: r.error,
+            ),
+          )
+        else ...[
+          count(Icons.cloud_done, 'Moved', r.cleared),
+          if (r.failed > 0)
+            count(Icons.error_outline, 'Failed', r.failed, color: error),
+          if (r.waiting > 0) count(Icons.hourglass_empty, 'Waiting', r.waiting),
+        ],
+        const Icon(Icons.schedule, size: 16, semanticLabel: 'Last run'),
+        const SizedBox(width: 4),
+        Text(_when(r.finishedAt)),
+      ],
+    );
+  }
+
+  static String _two(int n) => n.toString().padLeft(2, '0');
+
+  static String _when(DateTime t) {
+    final now = DateTime.now();
+    final time = '${_two(t.hour)}:${_two(t.minute)}';
+    final today =
+        t.year == now.year && t.month == now.month && t.day == now.day;
+    return today ? time : '${_two(t.day)}.${_two(t.month)} $time';
+  }
 }

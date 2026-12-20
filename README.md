@@ -60,6 +60,14 @@ pnpm run build
 - You can play each video as a stream and seek in it.
 - You can upload a lot of files of any type at once.
 - The app saves each download in the `Download/` folder of the phone.
+- The app moves each image and video on the phone to the cloud.
+- It does this each 15 minutes, with the app shut too.
+- It checks four phone folders: `Download/`, `Pictures/`, `DCIM/`, `Movies/`.
+- The app puts each file in `/Phone/` in the cloud.
+- It keeps its folder path there.
+- The app wipes the phone copy once the cloud has all of it.
+- It needs the `All files access` right one time.
+- A switch on the gear page turns this off.
 - A bar shows how far each download got, with a `Cancel` button.
 - The toast for it has an `Open` button.
 - You can wipe files too.

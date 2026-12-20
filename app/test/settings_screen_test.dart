@@ -1,4 +1,5 @@
 import 'package:dufs_client/screens/settings_screen.dart';
+import 'package:dufs_client/services/auto_move.dart';
 import 'package:dufs_client/services/settings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuhy_credit/kuhy_credit.dart';
@@ -83,8 +84,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final tile = find.byType(SwitchListTile);
-    expect(tile, findsOneWidget);
+    final tile = find.byType(SwitchListTile).first;
     expect(tester.widget<SwitchListTile>(tile).value, isTrue);
 
     await tester.tap(tile);
@@ -105,7 +105,7 @@ void main() {
       MaterialApp(home: SettingsScreen(settings: settings)),
     );
     await tester.pumpAndSettle();
-    final tile = find.byType(SwitchListTile);
+    final tile = find.byType(SwitchListTile).first;
     expect(tester.widget<SwitchListTile>(tile).value, isFalse);
   });
 
@@ -116,5 +116,77 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(KuhyCredit), findsOneWidget);
+  });
+
+  testWidgets('auto-move: toggle, folders, run now and the last run', (
+    tester,
+  ) async {
+    final settings = await makeSettings({});
+    final move = AutoMovePrefs(settings.prefs);
+    var runs = 0;
+    Future<AutoMoveReport?> run({bool force = false}) async {
+      runs++;
+      expect(force, isTrue);
+      final r = AutoMoveReport(
+        finishedAt: DateTime.now(),
+        moved: 7,
+        failed: 2,
+        waiting: 3,
+      );
+      await move.setLast(r);
+      return r;
+    }
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SettingsScreen(settings: settings, runAutoMove: run),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final tile = find.byKey(const Key('auto_move'));
+    expect(tester.widget<SwitchListTile>(tile).value, isTrue);
+    expect(find.text('Download, Pictures, DCIM, Movies'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const Key('auto_move_folders')),
+      'Download, Pictures/Screenshots',
+    );
+    await tester.pump();
+    expect(move.folders, ['Download', 'Pictures/Screenshots']);
+
+    await tester.tap(find.byKey(const Key('auto_move_now')));
+    await tester.pumpAndSettle();
+    expect(runs, 1);
+    expect(find.text('7'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
+
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    expect(move.enabled, isFalse);
+    expect(find.byKey(const Key('auto_move_folders')), findsNothing);
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    expect(move.enabled, isTrue);
+  });
+
+  testWidgets('auto-move status: an error and an older run', (tester) async {
+    final at = DateTime(2026, 3, 4, 5, 6);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              AutoMoveStatus(
+                report: AutoMoveReport(finishedAt: at, error: 'no access'),
+              ),
+              const AutoMoveStatus(report: null),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.bySemanticsLabel('no access'), findsOneWidget);
+    expect(find.text('04.03 05:06'), findsOneWidget);
   });
 }

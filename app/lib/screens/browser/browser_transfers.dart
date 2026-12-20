@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:dufs_client/models/dir_entry.dart';
 import 'package:dufs_client/models/transfer_progress.dart';
 import 'package:dufs_client/screens/browser/browser_loading.dart';
+import 'package:dufs_client/services/auto_move.dart';
 import 'package:dufs_client/services/download_zip.dart';
 import 'package:dufs_client/services/public_downloads.dart';
 import 'package:dufs_client/widgets/cue.dart';
@@ -59,6 +60,8 @@ mixin BrowserTransfers on BrowserLoading {
   Future<void> publish(File staged) async {
     final downloads = widget.publicDownloads ?? PublicDownloads();
     final saved = await downloads.save(staged.path, p.basename(staged.path));
+    // Fetched from the cloud on purpose: auto-move must not send it back.
+    await AutoMovePrefs(widget.settings.prefs).keep(saved.location);
     snack(
       CueKind.success,
       'Saved to ${saved.location}',
