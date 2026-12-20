@@ -139,7 +139,7 @@ mixin BrowserTransfers on BrowserLoading {
         onProgress: report,
         cancel: cancel,
       );
-      staged = await stageFile('dufs-selection.zip');
+      staged = await stageFile('$kSelectionZipStem.zip');
       await staged.writeAsBytes(bytes);
       await publish(staged);
       unawaited(run.succeeded());

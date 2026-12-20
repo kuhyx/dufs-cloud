@@ -99,6 +99,8 @@ credentials), launch, screenshot. Then verify on-device (see the
   The app then just wipes the phone copy.
   The app skips new files, empty files and files with a dot name.
   It skips its own saves in `Download/` too.
+  It skips each file in a `dufs-selection…` folder as well.
+  The zip of a cloud pick makes that folder.
   `lib/services/auto_move_task.dart` asks `workmanager` for a run each 15 minutes.
   A run stops new sends after 8 minutes, and small files go first.
   The app asks the user once for `MANAGE_EXTERNAL_STORAGE`.

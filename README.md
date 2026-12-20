@@ -66,6 +66,8 @@ pnpm run build
 - The app puts each file in `/Phone/` in the cloud.
 - It keeps its folder path there.
 - The app wipes the phone copy once the cloud has all of it.
+- It leaves the files it got from the cloud on the phone.
+- That counts files in a `dufs-selection` folder, from its zip.
 - It needs the `All files access` right one time.
 - A switch on the gear page turns this off.
 - A bar shows how far each download got, with a `Cancel` button.

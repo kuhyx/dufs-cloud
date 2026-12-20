@@ -98,6 +98,29 @@ void main() {
       expect(dufs.log, isEmpty, reason: 'nothing to move: no request');
     });
 
+    test(
+      'unpacked selection zips stay: their files came from the cloud',
+      () async {
+        final kept = [
+          put('Download/dufs-selection/a.mp4', 'a'),
+          put('Download/dufs-selection (2) (1)/b.webm', 'b'),
+          put('Download/dufs-selection (3)/deep/c.jpg', 'c'),
+        ];
+        // Only a folder's name counts: a lone file so named is the user's.
+        final own = put('Download/dufs-selection-own.jpg', 'o');
+        final r = await mover().run();
+        expect(r.moved, 1);
+        for (final f in kept) {
+          expect(f.existsSync(), isTrue, reason: f.path);
+        }
+        expect(own.existsSync(), isFalse);
+        expect(
+          dufs.files.keys.where((p) => p.contains('dufs-selection/')),
+          isEmpty,
+        );
+      },
+    );
+
     test('same name and size in the cloud: only the phone copy goes', () async {
       dufs.files['/Phone/Download/a.jpg'] = utf8.encode('aaa');
       final a = put('Download/a.jpg', 'aaa');

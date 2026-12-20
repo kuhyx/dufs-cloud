@@ -25,7 +25,10 @@
 ///   and empty files wait for a later sweep. Hidden files and folders
 ///   (`.thumbnails`, MediaStore's `.trashed-*` and `.pending-*`) are skipped.
 /// - Files this app itself saved to `Download/` are kept on the phone: they
-///   were fetched from the cloud on purpose.
+///   were fetched from the cloud on purpose. So is everything inside a
+///   `dufs-selection…` folder, which is what unpacking the app's selection
+///   zip makes: the cloud already has those files, and moving them back
+///   made duplicates under `/Phone/Download/dufs-selection…`.
 library;
 
 import 'dart:convert';
@@ -50,6 +53,10 @@ const List<String> kDefaultAutoMoveFolders = [
   'DCIM',
   'Movies',
 ];
+
+/// Name the app gives a zip of selected cloud files (`dufs-selection.zip`);
+/// unpacking it makes a `dufs-selection` folder (or `dufs-selection (2)`, …).
+const String kSelectionZipStem = 'dufs-selection';
 
 /// How long a file must sit unchanged before it is moved.
 const Duration kAutoMoveQuiet = Duration(minutes: 2);
@@ -341,7 +348,11 @@ class AutoMover {
 
   bool _eligible(String rel) {
     if (kept.contains(rel)) return false;
-    if (rel.split('/').any((s) => s.startsWith('.'))) return false;
+    final parts = rel.split('/');
+    if (parts.any((s) => s.startsWith('.'))) return false;
+    // Unpacked selection zip: copies of cloud files, keep them here.
+    final folders = parts.sublist(0, parts.length - 1);
+    if (folders.any((s) => s.startsWith(kSelectionZipStem))) return false;
     return paths.isImage(rel) || paths.isVideo(rel);
   }
 
