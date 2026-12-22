@@ -9,6 +9,9 @@ import 'package:dufs_client/site/site_app.dart';
 import 'package:kuhy_credit/kuhy_credit.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// The server a fresh install offers; the public build holds no address.
+const String _kDefaultUrl = siteApp ? '' : 'https://kuhy-cloud.duckdns.org';
+
 /// Screen to enter and save the dufs URL, username and password.
 class SettingsScreen extends StatefulWidget {
   /// Creates the settings screen backed by [settings].
@@ -46,7 +49,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     super.initState();
     _url = TextEditingController(
       text: widget.settings.baseUrl.isEmpty
-          ? 'https://kuhy-cloud.duckdns.org'
+          ? _kDefaultUrl
           : widget.settings.baseUrl,
     );
     _user = TextEditingController(text: widget.settings.username);
