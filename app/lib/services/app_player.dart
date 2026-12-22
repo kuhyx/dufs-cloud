@@ -6,6 +6,7 @@
 /// it stays deliberately thin: pure delegation, no logic worth testing twice.
 library;
 
+import 'package:dufs_client/services/mpv_native.dart';
 import 'package:dufs_client/util/subtitle_track.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/widgets.dart';
@@ -121,13 +122,7 @@ class MediaKitPlayer implements AppPlayer {
     Map<String, String> headers, {
     Duration start = Duration.zero,
   }) async {
-    // A browser plays with its own <video>, which has no libmpv to set.
-    if (!kIsWeb) {
-      final native = _player.platform! as NativePlayer;
-      for (final MapEntry(:key, :value) in mpvOptions.entries) {
-        await native.setProperty(key, value);
-      }
-    }
+    await setMpvOptions(_player, mpvOptions);
     await _player.open(
       Media(
         uri.toString(),
@@ -139,8 +134,7 @@ class MediaKitPlayer implements AppPlayer {
 
   /// Reads libmpv property [name] (tests check [mpvOptions] took effect).
   @visibleForTesting
-  Future<String> mpvProperty(String name) =>
-      (_player.platform! as NativePlayer).getProperty(name);
+  Future<String> mpvProperty(String name) => readMpvProperty(_player, name);
 
   @override
   Stream<List<SubtitleTrackInfo>> get subtitleTracks =>
@@ -170,17 +164,17 @@ class MediaKitPlayer implements AppPlayer {
         await _player.stream.tracks
             .any(loaded)
             .timeout(const Duration(seconds: 30));
-    final native = _player.platform! as NativePlayer;
-    if (!ready || native.disposed) return;
+    if (!ready) return;
     final before = _player.state.tracks.subtitle.length;
     // `auto`, not media_kit's `select`: the screen chooses the track.
-    await native.command([
+    final ran = await runMpvCommand(_player, [
       'sub-add',
       filePath,
       'auto',
       title,
       if (language.isNotEmpty) language,
     ]);
+    if (!ran) return;
     // mpv lists the track a moment after `sub-add` returns; a caller that
     // re-reads the list right away (the screen's automatic choice) needs it.
     if (_player.state.tracks.subtitle.length > before) return;

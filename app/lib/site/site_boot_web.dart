@@ -24,7 +24,9 @@ Future<Widget> buildSiteHome() async {
     makeUrl: (bytes, mimeType) => web.URL.createObjectURL(
       web.Blob([bytes.toJS].toJS, web.BlobPropertyBag(type: mimeType)),
     ),
-    revokeUrl: web.URL.revokeObjectURL,
+    // A tear-off of a JS interop member does not compile.
+    // ignore: unnecessary_lambdas
+    revokeUrl: (url) => web.URL.revokeObjectURL(url),
   );
   final prefs = await SharedPreferences.getInstance();
   // Once: a visitor who empties the cloud keeps it empty.
