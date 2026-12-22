@@ -117,7 +117,7 @@ class CloudStore {
   Future<void> makeDir(String path, {DateTime? at}) async {
     if (path == '/' || _nodes[path] != null) return;
     await makeDir(_parent(path), at: at);
-    final CloudNode made = (
+    final made = (
       isDir: true,
       size: 0,
       mtimeMs: (at ?? DateTime.now()).millisecondsSinceEpoch,
@@ -131,7 +131,7 @@ class CloudStore {
   /// Writes the file [path], making its parents.
   Future<void> write(String path, Uint8List bytes, {DateTime? at}) async {
     await makeDir(_parent(path), at: at);
-    final CloudNode made = (
+    final made = (
       isDir: false,
       size: bytes.length,
       mtimeMs: (at ?? DateTime.now()).millisecondsSinceEpoch,

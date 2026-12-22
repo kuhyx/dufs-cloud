@@ -131,19 +131,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const SizedBox(height: 12),
               _field(Icons.lock, 'Password', _pass, obscure: true),
             ],
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Align(
-                alignment: Alignment.centerLeft,
-                child: Icon(Icons.volume_up, semanticLabel: 'Completion sound'),
-              ),
-              value: _cue,
-              onChanged: (v) {
-                setState(() => _cue = v);
-                unawaited(widget.settings.setCompletionSound(enabled: v));
-              },
-            ),
             if (!siteApp) ...[
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Align(
+                  alignment: Alignment.centerLeft,
+                  child: Icon(
+                    Icons.volume_up,
+                    semanticLabel: 'Completion sound',
+                  ),
+                ),
+                value: _cue,
+                onChanged: (v) {
+                  setState(() => _cue = v);
+                  unawaited(widget.settings.setCompletionSound(enabled: v));
+                },
+              ),
               SwitchListTile(
                 key: const Key('auto_move'),
                 contentPadding: EdgeInsets.zero,

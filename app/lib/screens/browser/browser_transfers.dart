@@ -57,15 +57,15 @@ mixin BrowserTransfers on BrowserLoading {
     if (staged != null && staged.existsSync()) await staged.delete();
   }
 
-  /// Moves a fully staged file into the public Download/ folder and names
-  /// the spot it landed in, with an Open action. The old app-private
-  /// documents dir was a place no file manager could reach.
   /// The browser build's [publish]: a download of the visitor's browser.
   void handToVisitor(String name, Uint8List bytes) {
     saveToVisitor(name, bytes);
     snack(CueKind.success, 'Saved $name', detail: name);
   }
 
+  /// Moves a fully staged file into the public Download/ folder and names
+  /// the spot it landed in, with an Open action. The old app-private
+  /// documents dir was a place no file manager could reach.
   Future<void> publish(File staged) async {
     final downloads = widget.publicDownloads ?? PublicDownloads();
     final saved = await downloads.save(staged.path, p.basename(staged.path));

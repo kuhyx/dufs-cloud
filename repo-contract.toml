@@ -1,0 +1,8 @@
+[site_app]
+name = "dufs-cloud"
+title = "Dufs Cloud"
+summary = "A file cloud in your browser: upload, sort, preview, edit and download files; they stay on your device."
+kind = "tool"
+build = "scripts/build_site_app.sh"
+dist = "app/build/site"
+limits = "No server or sync: files stay only in this browser. No share links, no automatic moving of phone media, no subtitle files beside a video, no completion sound."
