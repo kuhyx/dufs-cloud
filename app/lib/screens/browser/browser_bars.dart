@@ -70,7 +70,7 @@ mixin BrowserBars on BrowserBody {
             ),
           ),
         IconButton(
-          // The browser build has nothing to set: that screen is only its credit.
+          // Nothing to set in the browser build: the screen is only its credit.
           icon: siteApp
               ? const Icon(Icons.info_outline, semanticLabel: 'About')
               : const Icon(Icons.settings, semanticLabel: 'Settings'),
