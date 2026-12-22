@@ -116,7 +116,7 @@ load deploy_helpers
 	run bash "${REPO}/scripts/deploy.sh"
 	[ "$status" -eq 0 ]
 	[[ $output == *"web: build: "*" s"* ]]
-	[[ $output == *"phone: stage assemble done in "*" s"* ]]
+	[[ $output == *"phone: stage install done in "*" s"* ]]
 	[[ $output == *"[deploy] done in "*" s"* ]]
 }
 

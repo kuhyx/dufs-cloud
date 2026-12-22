@@ -1,7 +1,7 @@
 #!/bin/bash
 # deploy.sh — deploy this checkout everywhere it runs, then prove it landed.
 #
-#   deploy.sh [all|web|phone|prebuild]   (default: all)
+#   deploy.sh [all|web|phone]   (default: all)
 #
 # web:   build web/ and copy dist/ into the dufs cloud root. dufs serves the
 #        files straight from disk, so no restart. Check: dufs.service active,
@@ -11,17 +11,10 @@
 #        service's web dir and the service restarts, once
 #        setup_share_links.sh has installed it. Check: it answers on
 #        127.0.0.1:5001 (404 for a missing asset) and serves the new page.
-# phone: release build + `adb install -r` of app/ onto the Pixel through
-#        phone_deploy.sh (no uninstall, no pm clear: that script has neither).
-#        Check: the package's lastUpdateTime is newer than this run's start on
-#        the phone's clock, and the app is running after the launch.
-#        Skipped when nothing the APK is built from changed since the last
-#        good install and the phone still has that install (PHONE_FORCE=1
-#        builds anyway). Check: the phone's lastUpdateTime is the recorded one.
-#        An APK `prebuild` made from these exact sources is installed as is.
-# prebuild: the phone build without the install (the post-commit hook runs it
-#        in the background: scripts/prebuild_phone_bg.sh). Phone builds share
-#        one lock, so a deploy started mid-prebuild waits and then installs.
+# phone: release build of app/ onto kuhy's app store through phone_deploy.sh;
+#        the phone installs it from there, so none has to be attached. Check:
+#        the store serves the APK. Skipped when nothing the APK is built from
+#        changed since the last build (PHONE_FORCE=1 builds anyway).
 #
 # Idempotent: a rerun rebuilds and re-copies the same bytes. Exits non-zero on
 # the first failed step or check; prints one OK line per verified target.
@@ -43,9 +36,7 @@ readonly SERIAL="${ADB_SERIAL:-23181JEGR08034}"
 readonly PHONE_DEPLOY="${PHONE_DEPLOY:-$HOME/.claude/scripts/phone_deploy.sh}"
 readonly PHONE_VD="${PHONE_VD:-$HOME/.claude/scripts/phone_vd.sh}"
 readonly PHONE_STAMP="${XDG_STATE_HOME:-$HOME/.local/state}/dufs-cloud/phone-deployed"
-readonly PHONE_BUILT="${PHONE_STAMP%/*}/phone-built"
 readonly WEB_STAMP="${PHONE_STAMP%/*}/web-built"
-readonly APK="$APP/build/app/outputs/flutter-apk/app-release.apk"
 # Ship's PATH puts an old nvm node first; the system (pacman) node is the one
 # kept at CI's pin, so the web build runs with it first on PATH.
 readonly NODE_BIN_DIR="${NODE_BIN_DIR:-/usr/bin}"
@@ -203,8 +194,7 @@ main() {
 		all) deploy_all ;;
 		web) deploy_web ;;
 		phone) deploy_phone ;;
-		prebuild) prebuild_phone ;;
-		*) printf 'usage: %s [all|web|phone|prebuild]\n' "$0" >&2; exit 2 ;;
+		*) printf 'usage: %s [all|web|phone]\n' "$0" >&2; exit 2 ;;
 	esac
 	log "done in $SECONDS s"
 }

@@ -1,4 +1,4 @@
-# Shared setup for deploy.bats, deploy_phone.bats and deploy_prebuild.bats:
+# Shared setup for deploy.bats and deploy_phone.bats:
 # pnpm, systemctl, curl, adb, phone_deploy and phone_vd stubbed on PATH, HOME
 # in a temp dir.
 
@@ -8,9 +8,9 @@ setup() {
 	# Run from a git hook (pre-commit), GIT_DIR and friends point at the caller's
 	# repository: the git calls below would work on it, not on the temp repo.
 	unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX
-	# CI exports CI=true (the prebuild hook then does nothing) and runners may set
+	# CI runners may set
 	# these paths; the tests expect the defaults under their temp HOME.
-	unset CI DUFS_NO_PREBUILD SHARE_WEB XDG_CONFIG_HOME
+	unset SHARE_WEB XDG_CONFIG_HOME
 	TMP="$(mktemp -d)"
 	export HOME="${TMP}"
 	# The phone stamp lives here, never in the caller's real state dir.
@@ -23,7 +23,6 @@ setup() {
 		"${TMP}/.config/dufs" "${TMP}/bin"
 	cp "${SRC}" "${REPO}/scripts/deploy.sh"
 	cp "${SRC%/*}/lib/deploy_phone.sh" "${REPO}/scripts/lib/"
-	cp "${SRC%/*}/prebuild_phone_bg.sh" "${REPO}/scripts/"
 	mkdir -p "${REPO}/.github/workflows" "${TMP}/sysbin"
 	printf '          node-version: "26.13.0"\n' >"${REPO}/.github/workflows/ci.yml"
 	printf 'serve-path: %s\nport: 5000\n' "${CLOUD}" >"${TMP}/.config/dufs/dufs.yaml"

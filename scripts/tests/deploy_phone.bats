@@ -17,18 +17,8 @@ load deploy_helpers
 	run bash "${REPO}/scripts/deploy.sh" phone
 	[ "$status" -eq 0 ]
 	stages="$(sed -nE 's/.* --stage ([a-z]+).*/\1/p' "${HOME}/phone_deploy.log" | tr '\n' ' ')"
-	[ "$stages" = "prep dart kotlin assemble install " ]
+	[ "$stages" = "prep install " ]
 	[ "$(grep -vc -- '--stage ' "${HOME}/phone_deploy.log")" -eq 0 ]
-}
-
-@test "phone: the previous release APK is removed before the staged build" {
-	apk="${REPO}/app/build/app/outputs/flutter-apk/app-release.apk"
-	mkdir -p "$(dirname "$apk")"
-	printf 'stale\n' >"$apk"
-	# assemble fails, so no new APK replaces it: the old one must be gone.
-	STUB_FAIL_STAGE=assemble:34 run bash "${REPO}/scripts/deploy.sh" phone
-	[ "$status" -ne 0 ]
-	[ ! -e "$apk" ]
 }
 
 @test "phone: a failed stage stops the deploy there" {
@@ -36,21 +26,6 @@ load deploy_helpers
 	[ "$status" -ne 0 ]
 	[ "$(wc -l <"${HOME}/phone_deploy.log")" -eq 1 ]
 	[[ "$output" == *"--stage prep exited 34"* ]]
-}
-
-@test "phone: an unreachable phone fails the deploy" {
-	STUB_PHONE_RC=30 run bash "${REPO}/scripts/deploy.sh" phone
-	[ "$status" -ne 0 ]
-}
-
-@test "phone: an install older than the run fails the deploy" {
-	STUB_UPDATED="2026-11-02 21:15:30" run bash "${REPO}/scripts/deploy.sh" phone
-	[ "$status" -ne 0 ]
-}
-
-@test "phone: the app not running after launch fails the deploy" {
-	STUB_NOT_RUNNING=1 run bash "${REPO}/scripts/deploy.sh" phone
-	[ "$status" -ne 0 ]
 }
 
 # A deploy left the app on its virtual display, holding the package lease for
@@ -115,16 +90,6 @@ deploy_twice() {
 	[ ! -e "${HOME}/phone_deploy.log" ]
 }
 
-@test "phone: anything installed since the last deploy is replaced" {
-	git_app
-	run bash "${REPO}/scripts/deploy.sh" phone
-	[ "$status" -eq 0 ]
-	rm -f "${HOME}/phone_deploy.log"
-	STUB_UPDATED="2026-11-11 15:30:00" run bash "${REPO}/scripts/deploy.sh" phone
-	[ "$status" -eq 0 ]
-	[ -s "${HOME}/phone_deploy.log" ]
-}
-
 @test "phone: PHONE_FORCE=1 rebuilds an unchanged app" {
 	git_app
 	run bash "${REPO}/scripts/deploy.sh" phone
@@ -149,4 +114,23 @@ deploy_twice() {
 	DUFS_HEARTBEAT_S=1 STUB_STAGE_SLEEP=3 run bash "${REPO}/scripts/deploy.sh" phone
 	[ "$status" -eq 0 ]
 	[[ $output == *"stage prep still running ("*" s)"* ]]
+}
+
+@test "phone: a store failure (48) fails the deploy, names the store and records nothing" {
+	git_app
+	STUB_PHONE_RC=48 run bash "${REPO}/scripts/deploy.sh" phone
+	[ "$status" -ne 0 ]
+	[[ $output == *"app store failed"* ]]
+	[ ! -e "${XDG_STATE_HOME}/dufs-cloud/phone-deployed" ]
+}
+
+@test "phone: a stamp from before the store does not skip the build" {
+	git_app
+	run bash "${REPO}/scripts/deploy.sh" phone
+	[ "$status" -eq 0 ]
+	sed -i 's/ app-store$/ 2026-11-02T21:15:30/' "${XDG_STATE_HOME}/dufs-cloud/phone-deployed"
+	rm -f "${HOME}/phone_deploy.log"
+	run bash "${REPO}/scripts/deploy.sh" phone
+	[ "$status" -eq 0 ]
+	[ -s "${HOME}/phone_deploy.log" ]
 }
