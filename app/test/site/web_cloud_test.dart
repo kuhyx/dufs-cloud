@@ -94,13 +94,8 @@ void main() {
       (name) async => name.endsWith('.mp4') ? null : Uint8List(1),
       now: DateTime(2026, 6),
     );
-    expect(await names('/'), [
-      '.thumbs',
-      'Documents',
-      'Music',
-      'Photos',
-      'Welcome.md',
-    ]);
+    // `.thumbs` is stored but never listed, as on the server.
+    expect(await names('/'), ['Documents', 'Music', 'Photos', 'Welcome.md']);
     expect(await names('/Photos'), hasLength(3));
   });
 }
