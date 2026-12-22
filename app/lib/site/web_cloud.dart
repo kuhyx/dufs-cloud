@@ -19,6 +19,8 @@ class WebCloud extends http.BaseClient {
   /// The files served.
   final CloudStore store;
 
+  static const String _thumbs = '/.thumbs';
+
   static String _pathOf(Uri uri) =>
       '/${uri.pathSegments.where((s) => s.isNotEmpty).join('/')}';
 
@@ -61,9 +63,11 @@ class WebCloud extends http.BaseClient {
 
   Future<http.StreamedResponse> _list(String path) async {
     if (store.node(path)?.isDir != true) return _status(404);
-    final paths = [path, ...store.childrenOf(path)];
+    // dufs hides the thumbnail tree from listings, and so does this.
+    final paths = [path, ...store.childrenOf(path).where((p) => p != _thumbs)];
     for (final p in paths) {
       await store.prepareUrl(p);
+      await store.prepareUrl('$_thumbs$p.jpg');
     }
     final xml = XmlBuilder();
     xml.element(

@@ -34,6 +34,16 @@ void main() {
   Future<List<String>> names(String dir) async =>
       [for (final e in await client.list(dir)) e.name]..sort();
 
+  test('hides the thumbnail tree and still serves its pictures', () async {
+    await put('/Videos', 'a.mp4', 'video');
+    await put('/.thumbs/Videos', 'a.mp4.jpg', 'picture');
+    client = SiteClient(WebCloud(await open()));
+
+    expect(await names('/'), ['Videos']);
+    await names('/Videos');
+    expect(client.thumbUri('/Videos/a.mp4').toString(), startsWith('blob:'));
+  });
+
   test('uploads, moves, renames and deletes, and keeps it', () async {
     await client.createDir('/Docs');
     await put('/', 'zażółć 100%.txt', 'hello');

@@ -8,7 +8,6 @@ library;
 
 import 'package:dufs_client/services/mpv_native.dart';
 import 'package:dufs_client/util/subtitle_track.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
