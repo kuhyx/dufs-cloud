@@ -1,4 +1,5 @@
 import 'package:dufs_client/screens/browser/browser_body.dart';
+import 'package:dufs_client/site/site_app.dart';
 import 'package:dufs_client/ui/theme.dart';
 import 'package:dufs_client/widgets/share_sheet.dart';
 import 'package:material_ui/material_ui.dart';
@@ -47,14 +48,16 @@ mixin BrowserBars on BrowserBody {
               onPressed: openFilterSheet,
             ),
           ),
-        if (dufsClient case final client?)
-          glyphTip(
-            'Shared',
-            IconButton(
-              icon: const Icon(Icons.link, semanticLabel: 'Shared links'),
-              onPressed: () => showShareSheet(context, client, const []),
+        // Sharing needs a server, which the browser build does not have.
+        if (!siteApp)
+          if (dufsClient case final client?)
+            glyphTip(
+              'Shared',
+              IconButton(
+                icon: const Icon(Icons.link, semanticLabel: 'Shared links'),
+                onPressed: () => showShareSheet(context, client, const []),
+              ),
             ),
-          ),
         if (dufsClient != null)
           glyphTip(
             'New-folder',
@@ -110,18 +113,19 @@ mixin BrowserBars on BrowserBody {
           ),
           onPressed: busy ? null : toggleRangeArmed,
         ),
-        if (dufsClient case final client?)
-          glyphTip(
-            'Share',
-            IconButton(
-              icon: const Icon(Icons.link, semanticLabel: 'Share link'),
-              onPressed: busy
-                  ? null
-                  : () => showShareSheet(context, client, [
-                      for (final e in selectedEntries) e.path,
-                    ]),
+        if (!siteApp)
+          if (dufsClient case final client?)
+            glyphTip(
+              'Share',
+              IconButton(
+                icon: const Icon(Icons.link, semanticLabel: 'Share link'),
+                onPressed: busy
+                    ? null
+                    : () => showShareSheet(context, client, [
+                        for (final e in selectedEntries) e.path,
+                      ]),
+              ),
             ),
-          ),
         glyphTip(
           'Move',
           IconButton(

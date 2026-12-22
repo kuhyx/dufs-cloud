@@ -5,6 +5,7 @@ import 'package:dufs_client/services/app_player.dart';
 import 'package:dufs_client/services/dufs_client.dart';
 import 'package:dufs_client/services/playback_tracker.dart';
 import 'package:dufs_client/services/sidecar_loader.dart';
+import 'package:dufs_client/site/site_app.dart';
 import 'package:dufs_client/ui/theme.dart';
 import 'package:dufs_client/util/sidecar_subtitles.dart';
 import 'package:dufs_client/util/subtitle_track.dart';
@@ -119,7 +120,8 @@ class _VideoScreenState extends State<VideoScreen> {
   /// Adds [VideoScreen.sidecars] as tracks. Outside [_init]'s error handling
   /// on purpose: a subtitle problem must never stop a video that plays.
   Future<void> _loadSidecars(AppPlayer player) async {
-    if (widget.sidecars.isEmpty) return;
+    // The browser build has no temporary folder to hand them to the player.
+    if (widget.sidecars.isEmpty || siteApp) return;
     try {
       final dir = _sidecarDir = await Directory.systemTemp.createTemp('subs');
       if (!mounted) return unawaited(_deleteSidecarDir());

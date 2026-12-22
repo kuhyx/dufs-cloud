@@ -1,4 +1,5 @@
 import 'package:dufs_client/services/backup_service.dart';
+import 'package:dufs_client/site/site_app.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -33,7 +34,7 @@ class Settings {
 
     // Only restore from backup into a truly fresh store (no URL saved).
     final hasUrl = prefs.getString(_kUrl)?.isNotEmpty ?? false;
-    if (!hasUrl) {
+    if (!hasUrl && !siteApp) {
       await settings._restoreFromBackup();
     }
 
@@ -119,6 +120,8 @@ class Settings {
   /// Called automatically after [save] and [setCompletionSound]. The password
   /// is included in plaintext — see class doc comment for the trade-off.
   Future<void> _mirrorToBackup(String currentPass) async {
+    // The browser build has no file system to back up to.
+    if (siteApp) return;
     final url = _prefs.getString(_kUrl) ?? '';
     final user = _prefs.getString(_kUser) ?? '';
     final pass = currentPass.isNotEmpty

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:dufs_client/models/dir_entry.dart';
 import 'package:dufs_client/models/transfer_progress.dart';
@@ -7,6 +8,8 @@ import 'package:dufs_client/screens/browser/browser_loading.dart';
 import 'package:dufs_client/services/auto_move.dart';
 import 'package:dufs_client/services/download_zip.dart';
 import 'package:dufs_client/services/public_downloads.dart';
+import 'package:dufs_client/site/download.dart';
+import 'package:dufs_client/site/site_app.dart';
 import 'package:dufs_client/widgets/cue.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
@@ -57,6 +60,12 @@ mixin BrowserTransfers on BrowserLoading {
   /// Moves a fully staged file into the public Download/ folder and names
   /// the spot it landed in, with an Open action. The old app-private
   /// documents dir was a place no file manager could reach.
+  /// The browser build's [publish]: a download of the visitor's browser.
+  void handToVisitor(String name, Uint8List bytes) {
+    saveToVisitor(name, bytes);
+    snack(CueKind.success, 'Saved $name', detail: name);
+  }
+
   Future<void> publish(File staged) async {
     final downloads = widget.publicDownloads ?? PublicDownloads();
     final saved = await downloads.save(staged.path, p.basename(staged.path));
@@ -100,6 +109,17 @@ mixin BrowserTransfers on BrowserLoading {
     report(progress);
     File? staged;
     try {
+      if (siteApp) {
+        final bytes = BytesBuilder(copy: false);
+        await client.download(
+          entry.path,
+          onChunk: bytes.add,
+          onProgress: (n) => report(progress.withDone(n)),
+          cancel: cancel,
+        );
+        handToVisitor(entry.name, bytes.takeBytes());
+        return;
+      }
       staged = await stageFile(entry.name);
       final sink = staged.openWrite();
       try {
@@ -139,6 +159,12 @@ mixin BrowserTransfers on BrowserLoading {
         onProgress: report,
         cancel: cancel,
       );
+      if (siteApp) {
+        handToVisitor('$kSelectionZipStem.zip', Uint8List.fromList(bytes));
+        unawaited(run.succeeded());
+        exitSelect();
+        return;
+      }
       staged = await stageFile('$kSelectionZipStem.zip');
       await staged.writeAsBytes(bytes);
       await publish(staged);

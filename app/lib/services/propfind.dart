@@ -1,6 +1,7 @@
 import 'dart:io' show HttpDate;
 
 import 'package:dufs_client/models/dir_entry.dart';
+import 'package:dufs_client/site/site_app.dart';
 import 'package:xml/xml.dart';
 
 /// Parses a dufs WebDAV multistatus body into the entries under [dirPath],
@@ -48,6 +49,8 @@ List<DirEntry> parsePropfind(String xmlBody, String dirPath) {
 
 int _parseHttpDateMs(String? text) {
   if (text == null || text.isEmpty) return 0;
+  // The browser build's server writes ISO 8601: there is no HttpDate there.
+  if (siteApp) return DateTime.tryParse(text)?.millisecondsSinceEpoch ?? 0;
   try {
     return HttpDate.parse(text).millisecondsSinceEpoch;
   } on Exception {

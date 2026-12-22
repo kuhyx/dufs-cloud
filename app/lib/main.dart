@@ -4,6 +4,8 @@ import 'package:dufs_client/screens/browser_screen.dart';
 import 'package:dufs_client/services/auto_move.dart';
 import 'package:dufs_client/services/auto_move_task.dart';
 import 'package:dufs_client/services/settings.dart';
+import 'package:dufs_client/site/site_app.dart';
+import 'package:dufs_client/site/site_boot.dart';
 import 'package:dufs_client/ui/theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart';
@@ -13,6 +15,10 @@ Future<void> main() async {
   // Loads libmpv, which backs VideoScreen (see services/app_player.dart).
   MediaKit.ensureInitialized();
   final settings = await Settings.load();
+  if (siteApp) {
+    runApp(DufsApp(settings: settings, home: await buildSiteHome()));
+    return;
+  }
   runApp(DufsApp(settings: settings));
   // Phone media to the cloud every 15 minutes, app open or not.
   unawaited(startAutoMove(AutoMovePrefs(settings.prefs)));
@@ -21,10 +27,13 @@ Future<void> main() async {
 /// Root widget of the dufs mobile client.
 class DufsApp extends StatelessWidget {
   /// Creates the app with the loaded [settings].
-  const DufsApp({required this.settings, super.key});
+  const DufsApp({required this.settings, this.home, super.key});
 
   /// Persisted connection settings.
   final Settings settings;
+
+  /// Replaces the first screen (the browser build's own wiring).
+  final Widget? home;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +43,7 @@ class DufsApp extends StatelessWidget {
       builder: hideTooltips,
       theme: buildAppTheme(Brightness.light),
       darkTheme: buildAppTheme(Brightness.dark),
-      home: BrowserScreen(settings: settings),
+      home: home ?? BrowserScreen(settings: settings),
     );
   }
 }

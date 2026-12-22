@@ -2,7 +2,8 @@ import 'package:dufs_client/models/dir_entry.dart';
 import 'package:dufs_client/screens/audio_screen.dart';
 import 'package:dufs_client/screens/browser/browser_batch.dart';
 import 'package:dufs_client/screens/image_screen.dart';
-import 'package:dufs_client/screens/pdf_screen.dart';
+import 'package:dufs_client/screens/pdf_screen.dart'
+    if (dart.library.js_interop) 'package:dufs_client/site/pdf_screen_web.dart';
 import 'package:dufs_client/screens/text_editor_screen.dart';
 import 'package:dufs_client/screens/video_screen.dart';
 import 'package:dufs_client/services/dufs_client.dart';

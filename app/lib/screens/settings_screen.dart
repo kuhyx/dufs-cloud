@@ -5,6 +5,7 @@ import 'package:dufs_client/services/auto_move_runner.dart';
 import 'package:dufs_client/services/auto_move_task.dart';
 import 'package:dufs_client/services/backup_service.dart';
 import 'package:dufs_client/services/settings.dart';
+import 'package:dufs_client/site/site_app.dart';
 import 'package:kuhy_credit/kuhy_credit.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -122,11 +123,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _field(Icons.link, 'Server URL', _url, url: true),
-            const SizedBox(height: 12),
-            _field(Icons.person, 'Username', _user),
-            const SizedBox(height: 12),
-            _field(Icons.lock, 'Password', _pass, obscure: true),
+            // The browser build has no server, login or phone to sweep.
+            if (!siteApp) ...[
+              _field(Icons.link, 'Server URL', _url, url: true),
+              const SizedBox(height: 12),
+              _field(Icons.person, 'Username', _user),
+              const SizedBox(height: 12),
+              _field(Icons.lock, 'Password', _pass, obscure: true),
+            ],
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: const Align(
@@ -139,57 +143,59 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 unawaited(widget.settings.setCompletionSound(enabled: v));
               },
             ),
-            SwitchListTile(
-              key: const Key('auto_move'),
-              contentPadding: EdgeInsets.zero,
-              title: const Align(
-                alignment: Alignment.centerLeft,
-                child: Icon(
-                  Icons.drive_folder_upload,
-                  semanticLabel: 'Move phone media to the cloud',
+            if (!siteApp) ...[
+              SwitchListTile(
+                key: const Key('auto_move'),
+                contentPadding: EdgeInsets.zero,
+                title: const Align(
+                  alignment: Alignment.centerLeft,
+                  child: Icon(
+                    Icons.drive_folder_upload,
+                    semanticLabel: 'Move phone media to the cloud',
+                  ),
                 ),
+                subtitle: AutoMoveStatus(report: _move.last),
+                value: _autoMove,
+                onChanged: (v) => unawaited(_setAutoMove(v)),
               ),
-              subtitle: AutoMoveStatus(report: _move.last),
-              value: _autoMove,
-              onChanged: (v) => unawaited(_setAutoMove(v)),
-            ),
-            if (_autoMove)
-              Row(
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      label: 'Phone folders',
-                      child: TextField(
-                        key: const Key('auto_move_folders'),
-                        controller: _folders,
-                        onChanged: (t) => unawaited(_move.setFoldersText(t)),
-                        decoration: const InputDecoration(
-                          prefixIcon: Icon(
-                            Icons.folder,
-                            semanticLabel: 'Phone folders',
+              if (_autoMove)
+                Row(
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        label: 'Phone folders',
+                        child: TextField(
+                          key: const Key('auto_move_folders'),
+                          controller: _folders,
+                          onChanged: (t) => unawaited(_move.setFoldersText(t)),
+                          decoration: const InputDecoration(
+                            prefixIcon: Icon(
+                              Icons.folder,
+                              semanticLabel: 'Phone folders',
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  IconButton(
-                    key: const Key('auto_move_now'),
-                    onPressed: _sweeping ? null : _sweepNow,
-                    icon: _sweeping
-                        ? const SizedBox.square(
-                            dimension: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.sync, semanticLabel: 'Move now'),
-                  ),
-                ],
+                    IconButton(
+                      key: const Key('auto_move_now'),
+                      onPressed: _sweeping ? null : _sweepNow,
+                      icon: _sweeping
+                          ? const SizedBox.square(
+                              dimension: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.sync, semanticLabel: 'Move now'),
+                    ),
+                  ],
+                ),
+              const SizedBox(height: 24),
+              FilledButton(
+                key: const Key('save'),
+                onPressed: _saving ? null : _save,
+                child: const Icon(Icons.check, semanticLabel: 'Save'),
               ),
-            const SizedBox(height: 24),
-            FilledButton(
-              key: const Key('save'),
-              onPressed: _saving ? null : _save,
-              child: const Icon(Icons.check, semanticLabel: 'Save'),
-            ),
+            ],
             const SizedBox(height: 24),
             const Center(child: KuhyCredit()),
           ],

@@ -7,6 +7,7 @@
 library;
 
 import 'package:dufs_client/util/subtitle_track.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
@@ -120,9 +121,12 @@ class MediaKitPlayer implements AppPlayer {
     Map<String, String> headers, {
     Duration start = Duration.zero,
   }) async {
-    final native = _player.platform! as NativePlayer;
-    for (final MapEntry(:key, :value) in mpvOptions.entries) {
-      await native.setProperty(key, value);
+    // A browser plays with its own <video>, which has no libmpv to set.
+    if (!kIsWeb) {
+      final native = _player.platform! as NativePlayer;
+      for (final MapEntry(:key, :value) in mpvOptions.entries) {
+        await native.setProperty(key, value);
+      }
     }
     await _player.open(
       Media(
