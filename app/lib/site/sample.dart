@@ -17,7 +17,7 @@ const Map<String, String> kSampleFiles = {
   '/Music/Slow chords.mp3': 'slow-chords.mp3',
   '/Documents/Trip plan.pdf': 'trip-plan.pdf',
   '/Documents/Packing list.txt': 'packing-list.txt',
-  '/Welcome.md': 'welcome.md',
+  '/Welcome.md': 'DOCS-welcome.md',
 };
 
 /// Writes every sample file [fetch] can give into [store], dated a few days
