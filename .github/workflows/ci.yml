@@ -11,6 +11,7 @@ jobs:
   web:
     name: web (Astro SPA)
     runs-on: ubuntu-latest
+    timeout-minutes: 11
     defaults:
       run:
         working-directory: web
@@ -31,6 +32,7 @@ jobs:
   scripts:
     name: scripts (shellcheck + bats)
     runs-on: ubuntu-latest
+    timeout-minutes: 11
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y bats shellcheck
@@ -39,6 +41,7 @@ jobs:
   python:
     name: python (firebase_backup)
     runs-on: ubuntu-latest
+    timeout-minutes: 11
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -51,15 +54,16 @@ jobs:
   app:
     name: app (Flutter)
     runs-on: ubuntu-latest
+    timeout-minutes: 11
     defaults:
       run:
         working-directory: app
     steps:
       - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
+      - uses: kuhyx/utils/flutter-setup@flutter-setup-v1
         with:
           flutter-version: 3.50.4
-          channel: stable
+          working-directory: app
       # media_kit reaches libmpv over dart:ffi, and the video player's tests
       # construct a real Player, so the runner needs the shared library the
       # same way a dev machine does. Without it `flutter test` fails to load.
@@ -85,6 +89,7 @@ jobs:
     # Publishes on a push to main, or on a manual rebuild. Never on a PR.
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: write
     defaults:
