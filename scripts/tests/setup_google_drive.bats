@@ -48,6 +48,8 @@ F
 	grep -q 'config create gdrive drive scope=drive.readonly client_id=ID client_secret=SECRET' "$T/calls"
 	grep -qF "ExecStart=/usr/bin/rclone mount gdrive: \"$MOUNT\" --read-only" "$UNIT"
 	grep -qF "ExecStart=/usr/bin/rclone mount gdrive,shared_with_me: \"$SHARED\" --read-only" "$UNITS/dufs-google-drive-shared.service"
+	# The fast listing misses most of the shared files.
+	[ "$(grep -l '^ExecStart=.* --disable ListR ' "$UNITS"/*.service | wc -l)" -eq 2 ]
 	run ! grep -rqE '__[A-Z]+__' "$UNITS"
 	[ "$(cat "$T/mounted")" = "$MOUNT"$'\n'"$SHARED" ]
 }

@@ -12,9 +12,11 @@ Type=notify
 ExecStartPre=-/usr/bin/fusermount3 -uz "__MOUNT__"
 # --vfs-refresh loads the whole folder tree once and --poll-interval keeps it
 # fresh, so a search of the cloud reads memory instead of asking Google once
-# per folder. A Google Doc has no size, which dufs would serve as an empty
-# file; link.html is a small page that leads to the Doc.
-ExecStart=/usr/bin/rclone mount __SOURCE__ "__MOUNT__" --read-only --umask 077 --vfs-refresh --dir-cache-time 24h --poll-interval 1m --drive-export-formats link.html
+# per folder. --disable ListR lists folder by folder: the fast listing asks for
+# many folders at once, and Google then leaves out most of what others share
+# (775 of 5343 items on 2026-12-24). A Google Doc has no size, which dufs would
+# serve as an empty file; link.html is a small page that leads to the Doc.
+ExecStart=/usr/bin/rclone mount __SOURCE__ "__MOUNT__" --read-only --umask 077 --disable ListR --vfs-refresh --dir-cache-time 24h --poll-interval 1m --drive-export-formats link.html
 ExecStop=/usr/bin/fusermount3 -uz "__MOUNT__"
 Restart=always
 RestartSec=30
