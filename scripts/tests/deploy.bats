@@ -1,9 +1,17 @@
 #!/usr/bin/env bats
 # Tests for scripts/deploy.sh. pnpm, systemctl, curl, adb and phone_deploy are
-# stubbed on PATH so this runs in CI without dufs, node or a phone; the real
+# stubbed on PATH so this runs without dufs, node or a phone; the real
 # path is the `- deploy:` line in CLAUDE.md, run by hand and by Ship.
 
 load deploy_helpers
+
+# The node pin deploy.sh reads. Here and not in the shared helper: only these
+# tests build the web half.
+eval "shared_$(declare -f setup)"
+setup() {
+	shared_setup
+	printf '26.13.0\n' >"${REPO}/.nvmrc"
+}
 
 @test "web: builds, copies into the cloud root and passes its check" {
 	run bash "${REPO}/scripts/deploy.sh" web
@@ -26,12 +34,12 @@ load deploy_helpers
 	grep -q old-ui "${CLOUD}/index.html"
 }
 
-@test "web: builds with the CI-pinned node, not the first one on PATH" {
+@test "web: builds with the pinned node, not the first one on PATH" {
 	run bash "${REPO}/scripts/deploy.sh" web
 	[ "$status" -eq 0 ]
 }
 
-@test "web: a system node older than CI's pin fails before the build" {
+@test "web: a system node older than the pin fails before the build" {
 	printf '#!/bin/bash\necho v24.18.0\n' >"${TMP}/sysbin/node"
 	run bash "${REPO}/scripts/deploy.sh" web
 	[ "$status" -ne 0 ]
@@ -39,7 +47,7 @@ load deploy_helpers
 	grep -q old-ui "${CLOUD}/index.html"
 }
 
-@test "web: a system node older than CI's pin uses an nvm node of that major" {
+@test "web: a system node older than the pin uses an nvm node of that major" {
 	printf '#!/bin/bash\necho v24.18.0\n' >"${TMP}/sysbin/node"
 	mkdir -p "${TMP}/.nvm/versions/node/v26.13.0/bin"
 	printf '#!/bin/bash\necho v26.13.0\n' >"${TMP}/.nvm/versions/node/v26.13.0/bin/node"

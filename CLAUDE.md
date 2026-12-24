@@ -6,6 +6,7 @@ Four suites: `web/` (Astro, vitest), `app/` (Flutter), `firebase_backup/` (Pytho
 - run: `pnpm --dir web dev`
 - build-apk: `scripts/build_apk.sh emulator|pixel` (one-ABI release APK, under 60 s)
 - test: `scripts/test_changed.sh --all`
+- nightly: `scripts/nightly.sh`
 - gate-steps: `scripts/gate_steps.sh` | the `test` gate as steps under 60 s: `scripts/test_changed.sh --step web|py|bats K/N|app K/N`
 - test-changed: `scripts/test_changed.sh`
 - lint: n/a: dropped (kuhy, 2026-11-27)

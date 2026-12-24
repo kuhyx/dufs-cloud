@@ -242,13 +242,12 @@ The whole web can read that one folder with no sign in.
 - A guest rule in `dufs.yaml` would show the cloud's front page to all.
 - So this repo does not use one.
 
-## CI checks each push
+## The PC checks the code each night
 
-- `.github/workflows/ci.yml` runs on each push and each pull request.
-- The web job checks the code, runs the tests, and builds the `SPA`.
-- The web tests must reach 100% coverage.
-- The app job runs the check with `--fatal-infos`, then runs the tests.
-- The app job needs 100% `Flutter` line coverage.
+- `scripts/nightly.sh` runs all the checks on the PC.
+- It runs the web tests and builds the `SPA`.
+- It runs the shell, Python and app tests.
+- GitHub runs no checks.
 
 ## The repo keeps its full git log
 

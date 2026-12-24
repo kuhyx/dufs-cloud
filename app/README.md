@@ -16,21 +16,19 @@ Built as Phase 4 of the self-hosted-cloud work (dufs + KeePass sync + media sync
 
 - `flutter analyze --fatal-infos --fatal-warnings` clean (very_good_analysis,
   strict, docs required).
-- `flutter test --coverage`: 264 tests green at **100% line coverage**
-  (1709/1709). CI fails the build below 100% — see `.github/workflows/ci.yml`.
-  The suite covers the WebDAV client (streamed PUT/GET, progress, cancel), the
-  browser (filter/sort/search, multi-select, drag-move, bulk delete/move,
-  multi-upload, download to `Download/`, zip download), the media-index model,
-  the platform-channel wrappers, and every viewer (image, video, audio, PDF,
-  text).
+- `flutter test --coverage`: We ran 264 tests with **100% line coverage**.
+  The tests hit 1709 of 1709 lines.
+  The tests check the `WebDAV` client and its file sends.
+  They check how you search, sort and move files.
+  They check each way to view a file.
 - **Installed and running on `23181JEGR08034`** from the release APK.
 
-Release APKs are signed with the shared `kuhy` release key: CI writes
-`android/key.properties` from repository secrets, and locally the same file
-points at the keystore under `~/.android/release/`. Every build carries the one
-key, so `adb install -r` updates in place and the server password in
-`flutter_secure_storage` survives. Without `key.properties` gradle falls back to
-the debug key (see `android/app/build.gradle.kts`).
+We sign each `APK` with the shared `kuhy` key.
+Our `android/key.properties` file holds the path to that key.
+So `adb install -r` can add the new app on top.
+The app keeps your pass word in `flutter_secure_storage`.
+If `key.properties` is not there, `gradle` picks the `debug` key.
+You can see this in `android/app/build.gradle.kts`.
 
 ## First run
 

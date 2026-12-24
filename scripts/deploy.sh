@@ -38,7 +38,7 @@ readonly PHONE_VD="${PHONE_VD:-$HOME/.claude/scripts/phone_vd.sh}"
 readonly PHONE_STAMP="${XDG_STATE_HOME:-$HOME/.local/state}/dufs-cloud/phone-deployed"
 readonly WEB_STAMP="${PHONE_STAMP%/*}/web-built"
 # Ship's PATH puts an old nvm node first; the system (pacman) node is the one
-# kept at CI's pin, so the web build runs with it first on PATH.
+# kept at the .nvmrc pin, so the web build runs with it first on PATH.
 readonly NODE_BIN_DIR="${NODE_BIN_DIR:-/usr/bin}"
 
 log() { printf '[deploy] %s\n' "$*"; }
@@ -93,24 +93,23 @@ check_web() {
 	log "OK web: $(sha256sum "$root/index.html" | cut -c1-12) served from $root"
 }
 
-# Fail before building unless a node with CI's major is first on PATH. Use
-# NODE_BIN_DIR when it has that major; otherwise the newest nvm-installed node of
-# that major (the system node is often older than CI's pin).
+# Fail before building unless a node with the pinned major (.nvmrc) is first on
+# PATH. Use NODE_BIN_DIR when it has that major; otherwise the newest
+# nvm-installed node of that major (the system node is often older than the pin).
 use_pinned_node() {
 	local pin major dir have sys
-	pin="$(sed -nE 's/^[[:space:]]*node-version:[[:space:]]*"?([0-9][0-9.]*)"?.*/\1/p' \
-		"$REPO_ROOT/.github/workflows/ci.yml" | head -1)"
-	[[ -n $pin ]] || die "no node-version pin in .github/workflows/ci.yml"
+	pin="$(head -n1 "$REPO_ROOT/.nvmrc" 2>/dev/null || true)"
+	[[ -n $pin ]] || die "no node version pin in .nvmrc"
 	major="${pin%%.*}"
 	dir="$NODE_BIN_DIR"
 	sys="$("$dir/node" -v 2>/dev/null || echo none)"
 	if [[ $sys != v"$major".* ]]; then
 		dir="$(ls -d "${NVM_DIR:-$HOME/.nvm}"/versions/node/v"$major".*/bin 2>/dev/null | sort -V | tail -1 || true)"
-		[[ -n $dir ]] || die "node $sys in $NODE_BIN_DIR, CI pins $pin: upgrade node"
+		[[ -n $dir ]] || die "node $sys in $NODE_BIN_DIR, .nvmrc pins $pin: upgrade node"
 	fi
 	export PATH="$dir:$PATH"
 	have="$(node -v)"
-	[[ ${have#v} == "$major".* ]] || die "node $have in $dir, CI pins $pin: upgrade node"
+	[[ ${have#v} == "$major".* ]] || die "node $have in $dir, .nvmrc pins $pin: upgrade node"
 }
 
 # The share viewer: the service reads index.html and assets/ from disk on
