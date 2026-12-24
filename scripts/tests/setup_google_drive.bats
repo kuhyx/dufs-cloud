@@ -10,7 +10,9 @@ setup() {
 	export T CLOUD_ROOT="$T/cloud" XDG_CONFIG_HOME="$T/config"
 	export GOOGLE_CLIENT_JSON="$T/client.json"
 	MOUNT="$CLOUD_ROOT/Google Drive"
-	UNIT="$T/config/systemd/user/dufs-google-drive.service"
+	SHARED="$CLOUD_ROOT/Google Drive (shared)"
+	UNITS="$T/config/systemd/user"
+	UNIT="$UNITS/dufs-google-drive.service"
 	mkdir -p "$T/bin" "$CLOUD_ROOT"
 	echo '{"installed":{"client_id":"ID","client_secret":"SECRET"}}' >"$T/client.json"
 	cat >"$T/bin/rclone" <<'F'
@@ -27,24 +29,27 @@ F
 	cat >"$T/bin/systemctl" <<'F'
 #!/bin/bash
 echo "systemctl $*" >>"$T/calls"
+# The folder of the unit named last, as its ExecStart gives it.
+mount="$(sed -n 's/^ExecStart=[^"]*"\([^"]*\)".*/\1/p' "$XDG_CONFIG_HOME/systemd/user/${!#}" 2>/dev/null)"
 case "$*" in
-*restart*) [[ -e $T/mount-fails ]] || touch "$T/mounted" ;;
-*disable*) rm -f "$T/mounted" ;;
+*restart*) [[ "${!#}" == "$(cat "$T/mount-fails" 2>/dev/null)" ]] || echo "$mount" >>"$T/mounted" ;;
+*disable*) grep -vxF "$mount" "$T/mounted" >"$T/left"; mv "$T/left" "$T/mounted" ;;
 esac
 F
-	printf '#!/bin/bash\n[[ -e $T/mounted ]]\n' >"$T/bin/mountpoint"
+	printf '#!/bin/bash\ngrep -qxF "$2" "$T/mounted" 2>/dev/null\n' >"$T/bin/mountpoint"
 	printf '#!/bin/bash\n' >"$T/bin/fusermount3"
 	chmod +x "$T/bin/"*
 	export PATH="$T/bin:$PATH"
 }
 
-@test "the first run signs in read-only and mounts the folder" {
+@test "the first run signs in read-only and mounts both folders" {
 	run "$SCRIPT"
 	[ "$status" -eq 0 ]
 	grep -q 'config create gdrive drive scope=drive.readonly client_id=ID client_secret=SECRET' "$T/calls"
 	grep -qF "ExecStart=/usr/bin/rclone mount gdrive: \"$MOUNT\" --read-only" "$UNIT"
-	run ! grep -q __MOUNT__ "$UNIT"
-	[ -d "$MOUNT" ]
+	grep -qF "ExecStart=/usr/bin/rclone mount gdrive,shared_with_me: \"$SHARED\" --read-only" "$UNITS/dufs-google-drive-shared.service"
+	run ! grep -rqE '__[A-Z]+__' "$UNITS"
+	[ "$(cat "$T/mounted")" = "$MOUNT"$'\n'"$SHARED" ]
 }
 
 @test "a second run asks Google nothing" {
@@ -73,10 +78,13 @@ F
 }
 
 @test "a mount that does not come up is an error" {
-	touch "$T/mount-fails"
-	run "$SCRIPT"
-	[ "$status" -eq 1 ]
-	[[ "$output" == *"not mounted"* ]]
+	for unit in dufs-google-drive dufs-google-drive-shared; do
+		echo "$unit.service" >"$T/mount-fails"
+		rm -f "$T/mounted"
+		run "$SCRIPT"
+		[ "$status" -eq 1 ]
+		[[ "$output" == *"not mounted"*"-u $unit.service"* ]]
+	done
 }
 
 @test "no Google registration is an error" {
@@ -86,12 +94,12 @@ F
 	[[ "$output" == *"no Google client registration"* ]]
 }
 
-@test "--remove takes out the folder, the unit and the sign-in" {
+@test "--remove takes out the folders, the units and the sign-in" {
 	"$SCRIPT"
 	run "$SCRIPT" --remove
 	[ "$status" -eq 0 ]
-	[ ! -e "$MOUNT" ]
-	[ ! -e "$UNIT" ]
+	[ -z "$(ls -A "$CLOUD_ROOT")" ]
+	[ -z "$(ls -A "$UNITS")" ]
 	[ ! -e "$T/remote" ]
 }
 

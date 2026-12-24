@@ -1,15 +1,20 @@
 #!/bin/bash
-# setup_google_drive.sh — show Google Drive as a read-only folder of the cloud.
+# setup_google_drive.sh — show Google Drive as read-only folders of the cloud.
 #
 # Signs rclone in to Google Drive (remote "gdrive", scope drive.readonly: it
-# can read every file and change none) and installs the --user unit
-# dufs-google-drive, which mounts it at "<cloud>/Google Drive". The first run
-# opens the browser for Google's question; the token stays in rclone.conf on
-# this PC. Proves the folder is mounted. Idempotent; no sudo.
+# can read every file and change none) and installs two --user units:
+# dufs-google-drive mounts the Drive at "<cloud>/Google Drive", and
+# dufs-google-drive-shared mounts its "Shared with me" at
+# "<cloud>/Google Drive (shared)". The first run opens the browser for
+# Google's question; the token stays in rclone.conf on this PC. Proves both
+# folders are mounted. Idempotent; no sudo.
+#
+# Anyone can share a file with you, so setup_share_links.sh has Caddy sandbox
+# the pages of the shared folder: they cannot run as the signed-in user.
 #
 # Usage:
 #   scripts/setup_google_drive.sh            Install / update
-#   scripts/setup_google_drive.sh --remove   Take the folder out, forget the sign-in
+#   scripts/setup_google_drive.sh --remove   Take the folders out, forget the sign-in
 #   scripts/setup_google_drive.sh -h         Show help
 
 set -euo pipefail
@@ -17,9 +22,14 @@ set -euo pipefail
 HERE="$(dirname "$(readlink -f "$0")")"
 readonly HERE
 readonly REMOTE="gdrive"
-readonly UNIT="dufs-google-drive.service"
+readonly TEMPLATE="$HERE/systemd/dufs-google-drive.service"
 readonly UNIT_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
-readonly MOUNT="${CLOUD_ROOT:-$HOME/data/cloud}/Google Drive"
+readonly CLOUD="${CLOUD_ROOT:-$HOME/data/cloud}"
+# unit | what rclone mounts | folder of the cloud
+readonly FOLDERS=(
+	"dufs-google-drive.service|$REMOTE:|Google Drive"
+	"dufs-google-drive-shared.service|$REMOTE,shared_with_me:|Google Drive (shared)"
+)
 # The "Desktop app" registration at Google that kuhy's own apps share.
 readonly CLIENT="${GOOGLE_CLIENT_JSON:-$HOME/.config/crdt-sync/desktop_client.json}"
 
@@ -41,24 +51,40 @@ sign_in() {
 }
 
 install_mount() {
+	local unit="$1" source="$2" mount="$CLOUD/$3"
 	mkdir -p "$UNIT_DIR"
-	if ! mountpoint -q "$MOUNT"; then
-		mkdir -p "$MOUNT"
-		[[ -z "$(ls -A "$MOUNT")" ]] || die "$MOUNT holds files of its own"
+	if ! mountpoint -q "$mount"; then
+		mkdir -p "$mount"
+		[[ -z "$(ls -A "$mount")" ]] || die "$mount holds files of its own"
 	fi
-	sed "s|__MOUNT__|$MOUNT|g" "$HERE/systemd/$UNIT" >"$UNIT_DIR/$UNIT"
+	sed -e "s|__MOUNT__|$mount|g" -e "s|__SOURCE__|$source|g" "$TEMPLATE" >"$UNIT_DIR/$unit"
 	systemctl --user daemon-reload
-	systemctl --user enable "$UNIT" >/dev/null
-	systemctl --user restart "$UNIT"
-	mountpoint -q "$MOUNT" || die "not mounted; see: journalctl --user -u $UNIT"
+	systemctl --user enable "$unit" >/dev/null
+	systemctl --user restart "$unit"
+	mountpoint -q "$mount" || die "$mount is not mounted; see: journalctl --user -u $unit"
+	log "in the cloud: $mount"
+}
+
+remove_mount() {
+	local unit="$1" mount="$CLOUD/$3"
+	systemctl --user disable --now "$unit" || true
+	rm -f "$UNIT_DIR/$unit"
+	systemctl --user daemon-reload
+	! mountpoint -q "$mount" || die "$mount is still mounted"
+	[[ ! -d "$mount" ]] || rmdir "$mount"
+}
+
+# each_folder <command>: run it with the unit, source and folder of each.
+each_folder() {
+	local folder unit source name
+	for folder in "${FOLDERS[@]}"; do
+		IFS='|' read -r unit source name <<<"$folder"
+		"$1" "$unit" "$source" "$name"
+	done
 }
 
 remove() {
-	systemctl --user disable --now "$UNIT" || true
-	rm -f "$UNIT_DIR/$UNIT"
-	systemctl --user daemon-reload
-	mountpoint -q "$MOUNT" && die "$MOUNT is still mounted"
-	[[ ! -d "$MOUNT" ]] || rmdir "$MOUNT"
+	each_folder remove_mount
 	rclone config delete "$REMOTE"
 	log "removed"
 }
@@ -75,8 +101,7 @@ main() {
 		command -v "$tool" >/dev/null || die "$tool is not installed"
 	done
 	sign_in
-	install_mount
-	log "Google Drive is in the cloud: $MOUNT"
+	each_folder install_mount
 }
 
 main "$@"

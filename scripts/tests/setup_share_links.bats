@@ -76,6 +76,14 @@ APPS_UNIT() { printf '%s' "${HOME}/.config/systemd/user/dufs-apps-public.service
 	[ "$(grep -n 'handle /apps/public' "${SHARE_CADDY_SITE}" | cut -d: -f1)" -lt "$(grep -n 'handle {' "${SHARE_CADDY_SITE}" | cut -d: -f1)" ]
 }
 
+@test "a page a stranger shared runs in a sandbox, a PDF still shows" {
+	run bash "${REPO}/scripts/setup_share_links.sh"
+	[ "$status" -eq 0 ]
+	grep -qF 'path "/Google Drive (shared)/*"' "${SHARE_CADDY_SITE}"
+	grep -qF 'not path *.pdf' "${SHARE_CADDY_SITE}"
+	grep -qF 'header @shared Content-Security-Policy sandbox' "${SHARE_CADDY_SITE}"
+}
+
 @test "a public shelf route that still reaches dufs fails" {
 	STUB_APPS_PUBLIC=401 run bash "${REPO}/scripts/setup_share_links.sh"
 	[ "$status" -ne 0 ]

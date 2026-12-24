@@ -7,7 +7,9 @@
 # 2026-12-16: "password should be required only for private projects, public
 # ones should be always shown"). Then it splits the cloud's Caddy site: /_s/*
 # goes to the share service, /apps/public/* to the public shelf, the rest to
-# dufs and its logins as before. Proves each: the service answers on loopback
+# dufs and its logins as before. Pages in "Google Drive (shared)" get a sandbox:
+# strangers can put files there, and theirs must not run as the signed-in user.
+# Proves each: the service answers on loopback
 # and its public route reaches it. Idempotent; no sudo.
 #
 # Usage:
@@ -55,7 +57,8 @@ install_units() {
 }
 
 # The site block Caddy needs: /_s/* to the share service, /apps/public/* to the
-# public shelf, all else to dufs.
+# public shelf, all else to dufs. The sandbox leaves out PDFs: Chrome shows no
+# PDF in a sandbox, and a PDF cannot run as the user.
 site_block() {
 	cat <<EOF
 # Written by scripts/setup_share_links.sh: /_s/* is the share-link service,
@@ -68,6 +71,11 @@ $DOMAIN {
 		reverse_proxy 127.0.0.1:5002
 	}
 	handle {
+		@shared {
+			path "/Google Drive (shared)/*"
+			not path *.pdf
+		}
+		header @shared Content-Security-Policy sandbox
 		reverse_proxy 127.0.0.1:5000
 	}
 }
