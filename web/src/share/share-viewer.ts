@@ -111,7 +111,8 @@ export class ShareViewer extends HTMLElement {
         if (dir) void this.open(place);
         else this.preview(place, e.name);
       } },
-      thumb, h("span", { class: "share-name" }, e.name), !dir && h("span", { class: "share-size" }, humanSize(e.size)),
+      // Wrapped: the shared set sizes a button's own child image as an icon.
+      h("span", {}, thumb), h("span", { class: "share-name" }, e.name), !dir && h("span", { class: "share-size" }, humanSize(e.size)),
     );
     const href = dir ? this.api.zipUrl(place) : this.api.rawUrl(place, true);
     return h("li", { class: "card share-tile" }, open, h("a", { class: "icon-btn", href, "aria-label": `Download ${e.name}` }, "⭳"));
