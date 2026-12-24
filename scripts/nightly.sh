@@ -29,6 +29,7 @@ export PATH="$PWD/.venv/bin:$PATH"
 check "web vitest" pnpm --dir web run test
 check "web build" pnpm --dir web run build
 check "bats" bats scripts/tests
+check "markdown names" scripts/check_md_naming.sh --all
 check "ruff format" ruff format --check firebase_backup
 check "python tests" python -m pytest -q
 check "app tests" app_tests
