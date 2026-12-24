@@ -2,6 +2,7 @@ import 'package:dufs_client/models/dir_entry.dart';
 import 'package:dufs_client/models/media_meta.dart';
 import 'package:dufs_client/util/filter_state.dart';
 import 'package:dufs_client/util/paths.dart' as paths;
+import 'package:fuzzy_search/fuzzy_search.dart';
 
 export 'package:dufs_client/util/filter_state.dart';
 
@@ -27,21 +28,7 @@ TypeFilter categoryOf(DirEntry entry) {
   return TypeFilter.other;
 }
 
-/// Case-insensitive subsequence match: every [query] char appears in [target]
-/// in order. Empty query matches everything.
-bool fuzzyMatch(String query, String target) {
-  if (query.isEmpty) return true;
-  final q = query.toLowerCase();
-  final t = target.toLowerCase();
-  var i = 0;
-  for (var j = 0; j < t.length && i < q.length; j++) {
-    if (t[j] == q[i]) i++;
-  }
-  return i == q.length;
-}
-
 bool _passes(DirEntry entry, MetaIndex meta, FilterState f) {
-  if (!fuzzyMatch(f.query, entry.name)) return false;
   if (f.type != TypeFilter.all && categoryOf(entry) != f.type) return false;
   // Folders are navigation aids: they skip the file-only filters below.
   if (entry.isDir) return true;
@@ -111,14 +98,16 @@ int _compare(DirEntry a, DirEntry b, MetaIndex meta, SortState sort) {
   return sort.dir == SortDir.asc ? c : -c;
 }
 
-/// Filters then sorts [entries] using [meta] for index-only fields. Pure.
+/// Filters, searches by name, then sorts [entries], using [meta] for index-only
+/// fields. Pure. The name search is never empty while an entry passes the
+/// filters: a slip of the finger, or no such name, gives the closest ones.
 List<DirEntry> applyFilterSort(
   List<DirEntry> entries,
   MetaIndex meta,
   FilterState filter,
   SortState sort,
 ) {
-  final out = entries.where((e) => _passes(e, meta, filter)).toList()
+  final passing = entries.where((e) => _passes(e, meta, filter));
+  return fuzzyFilter(filter.query, passing.toList(), (e) => [e.name])
     ..sort((a, b) => _compare(a, b, meta, sort));
-  return out;
 }

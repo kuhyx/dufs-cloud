@@ -36,11 +36,26 @@ void main() {
     _file('notes.txt', size: 10, mtime: 5),
   ];
 
-  group('fuzzyMatch', () {
-    test('subsequence, case-insensitive, empty matches', () {
-      expect(fuzzyMatch('', 'anything'), isTrue);
-      expect(fuzzyMatch('pcj', 'pic.jpg'), isTrue);
-      expect(fuzzyMatch('zzz', 'pic.jpg'), isFalse);
+  group('applyFilterSort — name search', () {
+    List<String> found(String query, [FilterState filter = defaultFilter]) =>
+        _names(
+          applyFilterSort(
+            entries,
+            meta,
+            filter.copyWith(query: query),
+            defaultSort,
+          ),
+        );
+    test('any case; a slip of the finger still finds it', () {
+      expect(found('PHOTO'), ['photo.jpg']);
+      expect(found('phtoo'), ['photo.jpg']);
+      expect(found('ntoes'), ['notes.txt']);
+      expect(found('.mp4'), ['long.mp4', 'short.mp4']);
+    });
+    test('never empty, and only among what passes the filters', () {
+      expect(found('xqzwxqzw'), isNotEmpty);
+      final images = defaultFilter.copyWith(type: TypeFilter.image);
+      expect(found('notes', images), ['photo.jpg']);
     });
   });
 

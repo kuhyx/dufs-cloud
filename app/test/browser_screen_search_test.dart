@@ -75,13 +75,30 @@ void main() {
     expect(find.text('pic.jpg'), findsOneWidget);
   });
 
-  testWidgets('a query with no matches shows the empty-filter message', (
+  testWidgets('a query no name holds still shows the closest file', (
     tester,
   ) async {
     final settings = await testSettings(configured: true);
     await tester.pumpWidget(browserApp(settings, browserMock()));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'zzzzz');
+    await tester.enterText(find.byType(TextField), 'cilp');
+    await tester.pumpAndSettle();
+    expect(find.text('clip.mp4'), findsOneWidget);
+    expect(find.text('doc.txt'), findsNothing);
+    expect(spoken('Nothing matches your filters'), findsNothing);
+  });
+
+  testWidgets('a type no file has shows the empty-filter message', (
+    tester,
+  ) async {
+    final settings = await testSettings(configured: true);
+    await tester.pumpWidget(browserApp(settings, browserMock()));
+    await tester.pumpAndSettle();
+    await tester.tap(spoken('Filters'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButton<TypeFilter>));
+    await tester.pumpAndSettle();
+    await tester.tap(spoken('PDFs').last);
     await tester.pumpAndSettle();
     expect(spoken('Nothing matches your filters'), findsOneWidget);
   });
