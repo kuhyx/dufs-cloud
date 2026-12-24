@@ -59,12 +59,14 @@ class ExtensionPicker extends StatelessWidget {
   }
 
   Widget _chip(String ext, bool included, bool excluded, ColorScheme scheme) {
-    return ActionChip(
+    return FilterChip(
+      selected: included,
+      showCheckmark: false,
       avatar: included
           ? Icon(
               Icons.check,
               size: 18,
-              color: scheme.primary,
+              color: scheme.onPrimary,
               semanticLabel: 'Included',
             )
           : excluded
@@ -76,12 +78,7 @@ class ExtensionPicker extends StatelessWidget {
             )
           : null,
       label: Text(ext),
-      backgroundColor: excluded
-          ? scheme.errorContainer
-          : included
-          ? scheme.primaryContainer
-          : null,
-      onPressed: () => _cycle(ext),
+      onSelected: (_) => _cycle(ext),
     );
   }
 }

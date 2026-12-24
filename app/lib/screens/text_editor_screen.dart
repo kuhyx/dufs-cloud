@@ -108,7 +108,6 @@ class _TextEditorScreenState extends State<TextEditorScreen> {
         maxLines: null,
         expands: true,
         textAlignVertical: TextAlignVertical.top,
-        decoration: const InputDecoration(border: OutlineInputBorder()),
       ),
     );
   }

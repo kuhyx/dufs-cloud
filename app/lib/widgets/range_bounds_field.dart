@@ -149,8 +149,6 @@ class _RangeBoundsFieldState extends State<RangeBoundsField> {
       decoration: InputDecoration(
         prefixIcon: Icon(icon, semanticLabel: '$spoken ${widget.unit}'),
         suffixText: widget.unit,
-        isDense: true,
-        border: const OutlineInputBorder(),
       ),
       onChanged: (_) => _emit(),
     ),

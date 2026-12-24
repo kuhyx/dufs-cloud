@@ -27,7 +27,7 @@ mixin BrowserBody on BrowserOpener {
       // error glyph with a retry; the message stays spoken-only.
       if (!widget.settings.isConfigured) {
         return Center(
-          child: IconButton.filledTonal(
+          child: IconButton.filled(
             key: const Key('setup'),
             iconSize: 48,
             icon: Icon(Icons.settings, semanticLabel: loadError),
@@ -205,28 +205,20 @@ mixin BrowserBody on BrowserOpener {
     );
   }
 
-  /// The chip that follows the finger while dragging [count] items.
-  Widget dragFeedback(int count) {
-    // Shadow policy: dark surfaces never get a shadow (elevation via fill
-    // steps only); light surfaces may shadow floating/overlay elements,
-    // which this drag-feedback chip is.
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Material(
-      color: Theme.of(context).colorScheme.primaryContainer,
-      borderRadius: BorderRadius.circular(8),
-      elevation: isDark ? 0 : 6,
-      child: Padding(
-        // horizontal = 2x vertical (rule 22), both on the 4px spacing scale.
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.drive_file_move, size: 18, semanticLabel: 'Move'),
-            const SizedBox(width: 8),
-            Text('$count', key: const Key('drag-count')),
-          ],
-        ),
-      ),
-    );
-  }
+  /// The card that follows the finger while dragging [count] items.
+  Widget dragFeedback(int count) => AppCard(
+    // horizontal = 2x vertical (rule 22), both on the 4px spacing scale.
+    padding: const EdgeInsets.symmetric(
+      horizontal: AppSpacing.md,
+      vertical: AppSpacing.sm,
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(Icons.drive_file_move, size: 18, semanticLabel: 'Move'),
+        const SizedBox(width: AppSpacing.sm),
+        Text('$count', key: const Key('drag-count')),
+      ],
+    ),
+  );
 }

@@ -1,12 +1,13 @@
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:dufs_client/screens/browser_screen.dart';
 import 'package:dufs_client/services/auto_move.dart';
 import 'package:dufs_client/services/auto_move_task.dart';
 import 'package:dufs_client/services/settings.dart';
 import 'package:dufs_client/site/site_app.dart';
 import 'package:dufs_client/site/site_boot.dart';
-import 'package:dufs_client/ui/theme.dart';
+import 'package:dufs_client/ui/glyph_tip.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart';
 
@@ -41,8 +42,8 @@ class DufsApp extends StatelessWidget {
       title: 'Cloud',
       debugShowCheckedModeBanner: false,
       builder: hideTooltips,
-      theme: buildAppTheme(Brightness.light),
-      darkTheme: buildAppTheme(Brightness.dark),
+      theme: buildLightTheme(),
+      darkTheme: buildDarkTheme(),
       home: home ?? BrowserScreen(settings: settings),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart' show AppButton, AppButtonTone;
 import 'package:material_ui/material_ui.dart';
 
 /// The two dialog buttons: an outlined close (cancel) and a filled [confirm]
@@ -7,16 +8,14 @@ List<Widget> _actions(
   required IconData confirm,
   required String spoken,
   required VoidCallback onConfirm,
-  Color? confirmColor,
+  bool danger = false,
 }) => [
   TextButton(
     onPressed: () => Navigator.of(ctx).pop(),
     child: const Icon(Icons.close, semanticLabel: 'Cancel'),
   ),
   FilledButton(
-    style: confirmColor == null
-        ? null
-        : FilledButton.styleFrom(backgroundColor: confirmColor),
+    style: danger ? AppButton.filled(AppButtonTone.danger) : null,
     onPressed: onConfirm,
     child: Icon(confirm, semanticLabel: spoken),
   ),
@@ -41,7 +40,7 @@ Future<bool> confirmDestructive(
           ctx,
           confirm: Icons.delete_forever,
           spoken: spoken,
-          confirmColor: error,
+          danger: true,
           onConfirm: () => Navigator.of(ctx).pop(true),
         ),
       );

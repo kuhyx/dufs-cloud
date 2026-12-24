@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:design_system/design_system.dart';
 import 'package:dufs_client/services/app_player.dart';
 import 'package:dufs_client/services/dufs_client.dart';
 import 'package:dufs_client/services/playback_tracker.dart';
 import 'package:dufs_client/services/sidecar_loader.dart';
 import 'package:dufs_client/site/site_app.dart';
-import 'package:dufs_client/ui/theme.dart';
 import 'package:dufs_client/util/sidecar_subtitles.dart';
 import 'package:dufs_client/util/subtitle_track.dart';
 import 'package:dufs_client/widgets/cue.dart';
@@ -231,21 +231,21 @@ class _VideoScreenState extends State<VideoScreen> {
     final player = _player;
     final subtitles = _subtitleButton();
     // Always dark regardless of the app's own theme — see the matching
-    // comment in image_screen.dart / AppViewerColors' doc comment.
-    return Scaffold(
-      backgroundColor: AppViewerColors.background,
-      appBar: AppBar(
-        backgroundColor: AppViewerColors.background,
-        foregroundColor: AppViewerColors.foreground,
-        title: Text(widget.title),
-        actions: [?subtitles],
-      ),
-      body: Center(
-        child: _error != null
-            ? ErrorState(spoken: 'Could not play: $_error')
-            : player == null
-            ? const CircularProgressIndicator()
-            : PlaybackOverlay(tracker: _tracker!, child: player.buildSurface()),
+    // comment in image_screen.dart.
+    return Theme(
+      data: buildDarkTheme(),
+      child: Scaffold(
+        appBar: AppBar(title: Text(widget.title), actions: [?subtitles]),
+        body: Center(
+          child: _error != null
+              ? ErrorState(spoken: 'Could not play: $_error')
+              : player == null
+              ? const CircularProgressIndicator()
+              : PlaybackOverlay(
+                  tracker: _tracker!,
+                  child: player.buildSurface(),
+                ),
+        ),
       ),
     );
   }

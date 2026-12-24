@@ -27,8 +27,9 @@ class ListingSkeleton extends StatelessWidget {
   }
 
   Widget _tile(Color block) {
-    return Card(
-      clipBehavior: Clip.antiAlias,
+    return AppCard(
+      margin: const EdgeInsets.all(AppSpacing.xs),
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

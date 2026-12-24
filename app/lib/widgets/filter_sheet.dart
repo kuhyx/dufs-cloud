@@ -164,7 +164,7 @@ class FilterSheet extends StatelessWidget {
                 const SizedBox(height: 8),
                 Align(
                   alignment: Alignment.centerRight,
-                  child: IconButton.filledTonal(
+                  child: IconButton(
                     onPressed: () => onFilter(defaultFilter),
                     icon: const Icon(
                       Icons.filter_alt_off,
@@ -180,9 +180,9 @@ class FilterSheet extends StatelessWidget {
     );
   }
 
-  Widget _typeDropdown() => DropdownButton<TypeFilter>(
+  Widget _typeDropdown() => DropdownButtonFormField<TypeFilter>(
     isExpanded: true,
-    value: filter.type,
+    initialValue: filter.type,
     onChanged: (t) {
       if (t != null) onFilter(filter.copyWith(type: t));
     },
@@ -195,9 +195,9 @@ class FilterSheet extends StatelessWidget {
   Widget _sortControls() => Row(
     children: [
       Expanded(
-        child: DropdownButton<SortKey>(
+        child: DropdownButtonFormField<SortKey>(
           isExpanded: true,
-          value: sort.key,
+          initialValue: sort.key,
           onChanged: (k) {
             if (k != null) onSort(sort.copyWith(key: k));
           },

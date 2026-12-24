@@ -5,6 +5,7 @@ import 'package:dufs_client/screens/audio_screen.dart';
 import 'package:dufs_client/screens/browser/browser_fields.dart';
 import 'package:dufs_client/screens/browser/browser_opener.dart';
 import 'package:dufs_client/screens/browser_screen.dart';
+import 'package:dufs_client/widgets/entry_tile.dart';
 import 'package:dufs_client/widgets/progress_marker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,7 +42,7 @@ void main() {
     expect(_bar, findsOneWidget);
     expect(_done, findsOneWidget);
     expect(
-      find.ancestor(of: _bar, matching: find.byType(Card)),
+      find.ancestor(of: _bar, matching: find.byType(EntryTile)),
       findsOneWidget,
     );
     expect(

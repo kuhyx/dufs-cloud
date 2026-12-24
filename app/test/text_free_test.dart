@@ -6,7 +6,7 @@ import 'package:dufs_client/screens/text_editor_screen.dart';
 import 'package:dufs_client/services/auto_move.dart';
 import 'package:dufs_client/services/cloud_index.dart';
 import 'package:dufs_client/services/dufs_client.dart';
-import 'package:dufs_client/ui/theme.dart';
+import 'package:dufs_client/ui/glyph_tip.dart';
 import 'package:dufs_client/widgets/folder_picker.dart';
 import 'package:dufs_client/widgets/indexing_view.dart';
 import 'package:dufs_client/widgets/transfer_banner.dart';

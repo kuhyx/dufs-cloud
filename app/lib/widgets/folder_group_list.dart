@@ -31,29 +31,18 @@ class FolderGroupList extends StatelessWidget {
     return ListView(
       children: [
         for (final g in groups) ...[
-          InkWell(
+          ListTile(
             onTap: () => onToggle(g.folder),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-              child: Row(
-                children: [
-                  Icon(
-                    collapsed.contains(g.folder)
-                        ? Icons.chevron_right
-                        : Icons.expand_more,
-                    size: 20,
-                    semanticLabel: collapsed.contains(g.folder)
-                        ? 'Expand'
-                        : 'Collapse',
-                  ),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(g.folder, overflow: TextOverflow.ellipsis),
-                  ),
-                  Text('${g.entries.length}'),
-                ],
-              ),
+            leading: Icon(
+              collapsed.contains(g.folder)
+                  ? Icons.chevron_right
+                  : Icons.expand_more,
+              semanticLabel: collapsed.contains(g.folder)
+                  ? 'Expand'
+                  : 'Collapse',
             ),
+            title: Text(g.folder, overflow: TextOverflow.ellipsis),
+            trailing: Text('${g.entries.length}'),
           ),
           if (!collapsed.contains(g.folder)) groupGrid(g.entries),
         ],

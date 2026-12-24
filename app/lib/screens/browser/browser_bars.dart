@@ -1,6 +1,6 @@
 import 'package:dufs_client/screens/browser/browser_body.dart';
 import 'package:dufs_client/site/site_app.dart';
-import 'package:dufs_client/ui/theme.dart';
+import 'package:dufs_client/ui/glyph_tip.dart';
 import 'package:dufs_client/widgets/share_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,7 +22,6 @@ mixin BrowserBars on BrowserBody {
               controller: search,
               decoration: const InputDecoration(
                 prefixIcon: Icon(Icons.search, semanticLabel: 'Filter'),
-                border: InputBorder.none,
               ),
               onChanged: (t) => setFilter(filter.copyWith(query: t)),
             ),
@@ -97,25 +96,23 @@ mixin BrowserBars on BrowserBody {
         ],
       ),
       actions: [
-        IconButton(
-          // Armed state: primary tint + filled background (two channels).
-          isSelected: rangeArmed,
-          style: rangeArmed
-              ? IconButton.styleFrom(
-                  backgroundColor: Theme.of(
-                    context,
-                  ).colorScheme.primaryContainer,
-                )
-              : null,
-          icon: Icon(
-            Icons.checklist_rtl,
-            color: rangeArmed ? Theme.of(context).colorScheme.primary : null,
-            semanticLabel: rangeArmed
-                ? 'Range select armed — tap an item'
-                : 'Select range',
+        // Armed state: the shared "icon that is on" look.
+        if (rangeArmed)
+          IconButton.filled(
+            icon: const Icon(
+              Icons.checklist_rtl,
+              semanticLabel: 'Range select armed — tap an item',
+            ),
+            onPressed: busy ? null : toggleRangeArmed,
+          )
+        else
+          IconButton(
+            icon: const Icon(
+              Icons.checklist_rtl,
+              semanticLabel: 'Select range',
+            ),
+            onPressed: busy ? null : toggleRangeArmed,
           ),
-          onPressed: busy ? null : toggleRangeArmed,
-        ),
         if (!siteApp)
           if (dufsClient case final client?)
             glyphTip(
