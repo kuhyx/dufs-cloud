@@ -136,6 +136,26 @@ describe("gallery state completion cue", () => {
     expect(cue.succeeded).toHaveBeenCalledTimes(2);
   });
 
+  it("opens the Google Doc behind a link page", async () => {
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    const doc = entry("Plan.link.html", "file");
+    const page = '<a href="https://docs.google.com/document/d/1/edit">Plan</a>';
+    const { st: s } = make(makeClient({ readText: vi.fn(() => Promise.resolve(page)) }));
+    s.openLink(doc);
+    await flush();
+    expect(open).toHaveBeenCalledWith("https://docs.google.com/document/d/1/edit", "_blank", "noopener");
+    expect(s.snapshot().dialogs.editEntry).toBeNull();
+    open.mockClear();
+    for (const readText of [() => Promise.resolve("plain"), () => Promise.reject(new Error("x"))]) {
+      const other = make(makeClient({ readText: vi.fn(readText) }));
+      other.st.openLink(doc);
+      await flush();
+      expect(other.st.snapshot().dialogs.editEntry).toBe(doc);
+    }
+    expect(open).not.toHaveBeenCalled();
+    open.mockRestore();
+  });
+
   it("uses the real cue by default", () => {
     st = createGalleryState(makeClient(), vi.fn());
     expect(st.snapshot().path).toBe("/");

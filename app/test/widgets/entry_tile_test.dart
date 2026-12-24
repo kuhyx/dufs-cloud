@@ -68,6 +68,7 @@ void main() {
     for (final (name, icon) in [
       ('clip.mp4', Icons.movie),
       ('n.txt', Icons.description),
+      ('Plan.link.html', Icons.link),
       ('data.bin', Icons.insert_drive_file),
     ]) {
       await _pump(

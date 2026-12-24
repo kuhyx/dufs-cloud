@@ -67,4 +67,12 @@ class PublicDownloads {
     });
     return ok ?? false;
   }
+
+  /// Opens [url] in the app that handles it; false when none can.
+  Future<bool> openLink(Uri url) async {
+    final ok = await _channel.invokeMethod<bool>('openUri', <String, String>{
+      'uri': '$url',
+    });
+    return ok ?? false;
+  }
 }

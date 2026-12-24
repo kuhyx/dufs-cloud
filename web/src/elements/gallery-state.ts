@@ -1,6 +1,7 @@
 import type { DufsClient } from "../api/dufs-client.ts";
 import type { DirEntry } from "../api/types.ts";
 import type { Busy } from "../lib/busy.ts";
+import { driveLinkTarget } from "../lib/drive-link.ts";
 import { createHashPath } from "../lib/hash-path.ts";
 import { createCompletionCue, type CompletionCue, type CueRun } from "../lib/completion-cue.ts";
 import { DEFAULT_FILTER, DEFAULT_SORT, isFilterActive, type FilterState, type SortState } from "../lib/filter-sort.ts";
@@ -162,6 +163,13 @@ export function createGalleryState(
     },
     openMedia: (entry: DirEntry): void => {
       patch({ viewerIndex: view.getState().media.findIndex((m) => m.path === entry.path) });
+    },
+    /** Opens the Google Doc behind a link page; any other page shows as text. */
+    openLink: (entry: DirEntry): void => {
+      void client.readText(entry.path).then(driveLinkTarget, () => null).then((url) => {
+        if (url === null) dialogs.setEditEntry(entry);
+        else window.open(url, "_blank", "noopener");
+      });
     },
     setViewerIndex: (next: number | ((cur: number) => number)): void => {
       const cur = local.getState().viewerIndex;

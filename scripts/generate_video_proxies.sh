@@ -233,7 +233,7 @@ while IFS= read -r src; do
 		printf '%s\n' "$src" >>"$REPORT"
 		failed=$((failed + 1))
 	fi
-done < <("$FD" "${FD_ARGS[@]}" --type f \
+done < <("$FD" "${FD_ARGS[@]}" --type f --one-file-system \
 	--exclude .thumbs --exclude .proxies --exclude _thumbs \
 	. "$ROOT" 2>/dev/null || true)
 

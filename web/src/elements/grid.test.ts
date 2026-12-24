@@ -107,8 +107,10 @@ describe("cloud-grid tiles", () => {
       entry("pic.jpg", "file"),
       entry("notes.txt", "file"),
       entry("blob.bin", "file"),
+      entry("Plan.link.html", "file"),
     ];
     const grid = mount(files);
+    const openLink = listen(grid, "open-link");
     const openDir = listen(grid, "open-dir");
     const openMedia = listen(grid, "open-media");
     const edit = listen(grid, "edit-text");
@@ -119,6 +121,8 @@ describe("cloud-grid tiles", () => {
     await user.click(main("pic.jpg"));
     await user.click(main("notes.txt"));
     await user.click(main("blob.bin"));
+    await user.click(main("Plan.link.html"));
+    expect(openLink).toHaveBeenCalledWith(files[4]);
     await user.click(screen.getByLabelText("Rename blob.bin"));
     await user.click(screen.getByLabelText("Delete notes.txt"));
     expect(openDir).toHaveBeenCalledWith("/Media");

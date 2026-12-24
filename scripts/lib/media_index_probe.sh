@@ -17,7 +17,7 @@ declare -a media=() kinds=() mtimes=()
 collect_media() {
     local root="$1"
     local -a all=()
-    mapfile -d '' -t all < <(fd --type f --absolute-path \
+    mapfile -d '' -t all < <(fd --type f --one-file-system --absolute-path \
         --exclude .meta --exclude .thumbs --exclude _thumbs --exclude assets \
         --exclude .proxies \
         . "$root" --print0)

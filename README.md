@@ -154,6 +154,7 @@ bats scripts/tests                                # These tests check the script
 - `generate_thumbnails.sh` makes small views of each image with `ImageMagick`.
 - It makes a still frame of each video with `ffmpeg`.
 - `add_dufs_login.sh` adds a sign in for an app, for one folder (see below).
+- `setup_google_drive.sh` shows your Google Drive as a folder of the cloud (see below).
 - `setup_firebase_backup.sh`, `seed_firebase_backup_session.sh`, and `firebase_backup_on_failure.sh` run the Firebase backup (see above).
 
 We wrote the scripts for an Arch Linux host.
@@ -204,6 +205,24 @@ They do not need to sign in.
 - It puts in the `dufs-share` user `service` and sets up `Caddy`.
 - If `Caddy` fails to load the new setup, it puts back the old one.
 - `scripts/deploy.sh web` then builds the link page and copies it in.
+
+### The cloud can show your Google Drive
+
+The web view and the app show your Google Drive as the folder `Google Drive`.
+You can see its files, play them, and save them.
+
+```bash
+scripts/setup_google_drive.sh            # Google asks you once
+scripts/setup_google_drive.sh --remove   # This takes the folder out
+```
+
+- The cloud can just read your Drive, so it cannot change a file there.
+- Your PC keeps the Google sign in.
+- `rclone` keeps the folder up, as the user `service` `dufs-google-drive`.
+- The folder shows a new file in about a minute.
+- The 🔗 sign marks a Google Doc, and a click shows it at Google.
+- The folder has no small view of an image.
+- Just a sign in for the whole cloud can see this folder.
 
 ### The app store's public shelf needs no sign in
 

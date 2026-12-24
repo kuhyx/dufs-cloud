@@ -1,6 +1,7 @@
 import type { DufsClient } from "../api/dufs-client.ts";
 import type { DirEntry } from "../api/types.ts";
 import type { Progress } from "../lib/playback-progress.ts";
+import { isDriveLink } from "../lib/drive-link.ts";
 import { humanSize, isAudio, isImage, isPdf, isText, isVideo } from "../lib/paths.ts";
 import { h } from "./dom.ts";
 
@@ -48,6 +49,7 @@ function thumb(client: DufsClient, entry: DirEntry): HTMLElement {
 function fileIcon(name: string): string {
   if (isPdf(name)) return "📕";
   if (isAudio(name)) return "🎵";
+  if (isDriveLink(name)) return "🔗";
   if (isText(name)) return "📝";
   return "📄";
 }
@@ -136,6 +138,7 @@ export function buildTile(host: TileHost, client: DufsClient, entry: DirEntry): 
   const activate = (): void => {
     if (entry.kind === "dir") host.fire("open-dir", entry.path);
     else if (opensViewer) host.fire("open-media", entry);
+    else if (isDriveLink(entry.name)) host.fire("open-link", entry);
     else if (isText(entry.name)) host.fire("edit-text", entry);
   };
   const main = h(

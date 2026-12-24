@@ -7,6 +7,8 @@ import 'package:dufs_client/screens/pdf_screen.dart'
 import 'package:dufs_client/screens/text_editor_screen.dart';
 import 'package:dufs_client/screens/video_screen.dart';
 import 'package:dufs_client/services/dufs_client.dart';
+import 'package:dufs_client/services/public_downloads.dart';
+import 'package:dufs_client/util/drive_link.dart';
 import 'package:dufs_client/util/sidecar_subtitles.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -68,6 +70,8 @@ mixin BrowserOpener on BrowserBatch {
         ),
       );
     } else if (entry.isText) {
+      if (entry.isDriveLink && await _openDoc(client, entry)) return;
+      if (!mounted) return;
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => TextEditorScreen(
@@ -79,6 +83,17 @@ mixin BrowserOpener on BrowserBatch {
       );
     } else {
       await download(entry);
+    }
+  }
+
+  /// Opens the Google Doc behind a link page; false leaves it to the text view.
+  Future<bool> _openDoc(DufsClient client, DirEntry entry) async {
+    try {
+      final url = driveLinkTarget(await client.readText(entry.path));
+      if (url == null) return false;
+      return await (widget.publicDownloads ?? PublicDownloads()).openLink(url);
+    } on Exception {
+      return false;
     }
   }
 

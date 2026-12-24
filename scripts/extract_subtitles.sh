@@ -239,7 +239,7 @@ while IFS= read -r src; do
 		continue
 	fi
 	made=$((made + 1))
-done < <("$FD" "${FD_ARGS[@]}" --type f \
+done < <("$FD" "${FD_ARGS[@]}" --type f --one-file-system \
 	--exclude .thumbs --exclude .proxies --exclude .subs --exclude _thumbs \
 	. "$ROOT" 2>/dev/null || true)
 

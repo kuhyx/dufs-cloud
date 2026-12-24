@@ -1,0 +1,23 @@
+[Unit]
+# Google Drive, read-only, as a folder of the dufs cloud. dufs then serves it
+# like any other folder, so the web view and the app both show it.
+# __MOUNT__ is set by scripts/setup_google_drive.sh at install time.
+Description=Google Drive in the dufs cloud (read-only)
+After=network-online.target
+
+[Service]
+Type=notify
+# A mount left by a killed rclone answers every read with an error.
+ExecStartPre=-/usr/bin/fusermount3 -uz "__MOUNT__"
+# --vfs-refresh loads the whole folder tree once and --poll-interval keeps it
+# fresh, so a search of the cloud reads memory instead of asking Google once
+# per folder. A Google Doc has no size, which dufs would serve as an empty
+# file; link.html is a small page that leads to the Doc.
+ExecStart=/usr/bin/rclone mount gdrive: "__MOUNT__" --read-only --umask 077 --vfs-refresh --dir-cache-time 24h --poll-interval 1m --drive-export-formats link.html
+ExecStop=/usr/bin/fusermount3 -uz "__MOUNT__"
+Restart=always
+RestartSec=30
+# No NoNewPrivileges here: fusermount3 is setuid.
+
+[Install]
+WantedBy=default.target

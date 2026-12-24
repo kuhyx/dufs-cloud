@@ -67,6 +67,7 @@ class FakeDownloads extends PublicDownloads {
   final bool failSave;
   final List<String> staged = <String>[];
   final List<SavedFile> opened = <SavedFile>[];
+  final List<Uri> links = <Uri>[];
 
   @override
   Future<SavedFile> save(String tempPath, String name) async {
@@ -83,6 +84,12 @@ class FakeDownloads extends PublicDownloads {
   @override
   Future<bool> open(SavedFile file) async {
     opened.add(file);
+    return openOk;
+  }
+
+  @override
+  Future<bool> openLink(Uri url) async {
+    links.add(url);
     return openOk;
   }
 }

@@ -179,6 +179,7 @@ class EntryTile extends StatelessWidget {
     if (entry.isImage) return Icons.image;
     if (entry.isAudio) return Icons.audiotrack;
     if (entry.isPdf) return Icons.picture_as_pdf;
+    if (entry.isDriveLink) return Icons.link;
     if (entry.isText) return Icons.description;
     return Icons.insert_drive_file;
   }

@@ -84,4 +84,14 @@ void main() {
       expect(await PublicDownloads().open(file), isFalse);
     },
   );
+
+  test('openLink() passes only the address', () async {
+    final url = Uri.parse('https://docs.google.com/d/1');
+    handle((call) async => true);
+    expect(await PublicDownloads().openLink(url), isTrue);
+    expect(calls.single.method, 'openUri');
+    expect(calls.single.arguments, {'uri': 'https://docs.google.com/d/1'});
+    handle((call) async => null);
+    expect(await PublicDownloads().openLink(url), isFalse);
+  });
 }

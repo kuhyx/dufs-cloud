@@ -104,6 +104,7 @@ export class CloudGallery extends HTMLElement {
     });
     on("open-dir", st.go);
     on("open-media", st.openMedia);
+    on("open-link", st.openLink);
     on("edit-text", st.dialogs.setEditEntry);
     on("delete", st.dialogs.setDeleteEntry);
     on("rename", st.dialogs.setRenameEntry);

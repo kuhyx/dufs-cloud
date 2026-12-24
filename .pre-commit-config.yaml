@@ -70,11 +70,15 @@ repos:
           |\.github/workflows/.*\.ya?ml)$
 
       - id: bats-scripts
-        name: bats (scripts/tests)
-        entry: bats scripts/tests
+        name: bats (tests of the changed scripts)
+        # x.sh and x.bats run x.bats; a shared helper runs them all. All of
+        # them each time takes longer than a commit hook may.
+        entry: >-
+          bash -c 'for f in "$@"; do t="scripts/tests/$(basename "${f%.*}").bats";
+          [[ -e $t ]] || t=scripts/tests; echo "$t"; done | sort -u | xargs bats' bats-changed
         language: system
-        pass_filenames: false
-        files: ^scripts/(add_dufs_login\.sh|firebase_backup_on_failure\.sh|deploy\.sh|lib/deploy_phone\.sh|tests/.*\.(bats|bash))$
+        require_serial: true
+        files: ^scripts/(add_dufs_login\.sh|setup_google_drive\.sh|firebase_backup_on_failure\.sh|deploy\.sh|lib/deploy_phone\.sh|tests/.*\.(bats|bash))$
 
       - id: ruff-format
         name: ruff format

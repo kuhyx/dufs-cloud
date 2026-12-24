@@ -1,3 +1,4 @@
+import 'package:dufs_client/util/drive_link.dart' as drive;
 import 'package:dufs_client/util/paths.dart' as paths;
 
 /// Whether a cloud entry is a directory or a file.
@@ -74,6 +75,9 @@ class DirEntry {
 
   /// Whether this file is a playable video (by extension).
   bool get isVideo => paths.isVideo(name);
+
+  /// Whether this file is a link page to a Google Doc.
+  bool get isDriveLink => drive.isDriveLink(name);
 
   /// Whether this file is an editable text file (by extension).
   bool get isText => paths.isText(name);

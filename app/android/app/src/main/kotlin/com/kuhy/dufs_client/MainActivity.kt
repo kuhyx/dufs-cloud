@@ -53,8 +53,8 @@ class MainActivity : FlutterActivity() {
                     "openUri" -> {
                         val uri = call.argument<String>("uri")
                         val mime = call.argument<String>("mime")
-                        if (uri == null || mime == null) {
-                            result.error("args", "uri and mime are required", null)
+                        if (uri == null) {
+                            result.error("args", "uri is required", null)
                         } else {
                             result.success(openUri(Uri.parse(uri), mime))
                         }
@@ -177,10 +177,11 @@ class MainActivity : FlutterActivity() {
         )
     }
 
-    // ACTION_VIEW on a MediaStore URI. No resolveActivity() pre-check: under
-    // Android 11 package visibility it returns null even when a viewer exists,
-    // so the only reliable probe is to try and catch.
-    private fun openUri(uri: Uri, mime: String): Boolean {
+    // ACTION_VIEW on a MediaStore URI, or on a web link (no mime). No
+    // resolveActivity() pre-check: under Android 11 package visibility it
+    // returns null even when a viewer exists, so the only reliable probe is to
+    // try and catch.
+    private fun openUri(uri: Uri, mime: String?): Boolean {
         val intent = Intent(Intent.ACTION_VIEW)
             .setDataAndType(uri, mime)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)

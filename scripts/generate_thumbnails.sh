@@ -126,7 +126,7 @@ while IFS= read -r src; do
 		skipped=$((skipped + 1)); continue
 	fi
 	CAND+=("$src"); CAND_REL+=("$rel")
-done < <("$FD" "${FD_ARGS[@]}" --type f --exclude '.thumbs' --exclude '_thumbs' --exclude '.proxies' . "$ROOT" 2>/dev/null || true)
+done < <("$FD" "${FD_ARGS[@]}" --type f --one-file-system --exclude '.thumbs' --exclude '_thumbs' --exclude '.proxies' . "$ROOT" 2>/dev/null || true)
 
 # One batched stat for every candidate, so recognising known-bad files costs a
 # constant two forks rather than one per broken file. Output is one line per
