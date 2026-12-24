@@ -27,6 +27,21 @@ describe("hash path", () => {
     hashPath.dispose();
   });
 
+  it("keeps spaces, accents, # and % in a folder's name", () => {
+    const hashPath = createHashPath();
+    for (const path of ["/Google Drive", "/Cały weekend", "/a#b", "/100%25"]) {
+      hashPath.navigate(path);
+      fireHashChange();
+      expect(hashPath.getState()).toBe(path);
+    }
+    hashPath.dispose();
+  });
+
+  it("reads a hand-typed address that is no valid encoding as it stands", () => {
+    window.location.hash = "#/100%";
+    expect(readHash()).toBe("/100%");
+  });
+
   it("ignores hash changes after dispose", () => {
     const hashPath = createHashPath();
     hashPath.dispose();
