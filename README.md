@@ -220,7 +220,9 @@ scripts/setup_google_drive.sh --remove   # This takes both folders out
 - The cloud can just read your Drive, so it cannot change a file there.
 - Your PC keeps the Google sign in.
 - `rclone` keeps the folders up, as the user `services` `dufs-google-drive` and `dufs-google-drive-shared`.
-- The folders show a new file in about a minute.
+- `Google Drive` shows a new file in about a minute.
+- The shared folder can take a day to show a new file.
+- If two folders have the same name, the cloud shows just one.
 - The 🔗 sign marks a Google Doc, and a click shows it at Google.
 - The folders have no small view of an image.
 - Just a sign in for the whole cloud can see these folders.
