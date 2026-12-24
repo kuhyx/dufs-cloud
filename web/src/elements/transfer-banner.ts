@@ -46,13 +46,13 @@ export class TransferBanner extends HTMLElement {
     this.append(
       h(
         "div",
-        { class: "transfer", role: "status" },
+        { class: "banner transfer", role: "status" },
         h("div", { class: "transfer-text" }, this.#title, this.#detail, this.#bar),
         h(
           "button",
           {
             type: "button",
-            class: "ghost",
+            class: "icon-btn",
             "aria-label": "Cancel",
             onclick: () => {
               emit(this, "cancel");

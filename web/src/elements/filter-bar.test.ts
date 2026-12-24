@@ -173,7 +173,7 @@ describe("filter-bar", () => {
 
   it("shows indexing progress and a cancel control", () => {
     const { bar, events } = mount({ indexing: true });
-    expect(screen.getByRole("status", { name: "Indexing cloud" })).toHaveTextContent("⟳");
+    expect(screen.getByRole("status", { name: "Indexing cloud" }).querySelector(".spinner")).not.toBeNull();
     expect(screen.queryByLabelText("Folders indexed")).toBeNull();
     bar.indexProgress = { folders: 3, entries: 42, path: "/a" };
     expect(screen.getByLabelText("Folders indexed")).toHaveTextContent("📁 3");

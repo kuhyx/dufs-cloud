@@ -41,7 +41,7 @@ describe("confirm-dialog", () => {
     expect(el.confirmLabel).toBe("Delete");
     expect(el.confirmGlyph).toBe("🗑");
     const confirm = screen.getByRole("button", { name: "Delete" });
-    expect(confirm).toHaveClass("danger");
+    expect(confirm).toHaveClass("btn-danger");
     expect(confirm).toHaveTextContent("🗑");
     await userEvent.click(confirm);
     expect(onConfirm).toHaveBeenCalledOnce();

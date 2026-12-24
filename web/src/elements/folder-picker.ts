@@ -86,7 +86,7 @@ export class FolderPicker extends HTMLElement {
   }
 
   #rowButton(label: string, dir: string): HTMLLIElement {
-    const button = h("button", { type: "button", class: "picker-row" }, label);
+    const button = h("button", { type: "button", class: "list-row picker-row" }, label);
     button.addEventListener("click", () => {
       this.#navigate(dir);
     });
@@ -113,15 +113,15 @@ export class FolderPicker extends HTMLElement {
   }
 
   #actions(): HTMLElement {
-    const cancel = h("button", { type: "button", "aria-label": "Cancel" }, "✕");
+    const cancel = h("button", { type: "button", class: "btn-quiet", "aria-label": "Cancel" }, "✕");
     cancel.addEventListener("click", () => {
       this.#emit("cancel");
     });
-    const pick = h("button", { type: "button", class: "primary", "aria-label": "Move here" }, "✓");
+    const pick = h("button", { type: "button", class: "btn-primary", "aria-label": "Move here" }, "✓");
     pick.addEventListener("click", () => {
       this.#emit("pick", this.#dir);
     });
-    return h("div", { class: "dialog-actions" }, cancel, pick);
+    return h("div", { class: "actions dialog-actions" }, cancel, pick);
   }
 
   #render(): void {

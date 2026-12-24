@@ -21,7 +21,7 @@ export class SelectionBar extends HTMLElement {
     this.style.display = "contents";
     this.count = this.#count;
     // Icon-only: the glyph paints, the old word is the spoken label.
-    const button = (event: string, label: string, glyph: string, cls?: string): HTMLButtonElement =>
+    const button = (event: string, label: string, glyph: string, cls = "icon-btn"): HTMLButtonElement =>
       h(
         "button",
         {
@@ -42,7 +42,7 @@ export class SelectionBar extends HTMLElement {
         button("share", "Share link", "🔗"),
         button("move", "Move", "➜📁"),
         button("download", "Download", "⭳"),
-        button("delete", "Delete", "🗑", "danger"),
+        button("delete", "Delete", "🗑", "btn-danger"),
         button("clear", "Clear", "✕"),
       ),
     );

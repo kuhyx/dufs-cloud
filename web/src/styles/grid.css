@@ -16,25 +16,8 @@
 .picker-list li {
   padding: 0.1rem var(--space-2);
 }
-.picker-row {
-  width: 100%;
-  text-align: left;
-  background: none;
-  border: none;
-  padding: var(--space-2);
-  border-radius: calc(var(--radius-sm) - 0.1rem);
-}
-.picker-row:hover {
-  background: var(--surface-1);
-}
 .prompt-input {
   width: 100%;
-  font: inherit;
-  color: var(--text);
-  background: var(--surface-1);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: var(--space-2);
   margin-top: var(--space-2);
 }
 
@@ -60,11 +43,10 @@
 }
 .tile {
   position: relative;
-  background: var(--surface-1);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  padding: 0;
   overflow: hidden;
 }
+/* The tile's hit area: a .bare button around the picture and the name. */
 .tile-main {
   display: flex;
   flex-direction: column;
@@ -72,7 +54,10 @@
   border: none;
   background: none;
   padding: 0;
+  color: inherit;
+  font: inherit;
   text-align: left;
+  cursor: pointer;
 }
 .tile-preview {
   position: relative;
@@ -132,20 +117,6 @@
 .tile:focus-within .tile-actions {
   opacity: 1;
 }
-.tile-act {
-  background: rgba(33, 29, 27, 0.55);
-  color: var(--on-scrim);
-  border: none;
-  border-radius: calc(var(--radius-sm) - 0.15rem);
-  padding: 0.15rem 0.35rem;
-  font-size: 0.8rem;
-  text-decoration: none;
-  line-height: 1;
-}
-.tile-act.danger:hover {
-  background: var(--danger);
-}
-
 /* playback progress: a thin bar on the tile's bottom edge, a done glyph once
    finished, and a one-shot warning glyph on the player when a save fails */
 .progress-bar {
@@ -204,7 +175,10 @@
   place-items: center;
   background: var(--overlay);
 }
+/* Here <dialog> is only the full-screen wrapper; the card is its .dialog. */
 dialog.overlay {
+  /* one-look: a wrapper that covers the screen has no corners of its own */
+  border-radius: 0;
   margin: 0;
   padding: 0;
   border: 0;
@@ -218,41 +192,9 @@ dialog.overlay:not([open]) {
   display: none;
 }
 dialog.overlay::backdrop {
+  /* one-look: the wrapper paints the scrim itself, a second one would double it */
   background: transparent;
 }
-.dialog {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 1.1rem 1.2rem;
-  max-width: min(92vw, 40rem);
-  width: 100%;
-  /* Same depth technique as .extpicker-menu (one shadow tier, floating
-     overlays only) rather than border-only — consolidated per rule 27.
-     Larger tier since a modal sits above a dropdown. Cleared in dark mode. */
-  box-shadow: var(--shadow-2);
-}
-.dialog-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-2);
-  margin-top: var(--space-3);
-}
-.dialog-actions button {
-  border: 1px solid var(--border);
-  background: var(--surface-1);
-}
-.dialog-actions .danger {
-  background: var(--danger);
-  color: var(--on-fill);
-  border-color: var(--danger);
-}
-.dialog-actions .primary {
-  background: var(--accent);
-  color: var(--on-fill);
-  border-color: var(--accent);
-}
-
 /* share dialog: lifetime row, the new link, the live links */
 .share-lifetimes,
 .share-made,
@@ -261,20 +203,6 @@ dialog.overlay::backdrop {
   gap: var(--space-2);
   align-items: center;
   margin-top: var(--space-3);
-}
-.share-lifetimes button,
-.share-made button,
-.share-link button {
-  border: 1px solid var(--border);
-  background: var(--surface-1);
-}
-.share-made .primary {
-  background: var(--accent);
-  color: var(--on-fill);
-  border-color: var(--accent);
-}
-.share-link .danger {
-  color: var(--danger);
 }
 .share-url.prompt-input {
   flex: 1;

@@ -48,8 +48,8 @@ export class ShareDialog extends HTMLElement {
     this.#links,
     h(
       "div",
-      { class: "dialog-actions" },
-      h("button", { type: "button", "aria-label": "Close", onclick: () => {
+      { class: "actions dialog-actions" },
+      h("button", { type: "button", class: "btn-quiet", "aria-label": "Close", onclick: () => {
         emit(this, "close");
       } }, "✕"),
     ),
@@ -98,7 +98,7 @@ export class ShareDialog extends HTMLElement {
   #showMade(made: CreatedShare): void {
     const field = h("input", { type: "text", readonly: true, class: "prompt-input share-url", "aria-label": "Share link" });
     field.value = made.url;
-    const copy = h("button", { type: "button", class: "primary", "aria-label": "Copy link" }, "📋");
+    const copy = h("button", { type: "button", class: "btn-primary", "aria-label": "Copy link" }, "📋");
     copy.addEventListener("click", () => {
       field.select();
       navigator.clipboard.writeText(made.url).then(
@@ -128,7 +128,7 @@ export class ShareDialog extends HTMLElement {
   }
 
   #row(shares: ShareClient, link: ShareLink): HTMLLIElement {
-    const revoke = h("button", { type: "button", class: "danger", "aria-label": "Revoke link" }, "🗑");
+    const revoke = h("button", { type: "button", class: "btn-danger btn-small", "aria-label": "Revoke link" }, "🗑");
     revoke.addEventListener("click", () => {
       void this.#revoke(shares, link.id);
     });

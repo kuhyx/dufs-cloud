@@ -14,7 +14,7 @@ export class PromptDialog extends HTMLElement {
   readonly #subject = h("span", { class: "prompt-subject" });
   readonly #heading = h("p", { class: "prompt-heading" }, this.#glyph, this.#subject);
   readonly #input = h("input", { class: "prompt-input", type: "text" });
-  readonly #confirm = h("button", { type: "button", class: "primary", disabled: true }, "✓");
+  readonly #confirm = h("button", { type: "button", class: "btn-primary", disabled: true }, "✓");
   readonly #dialog = modal(
     "dialog",
     () => {
@@ -25,11 +25,12 @@ export class PromptDialog extends HTMLElement {
     this.#input,
     h(
       "div",
-      { class: "dialog-actions" },
+      { class: "actions dialog-actions" },
       h(
         "button",
         {
           type: "button",
+          class: "btn-quiet",
           "aria-label": "Cancel",
           onclick: () => {
             emit(this, "cancel");

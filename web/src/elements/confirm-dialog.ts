@@ -14,7 +14,7 @@ export class ConfirmDialog extends HTMLElement {
     "button",
     {
       type: "button",
-      class: "danger",
+      class: "btn-danger",
       onclick: () => {
         emit(this, "confirm");
       },
@@ -30,11 +30,12 @@ export class ConfirmDialog extends HTMLElement {
     this.#body,
     h(
       "div",
-      { class: "dialog-actions" },
+      { class: "actions dialog-actions" },
       h(
         "button",
         {
           type: "button",
+          class: "btn-quiet",
           "aria-label": "Cancel",
           onclick: () => {
             emit(this, "cancel");

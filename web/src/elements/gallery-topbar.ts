@@ -6,7 +6,7 @@ import { h } from "./dom.ts";
 import { define, emit, syncChildren, upgradeProps } from "./element-kit.ts";
 
 /** An icon-only button: the glyph paints, `label` is spoken. */
-export function iconButton(label: string, glyph: string, cls?: string): HTMLButtonElement {
+export function iconButton(label: string, glyph: string, cls = "icon-btn"): HTMLButtonElement {
   return h("button", { type: "button", class: cls, "aria-label": label }, glyph);
 }
 
@@ -37,7 +37,7 @@ export class GalleryTopbar extends HTMLElement {
     shares.addEventListener("click", () => {
       emit(this, "shares");
     });
-    const upload = iconButton("Upload", "⭱", "primary");
+    const upload = iconButton("Upload", "⭱", "btn-primary");
     upload.addEventListener("click", () => {
       fileInput.click();
     });
@@ -83,7 +83,7 @@ export class GalleryTopbar extends HTMLElement {
     this.#busyNote.setAttribute("aria-label", b.spoken);
     this.#busyNote.replaceChildren(
       ...[
-        running && h("span", { class: "spinner", "aria-hidden": "true" }, "⟳"),
+        running && h("span", { class: "spinner", "aria-hidden": "true" }),
         h("span", { class: "busy-glyph", "aria-hidden": "true" }, BUSY_GLYPH[b.kind]),
         b.count !== undefined && h("span", { class: "busy-count" }, b.count),
         b.name !== undefined && h("span", { class: "busy-name" }, b.name),
@@ -99,7 +99,7 @@ export class GalleryTopbar extends HTMLElement {
           "span",
           {},
           // The root crumb is the cloud itself: a home glyph, spoken by name.
-          h("button", { type: "button", class: "crumb", "aria-label": i === 0 ? "Cloud" : null, onClick: () => {
+          h("button", { type: "button", class: "btn-quiet crumb", "aria-label": i === 0 ? "Cloud" : null, onClick: () => {
             emit(this, "go", c.path);
           } }, i === 0 ? "⌂" : c.name),
           i < all.length - 1 && h("span", { class: "crumb-sep" }, "/"),

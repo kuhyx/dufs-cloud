@@ -33,7 +33,7 @@ describe("text-editor", () => {
     expect(el.client).toBe(c);
     expect(el.entry).toBe(entry);
     expect(screen.getByRole("status", { name: "loading" })).toHaveClass("editor-status");
-    expect(screen.getByRole("status")).toHaveTextContent("⟳");
+    expect(screen.getByRole("status").querySelector(".spinner")).not.toBeNull();
     expect(screen.getByRole("textbox")).toBeDisabled();
     expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
     const area = await screen.findByDisplayValue("body");

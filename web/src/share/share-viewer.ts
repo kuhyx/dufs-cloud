@@ -21,7 +21,7 @@ export function previewOf(api: ShareApi, place: Place, name: string): HTMLElemen
     });
     return pre;
   }
-  return h("a", { class: "share-big", href: api.rawUrl(place, true), "aria-label": `Download ${name}` }, "⭳");
+  return h("a", { class: "btn-primary btn-big share-big", href: api.rawUrl(place, true), "aria-label": `Download ${name}` }, "⭳");
 }
 
 export class ShareViewer extends HTMLElement {
@@ -57,8 +57,8 @@ export class ShareViewer extends HTMLElement {
   }
 
   preview(place: Place, name: string): void {
-    const close = h("button", { type: "button", "aria-label": "Close", onclick: () => { this.#overlay.close(); } }, "✕");
-    const save = h("a", { href: this.api.rawUrl(place, true), "aria-label": `Download ${name}` }, "⭳");
+    const close = h("button", { type: "button", class: "icon-btn on-image", "aria-label": "Close", onclick: () => { this.#overlay.close(); } }, "✕");
+    const save = h("a", { class: "icon-btn on-image", href: this.api.rawUrl(place, true), "aria-label": `Download ${name}` }, "⭳");
     this.#overlay.replaceChildren(
       h("div", { class: "share-preview" }, h("div", { class: "share-bar" }, h("span", {}, name), save, close),
         previewOf(this.api, place, name)),
@@ -76,8 +76,8 @@ export class ShareViewer extends HTMLElement {
     if (shown.kind === "dir") {
       const { place } = shown;
       head.push(
-        h("button", { type: "button", "aria-label": "Up", onclick: () => void this.#up(place) }, "⬆"),
-        h("a", { href: this.api.zipUrl(place), "aria-label": "Download all as zip" }, "🗜"),
+        h("button", { type: "button", class: "icon-btn", "aria-label": "Up", onclick: () => void this.#up(place) }, "⬆"),
+        h("a", { class: "icon-btn", href: this.api.zipUrl(place), "aria-label": "Download all as zip" }, "🗜"),
       );
     }
     this.#body.replaceChildren(h("nav", { class: "share-head" }, ...head), h("ul", { class: "share-grid" }, ...rows));
@@ -107,14 +107,14 @@ export class ShareViewer extends HTMLElement {
         : h("span", { class: "share-icon", "aria-hidden": "true" }, dir ? "📁" : "📄");
     const open = h(
       "button",
-      { type: "button", class: "share-open", onclick: () => {
+      { type: "button", class: "bare share-open", onclick: () => {
         if (dir) void this.open(place);
         else this.preview(place, e.name);
       } },
       thumb, h("span", { class: "share-name" }, e.name), !dir && h("span", { class: "share-size" }, humanSize(e.size)),
     );
     const href = dir ? this.api.zipUrl(place) : this.api.rawUrl(place, true);
-    return h("li", { class: "share-tile" }, open, h("a", { href, "aria-label": `Download ${e.name}` }, "⭳"));
+    return h("li", { class: "card share-tile" }, open, h("a", { class: "icon-btn", href, "aria-label": `Download ${e.name}` }, "⭳"));
   }
 }
 

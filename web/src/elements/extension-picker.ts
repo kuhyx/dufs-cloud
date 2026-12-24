@@ -120,7 +120,7 @@ export class ExtensionPicker extends HTMLElement {
   #buildPopup(): Node[] {
     const backdrop = h("button", {
       type: "button",
-      class: "extpicker-backdrop",
+      class: "bare extpicker-backdrop",
       "aria-label": "Close extension menu",
     });
     backdrop.addEventListener("click", () => {
@@ -128,7 +128,7 @@ export class ExtensionPicker extends HTMLElement {
       this.#render();
     });
     // No hint line: each option's ✓ / ✕ / blank glyph already shows its state.
-    const menu = h("div", { class: "extpicker-menu" });
+    const menu = h("div", { class: "menu extpicker-menu" });
     if (this.#available.length === 0) {
       menu.append(
         h("p", { class: "muted extpicker-empty", "aria-label": "No extensions in view." }, "∅"),

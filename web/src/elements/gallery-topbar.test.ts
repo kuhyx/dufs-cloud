@@ -51,7 +51,7 @@ describe("gallery-topbar", () => {
     const note = screen.getByRole("status", { name: "Moving 2 item(s)…" });
     expect(note).toHaveClass("busy");
     expect(note.querySelector(".spinner")).not.toBeNull();
-    expect(note).toHaveTextContent("⟳➜📁2");
+    expect(note).toHaveTextContent("➜📁2");
     bar.busy = null;
     expect(document.querySelector(".busy")).toBeNull();
   });

@@ -66,7 +66,7 @@ export class ResultGroups extends HTMLElement {
         "button",
         {
           type: "button",
-          class: "group-toggle",
+          class: "icon-btn group-toggle",
           "aria-label": isCollapsed ? `Expand ${folder}` : `Collapse ${folder}`,
           "aria-expanded": String(!isCollapsed),
           onClick: () => {
@@ -79,7 +79,7 @@ export class ResultGroups extends HTMLElement {
         "button",
         {
           type: "button",
-          class: "group-path",
+          class: "btn-quiet group-path",
           onClick: () => {
             emit(this, "open-dir", folder);
           },

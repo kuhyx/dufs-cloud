@@ -146,10 +146,10 @@ export class MediaViewer extends HTMLElement {
     const overlay = h(
       "div",
       { class: "overlay viewer", role: "dialog", "aria-modal": "true" },
-      this.#button("viewer-close", "Close", "✕", "close"),
-      this.#button("viewer-nav prev", "Previous", "‹", "prev"),
+      this.#button("icon-btn on-image viewer-close", "Close", "✕", "close"),
+      this.#button("icon-btn on-image viewer-nav prev", "Previous", "‹", "prev"),
       stage,
-      this.#button("viewer-nav next", "Next", "›", "next"),
+      this.#button("icon-btn on-image viewer-nav next", "Next", "›", "next"),
     );
     if (this.#video !== null) {
       this.#controls = createControls(this.#video, {
@@ -234,7 +234,7 @@ export class MediaViewer extends HTMLElement {
       this.#media = h("audio", { class: "viewer-audio", src: url, controls: true, autoplay: true });
       return keepClicks(h("div", { class: "viewer-fallback" }, h("p", {}, name), this.#media));
     }
-    this.#media = h("a", { href: url, download: true, class: "viewer-download", "aria-label": "Download", title: "Download" }, "⭳");
+    this.#media = h("a", { href: url, download: true, class: "btn-primary viewer-download", "aria-label": "Download", title: "Download" }, "⭳");
     return h("div", { class: "viewer-fallback" }, h("p", {}, name), this.#media);
   }
 }

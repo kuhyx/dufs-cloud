@@ -55,7 +55,7 @@ export class AudioMenu extends HTMLElement {
         "button",
         {
           type: "button",
-          class: "audio-toggle",
+          class: "on-image audio-toggle",
           "aria-expanded": String(this.#open),
           "aria-label": "Audio track",
         },
@@ -96,7 +96,7 @@ export class AudioMenu extends HTMLElement {
       });
       return item;
     });
-    return h("div", { class: "audio-panel", role: "menu" }, ...items);
+    return h("div", { class: "menu audio-panel", role: "menu" }, ...items);
   }
 }
 

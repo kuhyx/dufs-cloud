@@ -78,13 +78,13 @@ function actions(host: TileHost, client: DufsClient, entry: DirEntry): HTMLEleme
     "div",
     { class: "tile-actions" },
     h("a", {
-      class: "tile-act",
+      class: "btn btn-small on-image tile-act",
       href: client.fileUrl(entry.path),
       download: true,
       "aria-label": `Download ${entry.name}`,
     }, "⭳"),
-    act("tile-act", "Rename", "✏️", "rename"),
-    act("tile-act danger", "Delete", "🗑", "delete"),
+    act("btn-small on-image tile-act", "Rename", "✏️", "rename"),
+    act("btn-small on-image tile-act", "Delete", "🗑", "delete"),
   );
 }
 
@@ -143,7 +143,7 @@ export function buildTile(host: TileHost, client: DufsClient, entry: DirEntry): 
   };
   const main = h(
     "button",
-    { type: "button", class: "tile-main", onClick: activate },
+    { type: "button", class: "bare tile-main", onClick: activate },
     preview(client, entry, hasThumb),
     h("span", { class: "tile-name", title: entry.name }, entry.name),
     entry.kind === "file" && h("span", { class: "tile-size" }, humanSize(entry.size)),

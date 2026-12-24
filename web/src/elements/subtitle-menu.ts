@@ -53,7 +53,7 @@ export class SubtitleMenu extends HTMLElement {
         "button",
         {
           type: "button",
-          class: "subtitle-toggle",
+          class: "on-image subtitle-toggle",
           "aria-expanded": String(this.#open),
           "aria-label": "Subtitles",
         },
@@ -118,7 +118,7 @@ export class SubtitleMenu extends HTMLElement {
     );
     return h(
       "div",
-      { class: "subtitle-panel", role: "menu" },
+      { class: "menu subtitle-panel", role: "menu" },
       this.#choice("Off", "⊘", null),
       ...this.#tracks.map((track) => this.#choice(subtitleLabel(track), subtitleShortLabel(track), track)),
       offset,

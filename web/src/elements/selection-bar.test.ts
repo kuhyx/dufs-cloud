@@ -17,7 +17,7 @@ describe("selection-bar", () => {
     expect(screen.getByRole("status", { name: "3 selected" })).toHaveTextContent("☑ 3");
     expect(screen.getByRole("button", { name: "Move" })).toHaveTextContent("➜📁");
     expect(bar.querySelector(".selbar")).not.toBeNull();
-    expect(screen.getByRole("button", { name: "Delete" })).toHaveClass("danger");
+    expect(screen.getByRole("button", { name: "Delete" })).toHaveClass("btn-danger");
     const seen = vi.fn();
     expect(screen.getByRole("button", { name: "Share link" })).toHaveTextContent("🔗");
     for (const type of ["share", "move", "download", "delete", "clear"]) {

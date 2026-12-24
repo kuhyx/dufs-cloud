@@ -44,10 +44,10 @@ export class FilterBar extends HTMLElement {
     ...TYPE_OPTIONS.map((o) => h("option", { value: o.value, "aria-label": o.label }, o.glyph)));
   readonly #sortKey = h("select", { "aria-label": "Sort by" },
     ...SORT_OPTIONS.map((o) => h("option", { value: o.value, "aria-label": o.label }, o.glyph)));
-  readonly #dir = h("button", { type: "button", class: "filter-dir" });
+  readonly #dir = h("button", { type: "button", class: "icon-btn filter-dir" });
   readonly #busy = h("span", { class: "busy", role: "status", "aria-label": "Indexing cloud" });
-  readonly #cancel = h("button", { type: "button", class: "filter-clear", "aria-label": "Cancel indexing" }, "✕");
-  readonly #clear = h("button", { type: "button", class: "filter-clear", "aria-label": "Clear filters", title: "Reset" }, "🧹");
+  readonly #cancel = h("button", { type: "button", class: "icon-btn filter-clear", "aria-label": "Cancel indexing" }, "✕");
+  readonly #clear = h("button", { type: "button", class: "icon-btn filter-clear", "aria-label": "Clear filters", title: "Reset" }, "🧹");
   readonly #ext = child("extension-picker");
   readonly #size = child("size-range");
   readonly #duration = child("duration-range");
@@ -121,7 +121,7 @@ export class FilterBar extends HTMLElement {
     setProps(this.#resolution, { minPixels: f.minPixels, maxPixels: f.maxPixels });
     const p = this.indexProgress;
     this.#busy.replaceChildren(
-      h("span", { class: "spinner", "aria-hidden": "true" }, "⟳"),
+      h("span", { class: "spinner", "aria-hidden": "true" }),
       ...(p === undefined
         ? []
         : [

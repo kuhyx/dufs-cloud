@@ -88,7 +88,7 @@ export class CloudGrid extends HTMLElement implements TileHost {
       tile.checkbox.checked = isSel;
       tile.li.draggable = this.#dragEnabled;
       setMarker(tile, this.#progress.get(entry.path));
-      tile.li.className = `tile tile-${entry.kind}${isSel ? " tile-selected" : ""}${
+      tile.li.className = `card tile tile-${entry.kind}${isSel ? " tile-selected" : ""}${
         this.#dropTarget === entry.path ? " tile-drop" : ""
       }`;
       return tile.li;

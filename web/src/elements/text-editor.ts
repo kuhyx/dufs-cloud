@@ -30,11 +30,12 @@ export class TextEditor extends HTMLElement {
     this.#area,
     h(
       "div",
-      { class: "dialog-actions" },
+      { class: "actions dialog-actions" },
       h(
         "button",
         {
           type: "button",
+          class: "btn-quiet",
           "aria-label": "Close",
           onclick: () => {
             emit(this, "close");
@@ -88,8 +89,10 @@ export class TextEditor extends HTMLElement {
   // the old word or the error message is its spoken name, `data-status` the
   // state tests read.
   #show(status: Status, message: string | null): void {
-    const glyph = status === "error" ? "⚠" : status === "ready" ? (message === null ? "" : "✓") : "⟳";
-    this.#status.replaceChildren(glyph);
+    const done = message === null ? "" : "✓";
+    const busy = status === "loading" || status === "saving";
+    const glyph = status === "error" ? "⚠" : done;
+    this.#status.replaceChildren(busy ? h("span", { class: "spinner", "aria-hidden": "true" }) : glyph);
     this.#status.dataset.status = status === "ready" && message !== null ? "saved" : status;
     this.#status.setAttribute("aria-label", message ?? status);
     this.#area.disabled = status === "loading";
