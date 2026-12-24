@@ -1,0 +1,5 @@
+# Read by todoImplementer's build wrapper: one compile per part of the suite instead of one per test file.
+# buildlock: one-compile
+# Three parts, not one: a part runs one file at a time, and the PDF server test hung beside other files.
+# buildlock: files-per-part=24
+# buildlock: one-bundle-coverage
