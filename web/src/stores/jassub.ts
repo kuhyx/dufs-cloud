@@ -35,8 +35,7 @@ export function createJassub(): Jassub {
     update: ({ video, track, fonts }) => {
       const joined = fonts.join("\n");
       if (
-        key !== null &&
-        key.video === video &&
+        key?.video === video &&
         key.track === track &&
         key.fonts === joined
       ) {

@@ -84,7 +84,7 @@ describe("text-free gallery", () => {
   it("whole-cloud search while indexing and with no match", async () => {
     const g = await mountGallery();
     fire(g.kid("filter-bar") as HTMLElement, "filter", {
-      ...(g.kid("filter-bar")?.filter as object), query: "zzz",
+      ...(g.kid("filter-bar")?.filter as object), type: "pdf", query: "zzz",
     });
     expectNoWords();
     await flush();

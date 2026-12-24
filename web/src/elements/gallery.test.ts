@@ -140,7 +140,7 @@ describe("cloud-gallery listing", () => {
     fire(bar, "sort", { key: "name", dir: "desc" });
     expect(names()).toEqual([before[0], ...before.slice(1).reverse()]);
     expect(bar.sort).toEqual({ key: "name", dir: "desc" });
-    fire(bar, "filter", { ...DEFAULT_FILTER, query: "zzz" });
+    fire(bar, "filter", { ...DEFAULT_FILTER, type: "pdf", query: "zzz" });
     expect(screen.getByLabelText("Indexing the whole cloud…")).toHaveTextContent("⟳");
     fire(bar, "activate");
     expect(bar.indexing).toBe(true);

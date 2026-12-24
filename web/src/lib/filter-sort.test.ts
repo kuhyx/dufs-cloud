@@ -181,6 +181,12 @@ describe("applyFilterSort — filtering", () => {
     const out = applyFilterSort(entries, meta, filter({ query: "no" }), sort());
     expect(names(out)).toEqual(["notes.txt"]);
   });
+
+  it("a query forgives a typo and is never empty", () => {
+    const found = (query: string) => names(applyFilterSort(entries, meta, filter({ query }), sort()));
+    expect(found("ntoes")).toEqual(["notes.txt"]);
+    expect(found("xqzwxqzw")).not.toEqual([]);
+  });
 });
 
 describe("applyFilterSort — sorting", () => {

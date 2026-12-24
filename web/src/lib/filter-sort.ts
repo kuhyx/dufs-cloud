@@ -1,4 +1,4 @@
-import { fuzzyMatch } from "@kuhyx/web-ui";
+import { fuzzyFilter } from "@kuhyx/ts-core";
 
 import type { DirEntry, MetaIndex } from "../api/types.ts";
 import { extname, isAudio, isImage, isPdf, isText, isVideo } from "./paths.ts";
@@ -120,7 +120,6 @@ function passesFilters(
   meta: MetaIndex,
   f: FilterState,
 ): boolean {
-  if (!fuzzyMatch(f.query, entry.name)) return false;
   if (f.type !== "all" && categoryOf(entry) !== f.type) return false;
   // Folders are navigation aids: they skip the file-only filters below.
   if (entry.kind === "dir") return true;
@@ -194,14 +193,15 @@ function compare(
   return sort.dir === "asc" ? c : -c;
 }
 
-/** Filter then sort `entries` using `meta` for index-only fields. Pure. */
+/** Filter then sort `entries` using `meta` for index-only fields. Pure. A query
+ * forgives typos and never empties the list: the closest entry stays. */
 export function applyFilterSort(
   entries: readonly DirEntry[],
   meta: MetaIndex,
   filter: FilterState,
   sort: SortState,
 ): DirEntry[] {
-  return entries
-    .filter((e) => passesFilters(e, meta, filter))
+  const passed = entries.filter((e) => passesFilters(e, meta, filter));
+  return fuzzyFilter(filter.query, passed, (e) => [e.name])
     .sort((a, b) => compare(a, b, meta, sort));
 }

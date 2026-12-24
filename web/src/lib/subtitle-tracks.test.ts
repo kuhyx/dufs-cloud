@@ -113,13 +113,13 @@ describe("sidecarTracks", () => {
     const got = sidecarTracks(video, [file("Show - 01.eng-sdh.srt")]);
     expect(got[0]?.language).toBe("eng");
     expect(got[0]?.title).toBe("SDH");
-    expect(subtitleLabel(got[0]!)).toBe("English — SDH");
+    expect(got.map((track) => subtitleLabel(track))).toEqual(["English — SDH"]);
   });
 
   it("reads dotted qualifiers and two-letter codes too", () => {
     const got = sidecarTracks(video, [file("Show - 01.en.sdh.srt")]);
     expect(got[0]?.language).toBe("en");
-    expect(subtitleLabel(got[0]!)).toBe("English — SDH");
+    expect(got.map((track) => subtitleLabel(track))).toEqual(["English — SDH"]);
   });
 
   it("keeps a whole known tag such as en-us as the language", () => {
@@ -138,7 +138,7 @@ describe("sidecarTracks", () => {
     const got = sidecarTracks(video, [file("Show - 01.eng-forced.ass")]);
     expect(got[0]?.title).toBe("");
     expect(got[0]?.isForced).toBe(true);
-    expect(subtitleLabel(got[0]!)).toBe("English (forced)");
+    expect(got.map((track) => subtitleLabel(track))).toEqual(["English (forced)"]);
   });
 
   it("opens plain English rather than its SDH twin, whatever the order", () => {
