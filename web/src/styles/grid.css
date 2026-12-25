@@ -108,9 +108,10 @@
   position: absolute;
   top: 0.3rem;
   right: 0.3rem;
+  /* A column: three 48 px buttons in a row would wrap on a narrow tile and
+     cover the middle of it, where a tap opens the file. */
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
+  flex-direction: column;
   gap: 0.25rem;
   opacity: 0;
   transition: opacity var(--duration-fast) var(--ease-standard);
