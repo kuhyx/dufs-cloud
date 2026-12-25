@@ -13,6 +13,11 @@
 .picker-list li {
   padding: 0.1rem var(--space-2);
 }
+/* beside the 48px cancel, the delete keeps its own height */
+.dialog-actions {
+  align-items: center;
+}
+
 .prompt-input {
   width: 100%;
   margin-top: var(--space-2);
