@@ -35,7 +35,7 @@ export class ConfirmDialog extends HTMLElement {
         "button",
         {
           type: "button",
-          class: "btn-quiet",
+          class: "icon-btn",
           "aria-label": "Cancel",
           onclick: () => {
             emit(this, "cancel");

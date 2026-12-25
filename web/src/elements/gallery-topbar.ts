@@ -37,7 +37,7 @@ export class GalleryTopbar extends HTMLElement {
     shares.addEventListener("click", () => {
       emit(this, "shares");
     });
-    const upload = iconButton("Upload", "⭱", "btn-primary");
+    const upload = iconButton("Upload", "⭱", "icon-btn is-on");
     upload.addEventListener("click", () => {
       fileInput.click();
     });
@@ -99,7 +99,7 @@ export class GalleryTopbar extends HTMLElement {
           "span",
           {},
           // The root crumb is the cloud itself: a home glyph, spoken by name.
-          h("button", { type: "button", class: "btn-quiet crumb", "aria-label": i === 0 ? "Cloud" : null, onClick: () => {
+          h("button", { type: "button", class: i === 0 ? "icon-btn crumb" : "btn-quiet crumb", "aria-label": i === 0 ? "Cloud" : null, onClick: () => {
             emit(this, "go", c.path);
           } }, i === 0 ? "⌂" : c.name),
           i < all.length - 1 && h("span", { class: "crumb-sep" }, "/"),

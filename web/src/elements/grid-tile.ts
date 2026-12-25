@@ -131,7 +131,7 @@ function wireDrag(li: HTMLLIElement, host: TileHost, entry: DirEntry): void {
 export function buildTile(host: TileHost, client: DufsClient, entry: DirEntry): Tile {
   const hasThumb = isImage(entry.name) || isVideo(entry.name);
   const opensViewer = hasThumb || isPdf(entry.name) || isAudio(entry.name);
-  const checkbox = h("input", { type: "checkbox", "aria-label": `Select ${entry.name}` });
+  const checkbox = h("input", { type: "checkbox", class: hasThumb ? "tile-select on-image" : "tile-select", "aria-label": `Select ${entry.name}` });
   checkbox.addEventListener("click", (e) => {
     host.fire("toggle-select", { entry, shiftKey: e.shiftKey });
   });
@@ -151,7 +151,7 @@ export function buildTile(host: TileHost, client: DufsClient, entry: DirEntry): 
   const li = h(
     "li",
     {},
-    h("label", { class: "pill tile-select" }, checkbox),
+    checkbox,
     main,
     entry.kind === "file" && actions(host, client, entry),
   );

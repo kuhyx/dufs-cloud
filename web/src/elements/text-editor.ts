@@ -19,7 +19,7 @@ export class TextEditor extends HTMLElement {
   readonly #name = h("span");
   readonly #status = h("span", { class: "editor-status", role: "status" });
   readonly #area = h("textarea", { class: "editor-area", spellcheck: "false", "aria-label": "File contents" });
-  readonly #save = h("button", { type: "button", class: "primary", "aria-label": "Save" }, "💾");
+  readonly #save = h("button", { type: "button", class: "icon-btn is-on", "aria-label": "Save" }, "💾");
   readonly #dialog = modal(
     "dialog editor",
     () => {
@@ -35,7 +35,7 @@ export class TextEditor extends HTMLElement {
         "button",
         {
           type: "button",
-          class: "btn-quiet",
+          class: "icon-btn",
           "aria-label": "Close",
           onclick: () => {
             emit(this, "close");

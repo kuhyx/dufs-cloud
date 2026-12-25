@@ -113,11 +113,11 @@ export class FolderPicker extends HTMLElement {
   }
 
   #actions(): HTMLElement {
-    const cancel = h("button", { type: "button", class: "btn-quiet", "aria-label": "Cancel" }, "✕");
+    const cancel = h("button", { type: "button", class: "icon-btn", "aria-label": "Cancel" }, "✕");
     cancel.addEventListener("click", () => {
       this.#emit("cancel");
     });
-    const pick = h("button", { type: "button", class: "btn-primary", "aria-label": "Move here" }, "✓");
+    const pick = h("button", { type: "button", class: "icon-btn is-on", "aria-label": "Move here" }, "✓");
     pick.addEventListener("click", () => {
       this.#emit("pick", this.#dir);
     });

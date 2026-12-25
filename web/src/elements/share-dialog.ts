@@ -49,7 +49,7 @@ export class ShareDialog extends HTMLElement {
     h(
       "div",
       { class: "actions dialog-actions" },
-      h("button", { type: "button", class: "btn-quiet", "aria-label": "Close", onclick: () => {
+      h("button", { type: "button", class: "icon-btn", "aria-label": "Close", onclick: () => {
         emit(this, "close");
       } }, "✕"),
     ),
@@ -98,7 +98,7 @@ export class ShareDialog extends HTMLElement {
   #showMade(made: CreatedShare): void {
     const field = h("input", { type: "text", readonly: true, class: "prompt-input share-url", "aria-label": "Share link" });
     field.value = made.url;
-    const copy = h("button", { type: "button", class: "btn-primary", "aria-label": "Copy link" }, "📋");
+    const copy = h("button", { type: "button", class: "icon-btn is-on", "aria-label": "Copy link" }, "📋");
     copy.addEventListener("click", () => {
       field.select();
       navigator.clipboard.writeText(made.url).then(

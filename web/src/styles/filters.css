@@ -142,14 +142,10 @@
 /* selection checkbox on each tile */
 .tile-select {
   position: absolute;
-  top: 0.3rem;
-  left: 0.3rem;
+  /* the shared box grows its own 48px tap area, 16px past each edge */
+  top: 0.9rem;
+  left: 0.9rem;
   z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  padding: 0;
 }
 .tile-selected {
   outline: 2px solid var(--accent);

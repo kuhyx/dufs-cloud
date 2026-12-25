@@ -234,7 +234,7 @@ export class MediaViewer extends HTMLElement {
       this.#media = h("audio", { class: "viewer-audio", src: url, controls: true, autoplay: true });
       return keepClicks(h("div", { class: "viewer-fallback" }, h("p", {}, name), this.#media));
     }
-    this.#media = h("a", { href: url, download: true, class: "btn-primary viewer-download", "aria-label": "Download", title: "Download" }, "⭳");
+    this.#media = h("a", { href: url, download: true, class: "icon-btn is-on viewer-download", "aria-label": "Download", title: "Download" }, "⭳");
     return h("div", { class: "viewer-fallback" }, h("p", {}, name), this.#media);
   }
 }
