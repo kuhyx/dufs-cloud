@@ -29,7 +29,6 @@ mixin BrowserBody on BrowserOpener {
         return Center(
           child: IconButton.filled(
             key: const Key('setup'),
-            iconSize: 48,
             icon: Icon(Icons.settings, semanticLabel: loadError),
             onPressed: openSettings,
           ),

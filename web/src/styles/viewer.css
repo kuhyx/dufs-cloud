@@ -23,6 +23,7 @@
 
 /* viewer */
 .viewer {
+  /* one-look: content - a full-screen photo and video viewer on a dark scrim, not a dialog card */
   flex-direction: column;
 }
 .viewer-stage {

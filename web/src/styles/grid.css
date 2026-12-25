@@ -109,6 +109,8 @@
   top: 0.3rem;
   right: 0.3rem;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 0.25rem;
   opacity: 0;
   transition: opacity var(--duration-fast) var(--ease-standard);
@@ -197,8 +199,7 @@ dialog.overlay::backdrop {
 }
 /* share dialog: lifetime row, the new link, the live links */
 .share-lifetimes,
-.share-made,
-.share-link {
+.share-made {
   display: flex;
   gap: var(--space-2);
   align-items: center;

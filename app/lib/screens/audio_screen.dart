@@ -183,7 +183,6 @@ class _Controls extends StatelessWidget {
           Text('${fmt(position)} / ${fmt(duration)}'),
           const SizedBox(height: 8),
           IconButton(
-            iconSize: 56,
             icon: Icon(
               playing ? Icons.pause_circle : Icons.play_circle,
               semanticLabel: playing ? 'Pause' : 'Play',

@@ -134,7 +134,7 @@ export class ShareDialog extends HTMLElement {
     });
     return h(
       "li",
-      { class: "share-link" },
+      { class: "list-row share-link" },
       h("span", { class: "share-paths" }, link.paths.join(", ")),
       h("span", { class: "share-expiry", "aria-label": link.expiresAt === null ? "Never expires" : "Expires" },
         "⏳ ", expiryText(link.expiresAt)),
