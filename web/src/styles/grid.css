@@ -218,8 +218,13 @@ dialog.overlay::backdrop {
   max-height: 40vh;
   overflow-y: auto;
 }
+.share-link {
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
 .share-paths {
-  flex: 1;
+  /* room for a short name; on a narrower row the rest goes to a second line */
+  flex: 1 1 5rem;
   min-width: 0;
   overflow-wrap: anywhere;
 }
