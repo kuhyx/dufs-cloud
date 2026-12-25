@@ -190,8 +190,8 @@ importers:
   .:
     dependencies:
       '@kuhyx/kuhy-credit':
-        specifier: github:kuhyx/utils#kuhy-credit-v0.4.2&path:kuhy_credit/web
-        version: https://codeload.github.com/kuhyx/utils/tar.gz/99da9d3a94da7aa0c8731c6ca99db8547a121b9c#path:kuhy_credit/web
+        specifier: github:kuhyx/utils#kuhy-credit-v0.4.3&path:kuhy_credit/web
+        version: https://codeload.github.com/kuhyx/utils/tar.gz/46ac1d04b1e998db9ad943555963ef6161b740b1#path:kuhy_credit/web
       '@kuhyx/ts-core':
         specifier: github:kuhyx/utils#ts_core-v0.2.0&path:/ts_core
         version: https://codeload.github.com/kuhyx/utils/tar.gz/3a10d879f43694e64fb3554a86197ba17463f7e0#path:/ts_core
@@ -827,9 +827,9 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@kuhyx/kuhy-credit@https://codeload.github.com/kuhyx/utils/tar.gz/99da9d3a94da7aa0c8731c6ca99db8547a121b9c#path:kuhy_credit/web':
-    resolution: {gitHosted: true, integrity: sha512-IRhDyPOM8QaVVhWJPicVFMalTnSA5ajeNJYedEQUd+j6Tc074bSG4kSvXdvjO/8ZDDGh7gqQRptPz1CIzsgQ3A==, path: kuhy_credit/web, tarball: https://codeload.github.com/kuhyx/utils/tar.gz/99da9d3a94da7aa0c8731c6ca99db8547a121b9c}
-    version: 0.4.2
+  '@kuhyx/kuhy-credit@https://codeload.github.com/kuhyx/utils/tar.gz/46ac1d04b1e998db9ad943555963ef6161b740b1#path:kuhy_credit/web':
+    resolution: {gitHosted: true, integrity: sha512-57iBAP7LCms/Czd1CjD0JwjlaA8pvI3SxehJH8b0Pu1zHlDYH52GO2XZqr6RjSbOhYv0FWR/UX+WRgaSw7//3w==, path: kuhy_credit/web, tarball: https://codeload.github.com/kuhyx/utils/tar.gz/46ac1d04b1e998db9ad943555963ef6161b740b1}
+    version: 0.4.3
     engines: {node: '>=24', pnpm: '>=10'}
 
   '@kuhyx/ts-core@https://codeload.github.com/kuhyx/utils/tar.gz/3a10d879f43694e64fb3554a86197ba17463f7e0#path:/ts_core':
@@ -3325,7 +3325,7 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@kuhyx/kuhy-credit@https://codeload.github.com/kuhyx/utils/tar.gz/99da9d3a94da7aa0c8731c6ca99db8547a121b9c#path:kuhy_credit/web': {}
+  '@kuhyx/kuhy-credit@https://codeload.github.com/kuhyx/utils/tar.gz/46ac1d04b1e998db9ad943555963ef6161b740b1#path:kuhy_credit/web': {}
 
   '@kuhyx/ts-core@https://codeload.github.com/kuhyx/utils/tar.gz/3a10d879f43694e64fb3554a86197ba17463f7e0#path:/ts_core': {}
 
