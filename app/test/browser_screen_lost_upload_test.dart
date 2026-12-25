@@ -43,7 +43,7 @@ void main() {
     expect(spoken('1 waiting uploads need their file picked again'), findsOne);
     expect(inSnack(CueKind.error), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.attach_file));
+    await tester.tap(messageAction('Pick again'));
     await tester.pumpAndSettle();
     await settleIo(tester);
     expect(server.puts, {

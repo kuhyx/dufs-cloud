@@ -52,14 +52,10 @@ PlaybackProgress _at(double pos, double dur) =>
 final Finder _bar = find.byType(ProgressBarMarker);
 final Finder _done = find.byType(DoneMarker);
 
-/// The fill's share of the track's width.
-double _filled(WidgetTester tester) {
-  final track = tester.getSize(_bar);
-  final fill = tester.getSize(
-    find.descendant(of: _bar, matching: find.byType(ColoredBox)).last,
-  );
-  return fill.width / track.width;
-}
+/// The shared indicator inside the marker.
+LinearProgressIndicator _fill(WidgetTester tester) => tester.widget(
+  find.descendant(of: _bar, matching: find.byType(LinearProgressIndicator)),
+);
 
 void main() {
   testWidgets('in progress: a 4 dp bar on the card bottom edge, filled', (
@@ -74,19 +70,15 @@ void main() {
     expect(bar.bottom, ink.bottom);
     expect(bar.left, ink.left);
     expect(bar.width, ink.width);
-    expect(_filled(tester), closeTo(0.25, 0.001));
-    final colors = tester
-        .widgetList<ColoredBox>(
-          find.descendant(of: _bar, matching: find.byType(ColoredBox)),
-        )
-        .map((b) => b.color)
-        .toList();
-    expect(colors, [AppPalette.ink.withValues(alpha: 0.55), AppPalette.accent]);
+    expect(_fill(tester).value, closeTo(0.25, 0.001));
+    // The colours are the theme's, not the card's own.
+    expect(_fill(tester).color, isNull);
+    expect(_fill(tester).backgroundColor, isNull);
   });
 
   testWidgets('the bar never overfills and never blocks a tap', (tester) async {
     await _pump(tester, _at(500, 120));
-    expect(_filled(tester), 1);
+    expect(_fill(tester).value, 1);
     expect(
       find.ancestor(of: _bar, matching: find.byType(IgnorePointer)),
       findsWidgets,
@@ -103,13 +95,14 @@ void main() {
     final disc = tester.getRect(_done);
     final ink = tester.getRect(find.byType(InkWell).first);
     final name = tester.getRect(find.text('song.mp3'));
-    expect(disc.size, const Size(22, 22));
     expect(disc.left, ink.left + 4);
     // 4 dp above the preview's bottom edge, which is the name line's top.
     expect(disc.bottom, name.top - 4 - 4);
-    final check = tester.widget<Icon>(find.byIcon(Icons.check));
-    expect(check.size, 16);
-    expect(check.color, AppPalette.ink);
+    final pill = tester.widget<AppPill>(
+      find.descendant(of: _done, matching: find.byType(AppPill)),
+    );
+    expect(pill.icon, Icons.check);
+    expect(pill.tone, AppPillTone.success);
   });
 
   testWidgets('no progress or an unknown duration: nothing', (tester) async {

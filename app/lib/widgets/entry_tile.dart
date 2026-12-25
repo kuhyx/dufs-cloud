@@ -22,6 +22,7 @@ class EntryTile extends StatelessWidget {
     this.selected,
     this.onToggleSelect,
     this.progress,
+    this.dropTarget = false,
     super.key,
   });
 
@@ -57,6 +58,9 @@ class EntryTile extends StatelessWidget {
   /// (see `progress_marker.dart`); null draws nothing.
   final PlaybackProgress? progress;
 
+  /// Marks the card as the folder a dragged item would drop into.
+  final bool dropTarget;
+
   @override
   Widget build(BuildContext context) {
     final fraction = progressFraction(progress);
@@ -64,105 +68,107 @@ class EntryTile extends StatelessWidget {
     // The overlays sit beside the card, not in it, so their taps stay theirs.
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.xs),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            AppCard(
-              padding: EdgeInsets.zero,
-              onTap: onTap,
-              onLongPress: onLongPress,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: done
-                        ? Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              _preview(),
-                              const Positioned(
-                                left: 4,
-                                bottom: 4,
-                                child: DoneMarker(),
-                              ),
-                            ],
-                          )
-                        : _preview(),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
-                    child: Text(
-                      entry.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      // bodyMedium (16px, the read-content floor) — this is
-                      // the primary thing a user reads in the tile.
-                      style: Theme.of(context).textTheme.bodyMedium,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          AppCard(
+            padding: EdgeInsets.zero,
+            selected: dropTarget,
+            onTap: onTap,
+            onLongPress: onLongPress,
+            // The bar lies inside the card, which clips it to its corners.
+            child: Stack(
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: done
+                          ? Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                _preview(),
+                                const Positioned(
+                                  left: 4,
+                                  bottom: 4,
+                                  child: DoneMarker(),
+                                ),
+                              ],
+                            )
+                          : _preview(),
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
-                    child: Text(
-                      entry.isDir ? '' : paths.humanSize(entry.size),
-                      // labelSmall (12px) — a metadata badge, not read content;
-                      // stays small by design per tokens.md's chrome carve-out.
-                      style: Theme.of(context).textTheme.labelSmall,
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+                      child: Text(
+                        entry.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        // bodyMedium (16px, the read-content floor) — this is
+                        // the primary thing a user reads in the tile.
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
                     ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
+                      child: Text(
+                        entry.isDir ? '' : paths.humanSize(entry.size),
+                        // labelSmall (12px): a metadata badge, not body text,
+                        // so it stays small (tokens.md chrome carve-out).
+                        style: Theme.of(context).textTheme.labelSmall,
+                      ),
+                    ),
+                  ],
+                ),
+                if (fraction != null)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: ProgressBarMarker(fraction: fraction),
+                  ),
+              ],
+            ),
+          ),
+          if (selected != null)
+            Positioned(
+              top: 0,
+              left: 0,
+              child: Checkbox(
+                value: selected,
+                onChanged: (_) => onToggleSelect?.call(),
+              ),
+            ),
+          if (onDelete != null)
+            Positioned(
+              top: 0,
+              right: 0,
+              child: PopupMenuButton<String>(
+                icon: const Icon(Icons.more_vert, semanticLabel: 'More'),
+                onSelected: (v) {
+                  if (v == 'download') onDownload?.call();
+                  if (v == 'rename') onRename?.call();
+                  if (v == 'delete') onDelete?.call();
+                },
+                // Glyph-only rows; the old words are spoken labels.
+                itemBuilder: (_) => [
+                  if (onDownload != null)
+                    const PopupMenuItem(
+                      value: 'download',
+                      child: Icon(Icons.download, semanticLabel: 'Download'),
+                    ),
+                  if (onRename != null)
+                    const PopupMenuItem(
+                      value: 'rename',
+                      child: Icon(Icons.edit, semanticLabel: 'Rename'),
+                    ),
+                  const PopupMenuItem(
+                    value: 'delete',
+                    child: Icon(Icons.delete, semanticLabel: 'Delete'),
                   ),
                 ],
               ),
             ),
-            if (fraction != null)
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                height: progressBarHeight,
-                child: ProgressBarMarker(fraction: fraction),
-              ),
-            if (selected != null)
-              Positioned(
-                top: 0,
-                left: 0,
-                child: Checkbox(
-                  value: selected,
-                  onChanged: (_) => onToggleSelect?.call(),
-                ),
-              ),
-            if (onDelete != null)
-              Positioned(
-                top: 0,
-                right: 0,
-                child: PopupMenuButton<String>(
-                  icon: const Icon(Icons.more_vert, semanticLabel: 'More'),
-                  onSelected: (v) {
-                    if (v == 'download') onDownload?.call();
-                    if (v == 'rename') onRename?.call();
-                    if (v == 'delete') onDelete?.call();
-                  },
-                  // Glyph-only rows; the old words are spoken labels.
-                  itemBuilder: (_) => [
-                    if (onDownload != null)
-                      const PopupMenuItem(
-                        value: 'download',
-                        child: Icon(Icons.download, semanticLabel: 'Download'),
-                      ),
-                    if (onRename != null)
-                      const PopupMenuItem(
-                        value: 'rename',
-                        child: Icon(Icons.edit, semanticLabel: 'Rename'),
-                      ),
-                    const PopupMenuItem(
-                      value: 'delete',
-                      child: Icon(Icons.delete, semanticLabel: 'Delete'),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        ),
+        ],
       ),
     );
   }

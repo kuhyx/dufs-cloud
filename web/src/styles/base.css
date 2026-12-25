@@ -62,6 +62,9 @@ body {
   flex: 1 1 auto;
   min-width: 0;
   overflow-x: auto;
+  /* Room for the buttons' touch target, or the row scrolls up and down. */
+  padding-block: var(--space-3);
+  margin-block: calc(-1 * var(--space-3));
   white-space: nowrap;
 }
 .crumb-sep {

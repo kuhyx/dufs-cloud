@@ -149,9 +149,7 @@
   place-items: center;
   width: 1.5rem;
   height: 1.5rem;
-  background: rgba(33, 29, 27, 0.45);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
+  padding: 0;
 }
 .tile-selected {
   outline: 2px solid var(--accent);

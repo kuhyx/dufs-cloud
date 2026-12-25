@@ -10,7 +10,7 @@ export function skeletonGrid(): HTMLElement {
       "li",
       { class: "card tile skeleton-tile" },
       h("span", { class: "tile-preview" }),
-      h("span", { class: "skeleton-line" }),
+      h("span", { class: "well skeleton-line" }),
     ),
   );
   return h("ul", { class: "grid skeleton-grid", "aria-hidden": "true" }, ...tiles);

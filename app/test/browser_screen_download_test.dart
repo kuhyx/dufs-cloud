@@ -43,7 +43,7 @@ void main() {
     expect(File(downloads.staged.single).readAsBytesSync(), [1, 2, 3]);
     expect(spoken('Saved to Download/data.bin (1)'), findsOneWidget);
     await tester.pump(const Duration(seconds: 1)); // snackbar slides in
-    await tester.tap(spoken('Open'));
+    await tester.tap(messageAction('Open'));
     await tester.pumpAndSettle();
     expect(downloads.opened.single.name, 'data.bin (1)');
     expect(spokenContaining('No app can open'), findsNothing);
@@ -62,7 +62,7 @@ void main() {
     });
     await tester.pump();
     await tester.pump(const Duration(seconds: 1)); // snackbar slides in
-    await tester.tap(spoken('Open'));
+    await tester.tap(messageAction('Open'));
     await tester.pumpAndSettle();
     expect(spoken('No app can open data.bin (1)'), findsOneWidget);
   });

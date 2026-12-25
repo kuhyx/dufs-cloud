@@ -49,10 +49,5 @@ class ListingSkeleton extends StatelessWidget {
     );
   }
 
-  Widget _bar(Color block) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: block,
-      borderRadius: BorderRadius.circular(AppSpacing.xs),
-    ),
-  );
+  Widget _bar(Color block) => ColoredBox(color: block);
 }

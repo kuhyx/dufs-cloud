@@ -5,17 +5,12 @@
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 .share-tile { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
 .share-tile > a { align-self: flex-end; }
-.share-open { display: flex; flex-direction: column; gap: 4px; padding: 0 0 6px; border: 0;
-  background: none; color: inherit; font: inherit; cursor: pointer; text-align: center; }
+.share-open.tap { display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 0 0 6px; text-align: center; }
 .share-thumb { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
 .share-icon { font-size: 3rem; aspect-ratio: 1; display: grid; place-items: center; }
 .share-name { overflow-wrap: anywhere; padding: 0 6px; }
 .share-size { opacity: 0.7; font-size: 0.85em; }
 .share-dead { font-size: 4rem; text-align: center; margin-top: 20vh; }
-.share-overlay {
-  /* one-look: a full-screen photo and video preview on black, not a dialog card */
-  width: 100vw; height: 100vh; max-width: none; max-height: none; padding: 0; border: 0; border-radius: 0;
-  background: rgb(0 0 0 / 92%); color: #fff; }
 .share-preview { display: flex; flex-direction: column; height: 100%; }
 .share-bar { display: flex; gap: 12px; align-items: center; padding: 8px 12px; font-size: 1.2rem; }
 .share-bar > span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

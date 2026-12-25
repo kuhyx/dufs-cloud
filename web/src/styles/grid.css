@@ -7,11 +7,8 @@
 .picker-list {
   list-style: none;
   margin: 0 0 var(--space-1);
-  padding: 0;
   max-height: 50vh;
   overflow-y: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
 }
 .picker-list li {
   padding: 0.1rem var(--space-2);
@@ -46,18 +43,14 @@
   padding: 0;
   overflow: hidden;
 }
-/* The tile's hit area: a .bare button around the picture and the name. */
-.tile-main {
+/* The tile's hit area: a .tap button around the picture and the name. */
+.tile-main.tap {
   display: flex;
   flex-direction: column;
+  align-items: stretch;
+  gap: 0;
   width: 100%;
-  border: none;
-  background: none;
-  padding: 0;
-  color: inherit;
-  font: inherit;
   text-align: left;
-  cursor: pointer;
 }
 .tile-preview {
   position: relative;
@@ -80,14 +73,6 @@
   position: absolute;
   bottom: 0.35rem;
   right: 0.4rem;
-  background: rgba(33, 29, 27, 0.6);
-  color: var(--on-scrim);
-  border-radius: 50%;
-  width: 1.6rem;
-  height: 1.6rem;
-  display: grid;
-  place-items: center;
-  font-size: 0.8rem;
 }
 .tile-name {
   padding: var(--space-2) var(--space-2) 0.1rem;
@@ -139,15 +124,6 @@
   position: absolute;
   bottom: 0.35rem;
   left: 0.4rem;
-  width: 1.6rem;
-  height: 1.6rem;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--on-fill);
-  display: grid;
-  place-items: center;
-  font-size: 0.9rem;
-  font-weight: 700;
 }
 .progress-warn {
   position: absolute;
@@ -177,26 +153,6 @@
   display: grid;
   place-items: center;
   background: var(--overlay);
-}
-/* Here <dialog> is only the full-screen wrapper; the card is its .dialog. */
-dialog.overlay {
-  /* one-look: a wrapper that covers the screen has no corners of its own */
-  border-radius: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  max-width: none;
-  max-height: none;
-  width: 100%;
-  height: 100%;
-  color: inherit;
-}
-dialog.overlay:not([open]) {
-  display: none;
-}
-dialog.overlay::backdrop {
-  /* one-look: the wrapper paints the scrim itself, a second one would double it */
-  background: transparent;
 }
 /* share dialog: lifetime row, the new link, the live links */
 .share-lifetimes,

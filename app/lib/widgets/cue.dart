@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,7 +21,13 @@ enum CueKind {
 /// screen-reader label (never painted).
 class CueGlyph extends StatelessWidget {
   /// Creates the glyph for [kind].
-  const CueGlyph({required this.kind, this.spoken, this.size = 24, super.key});
+  const CueGlyph({
+    required this.kind,
+    this.spoken,
+    this.size = 24,
+    this.color,
+    super.key,
+  });
 
   /// Which outcome this shows.
   final CueKind kind;
@@ -31,16 +38,19 @@ class CueGlyph extends StatelessWidget {
   /// Icon size.
   final double size;
 
+  /// Takes the place of the colour of [kind], on a bar of that colour.
+  final Color? color;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final (icon, color) = switch (kind) {
+    final (icon, tint) = switch (kind) {
       CueKind.success => (Icons.check_circle, scheme.primary),
       CueKind.error => (Icons.error, scheme.error),
       CueKind.cancelled => (Icons.cancel, scheme.onSurfaceVariant),
       CueKind.queued => (Icons.schedule_send, scheme.tertiary),
     };
-    return Icon(icon, color: color, size: size, semanticLabel: spoken);
+    return Icon(icon, color: color ?? tint, size: size, semanticLabel: spoken);
   }
 }
 
@@ -72,33 +82,37 @@ class ErrorState extends StatelessWidget {
   );
 }
 
-/// Shows a snackbar holding a [CueGlyph], optional [detail] (content only:
-/// file names, counts) and an optional icon [action]. Errors also buzz.
+/// Shows the shared floating message: a [CueGlyph], optional [detail]
+/// (content only: file names, counts) and an optional icon [action], whose
+/// label is for a screen reader. Errors also buzz.
 void showCue(
   BuildContext context,
   CueKind kind, {
   required String spoken,
   String? detail,
-  Widget? action,
-  Duration duration = const Duration(seconds: 4),
+  ({IconData icon, String label, VoidCallback onPressed})? action,
 }) {
-  if (kind == CueKind.error) HapticFeedback.heavyImpact().ignore();
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      duration: duration,
-      content: Row(
-        children: [
-          CueGlyph(kind: kind, spoken: spoken),
-          if (detail != null) ...[
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(detail, maxLines: 2, overflow: TextOverflow.ellipsis),
-            ),
-          ] else
-            const Spacer(),
-          ?action,
+  final error = kind == CueKind.error;
+  if (error) HapticFeedback.heavyImpact().ignore();
+  showMark(
+    context,
+    Row(
+      children: [
+        CueGlyph(
+          kind: kind,
+          spoken: spoken,
+          // The red bar already is the error's colour.
+          color: error ? context.statusColors.onStatus : null,
+        ),
+        if (detail != null) ...[
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(detail, maxLines: 2, overflow: TextOverflow.ellipsis),
+          ),
         ],
-      ),
+      ],
     ),
+    error: error,
+    action: action,
   );
 }

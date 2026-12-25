@@ -101,7 +101,7 @@ describe("share-dialog", () => {
     await userEvent.click(screen.getByRole("button", { name: "1 day" }));
     expect(screen.queryByRole("textbox")).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "Close" }));
-    el.querySelector("dialog")?.dispatchEvent(new MouseEvent("click"));
+    el.querySelector("dialog")?.dispatchEvent(new MouseEvent("click", { clientX: -1, clientY: -1 }));
     el.remove();
     document.body.append(el);
     expect(el.querySelectorAll("dialog")).toHaveLength(1);

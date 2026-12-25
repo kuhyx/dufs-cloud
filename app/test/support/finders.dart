@@ -30,3 +30,14 @@ Finder fieldSpoken(String label) => find.descendant(
   ),
   matching: find.byType(TextField),
 );
+
+/// The icon button of a floating message, named [label]. Found through the
+/// label handed to the shared `showMark`, which does not put it on the
+/// button's own semantics node.
+Finder messageAction(String label) => find.descendant(
+  of: find.byWidgetPredicate(
+    (w) => w is Semantics && w.properties.label == label,
+    description: 'message action "$label"',
+  ),
+  matching: find.byType(IconButton),
+);

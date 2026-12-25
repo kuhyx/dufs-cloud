@@ -49,40 +49,44 @@ mixin BrowserUploads on BrowserTransfers {
 
   /// Sends what the queue holds, then names the outcome like an online
   /// upload would and refreshes the folder when it received files.
-  Future<void> drainUploads() async {
+  /// [askForLost] is false when a message has to stay readable; a later drain
+  /// asks then.
+  Future<void> drainUploads({bool askForLost = true}) async {
     final client = dufsClient;
     final queue = uploadQueue;
     if (client == null || queue == null || queue.pending.isEmpty) return;
     final (:sent, :refused, :lost) = await queue.drain(client);
     if (!mounted) return;
     _countPending();
-    _askForLost(lost);
-    if (sent.isEmpty && refused.isEmpty) return;
-    cloudIndex = null;
-    _outcome(sent.length + refused.length, [for (final r in refused) r.name]);
-    if ([...sent, ...refused].any((i) => i.dir == currentPath)) {
-      unawaited(load(currentPath));
+    if (sent.isNotEmpty || refused.isNotEmpty) {
+      cloudIndex = null;
+      _outcome(sent.length + refused.length, [for (final r in refused) r.name]);
+      if ([...sent, ...refused].any((i) => i.dir == currentPath)) {
+        unawaited(load(currentPath));
+      }
     }
+    // A new message replaces the one before: the prompt comes after a
+    // success, and waits for the next drain when a failure has to be read.
+    if (askForLost && refused.isEmpty) _askForLost(lost);
   }
 
   /// Names waiting uploads whose file the device can no longer open (after a
   /// reinstall the picker's grant is gone) and offers to pick them again.
   void _askForLost(List<QueuedUpload> lost) {
-    final fresh = [for (final l in lost) if (_lostNamed.add(l.ref)) l];
+    final fresh = [
+      for (final l in lost)
+        if (_lostNamed.add(l.ref)) l,
+    ];
     if (fresh.isEmpty) return;
     final names = [for (final l in lost) l.name];
     snack(
       CueKind.error,
       '${lost.length} waiting uploads need their file picked again',
       detail: '${lost.length} · ${names.join(', ')}',
-      duration: const Duration(seconds: 12),
-      action: IconButton(
-        icon: const Icon(Icons.attach_file, semanticLabel: 'Pick again'),
-        onPressed: () {
-          // Dismiss like a SnackBarAction would, so a follow-up cue shows.
-          ScaffoldMessenger.of(context).hideCurrentSnackBar();
-          unawaited(repickLost());
-        },
+      action: (
+        icon: Icons.attach_file,
+        label: 'Pick again',
+        onPressed: () => unawaited(repickLost()),
       ),
     );
   }
@@ -100,6 +104,8 @@ mixin BrowserUploads on BrowserTransfers {
       if (!await queue.refind(file)) other.add(file.name);
     }
     if (!mounted) return;
+    _lostNamed.clear();
+    await drainUploads(askForLost: other.isEmpty);
     if (other.isNotEmpty) {
       snack(
         CueKind.error,
@@ -107,8 +113,6 @@ mixin BrowserUploads on BrowserTransfers {
         detail: other.join(', '),
       );
     }
-    _lostNamed.clear();
-    await drainUploads();
   }
 
   void _countPending() {

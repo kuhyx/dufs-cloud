@@ -75,12 +75,10 @@ mixin BrowserTransfers on BrowserLoading {
       CueKind.success,
       'Saved to ${saved.location}',
       detail: saved.location,
-      duration: const Duration(seconds: 8),
-      action: IconButton(
-        icon: const Icon(Icons.open_in_new, semanticLabel: 'Open'),
+      action: (
+        icon: Icons.open_in_new,
+        label: 'Open',
         onPressed: () async {
-          // Dismiss like a SnackBarAction would, so a follow-up cue shows.
-          ScaffoldMessenger.of(context).hideCurrentSnackBar();
           if (!await downloads.open(saved)) {
             snack(
               CueKind.error,

@@ -101,7 +101,7 @@ export class FolderPicker extends HTMLElement {
     }
     if (loading) {
       for (let i = 0; i < SKELETON_ROWS; i++) {
-        items.push(h("li", { class: "skeleton-row", "aria-hidden": "true" }));
+        items.push(h("li", { class: "card skeleton-row", "aria-hidden": "true" }));
       }
     } else if (this.#error !== null) {
       items.push(h("li", { class: "error", role: "alert", "aria-label": `Could not load: ${this.#error}` }, "⚠"));
@@ -131,7 +131,7 @@ export class FolderPicker extends HTMLElement {
       { class: "dialog" },
       h("p", { class: "picker-heading" }, h("span", { "aria-hidden": "true" }, "➜📁 "), String(this.#count)),
       h("p", { class: "picker-path muted" }, this.#dir),
-      h("ul", { class: "picker-list" }, ...this.#listItems()),
+      h("ul", { class: "well picker-list" }, ...this.#listItems()),
       this.#actions(),
     );
     dialog.addEventListener("click", (event) => {

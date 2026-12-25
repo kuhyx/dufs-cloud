@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeAll } from "vitest";
-import { screen, waitFor } from "@testing-library/dom";
+import { screen, waitFor, fireEvent } from "@testing-library/dom";
 import userEvent from "@testing-library/user-event";
 import type { DufsClient } from "../api/dufs-client.ts";
 import type { DirEntry } from "../api/types.ts";
@@ -87,7 +87,7 @@ describe("text-editor", () => {
     el.addEventListener("close", onClose);
     await screen.findByDisplayValue("body");
     await userEvent.click(screen.getByRole("button", { name: "Close" }));
-    await userEvent.click(screen.getByRole("dialog"));
+    fireEvent.click(screen.getByRole("dialog"), { clientX: -1, clientY: -1 });
     screen.getByRole("dialog").dispatchEvent(new Event("cancel", { cancelable: true }));
     expect(onClose).toHaveBeenCalledTimes(2);
     el.remove();

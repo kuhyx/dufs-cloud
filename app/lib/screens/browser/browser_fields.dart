@@ -162,17 +162,9 @@ mixin BrowserFields on State<BrowserScreen> {
     CueKind kind,
     String spoken, {
     String? detail,
-    Widget? action,
-    Duration duration = const Duration(seconds: 4),
+    ({IconData icon, String label, VoidCallback onPressed})? action,
   }) {
     if (!mounted) return;
-    showCue(
-      context,
-      kind,
-      spoken: spoken,
-      detail: detail,
-      action: action,
-      duration: duration,
-    );
+    showCue(context, kind, spoken: spoken, detail: detail, action: action);
   }
 }

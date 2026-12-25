@@ -27,7 +27,7 @@ export function previewOf(api: ShareApi, place: Place, name: string): HTMLElemen
 export class ShareViewer extends HTMLElement {
   api!: ShareApi;
   readonly #body = h("main", { class: "share-body" });
-  readonly #overlay = h("dialog", { class: "overlay share-overlay", "aria-label": "Preview" });
+  readonly #overlay = h("dialog", { class: "viewer share-overlay", "aria-label": "Preview" });
 
   connectedCallback(): void {
     this.append(this.#body, this.#overlay);
@@ -107,7 +107,7 @@ export class ShareViewer extends HTMLElement {
         : h("span", { class: "share-icon", "aria-hidden": "true" }, dir ? "📁" : "📄");
     const open = h(
       "button",
-      { type: "button", class: "bare share-open", onclick: () => {
+      { type: "button", class: "tap share-open", onclick: () => {
         if (dir) void this.open(place);
         else this.preview(place, e.name);
       } },

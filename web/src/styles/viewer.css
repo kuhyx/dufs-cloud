@@ -1,6 +1,9 @@
 /* editor */
-.editor {
+/* [open]: a closed <dialog> stays hidden. */
+.editor[open] {
   display: flex;
+}
+.editor {
   flex-direction: column;
   height: min(80vh, 44rem);
 }
@@ -17,13 +20,12 @@
   flex: 1 1 auto;
   resize: none;
   width: 100%;
-  /* one-look: the file being edited is code, so it is set in the code font */
+  /* The file being edited is code, so it is set in the code font. */
   font-family: var(--font-mono);
 }
 
 /* viewer */
 .viewer {
-  /* one-look: content - a full-screen photo and video viewer on a dark scrim, not a dialog card */
   flex-direction: column;
 }
 .viewer-stage {
@@ -139,11 +141,6 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  background: var(--surface-1);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-2);
-  padding: var(--space-1);
 }
 .subtitle-offset {
   display: flex;
@@ -183,8 +180,7 @@
   height: 1rem;
   margin: var(--space-2);
   width: 70%;
-  border-radius: var(--radius-sm);
-  background: var(--border);
+  padding: 0;
 }
 @keyframes skeleton-pulse {
   to {
@@ -236,8 +232,6 @@ folder-picker {
 .picker-list li.skeleton-row {
   height: 1.6rem;
   margin: var(--space-1) 0;
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
 }
 @media (prefers-reduced-motion: no-preference) {
   .picker-list li.skeleton-row {

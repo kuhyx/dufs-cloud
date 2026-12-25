@@ -104,7 +104,8 @@ mixin BrowserBody on BrowserOpener {
     PlaybackProgress? progress,
   }) {
     // While selecting, a tap toggles the item instead of opening it.
-    final tile = EntryTile(
+    Widget tile({bool dropTarget = false}) => EntryTile(
+      dropTarget: dropTarget,
       client: dufsClient!,
       entry: entry,
       onTap: () => selectable && selecting
@@ -120,7 +121,7 @@ mixin BrowserBody on BrowserOpener {
       onDelete: () => unawaited(delete(entry)),
       progress: progress,
     );
-    if (!selectable || !selecting) return tile;
+    if (!selectable || !selecting) return tile();
     return draggableTile(entry, tile);
   }
 
@@ -171,17 +172,21 @@ mixin BrowserBody on BrowserOpener {
   /// In select mode a tile can be dragged, and a folder tile can receive a
   /// drop. Dragging a selected item carries the whole selection; dragging an
   /// unselected one carries just itself.
-  Widget draggableTile(DirEntry entry, Widget tile) {
+  Widget draggableTile(
+    DirEntry entry,
+    Widget Function({bool dropTarget}) tile,
+  ) {
     final payload = selected.contains(entry.path)
         ? selected.toList()
         : <String>[entry.path];
-    final draggable = LongPressDraggable<List<String>>(
-      data: payload,
-      feedback: dragFeedback(payload.length),
-      childWhenDragging: Opacity(opacity: 0.4, child: tile),
-      child: tile,
-    );
-    if (!entry.isDir) return draggable;
+    Widget draggable({bool dropTarget = false}) =>
+        LongPressDraggable<List<String>>(
+          data: payload,
+          feedback: dragFeedback(payload.length),
+          childWhenDragging: Opacity(opacity: 0.4, child: tile()),
+          child: tile(dropTarget: dropTarget),
+        );
+    if (!entry.isDir) return draggable();
     return DragTarget<List<String>>(
       // Reject a drop that would move a folder into itself or its own
       // subtree, so the target does not even light up for it.
@@ -189,18 +194,8 @@ mixin BrowserBody on BrowserOpener {
           paths.movableInto(details.data, entry.path).isNotEmpty,
       onAcceptWithDetails: (details) =>
           unawaited(moveDropped(entry.path, details.data)),
-      builder: (context, candidate, rejected) => DecoratedBox(
-        decoration: BoxDecoration(
-          border: candidate.isEmpty
-              ? null
-              : Border.all(
-                  color: Theme.of(context).colorScheme.primary,
-                  width: 2,
-                ),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: draggable,
-      ),
+      builder: (context, candidate, rejected) =>
+          draggable(dropTarget: candidate.isNotEmpty),
     );
   }
 

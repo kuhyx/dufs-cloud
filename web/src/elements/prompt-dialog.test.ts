@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeAll } from "vitest";
-import { screen } from "@testing-library/dom";
+import { screen, fireEvent } from "@testing-library/dom";
 import userEvent from "@testing-library/user-event";
 import { stubDialog } from "../test/dialog-stub.ts";
 import { must } from "../test/viewer-fixtures.ts";
@@ -82,7 +82,7 @@ describe("prompt-dialog", () => {
     const { el, onCancel } = renderPrompt();
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
     await userEvent.click(must(".prompt-heading"));
-    await userEvent.click(screen.getByRole("dialog"));
+    fireEvent.click(screen.getByRole("dialog"), { clientX: -1, clientY: -1 });
     screen.getByRole("dialog").dispatchEvent(new Event("cancel", { cancelable: true }));
     expect(onCancel).toHaveBeenCalledTimes(3);
     el.remove();

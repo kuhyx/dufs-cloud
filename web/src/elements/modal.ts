@@ -1,7 +1,7 @@
 import { h, type Child } from "./dom.ts";
 
-/** `<dialog class="overlay">` around `<div class="dialog …">`. Escape and,
- * when `backdrop` is set, a click outside the box call `dismiss`. */
+/** The shared `<dialog>` card, classed `boxClass`. Escape and, when
+ * `backdrop` is set, a click outside the card call `dismiss`. */
 export function modal(
   boxClass: string,
   dismiss: () => void,
@@ -10,16 +10,22 @@ export function modal(
 ): HTMLDialogElement {
   const dialog = h(
     "dialog",
-    { class: "overlay", role: "dialog", "aria-modal": "true" },
-    h("div", { class: boxClass }, ...children),
+    { class: boxClass, role: "dialog", "aria-modal": "true" },
+    ...children,
   );
   dialog.addEventListener("cancel", (e) => {
     e.preventDefault();
     dismiss();
   });
   if (backdrop) {
+    // A click on the backdrop and one on the card's own padding both land on
+    // the dialog; only the first is outside its box.
     dialog.addEventListener("click", (e) => {
-      if (e.target === dialog) dismiss();
+      const box = dialog.getBoundingClientRect();
+      const outside =
+        e.clientX < box.left || e.clientX > box.right ||
+        e.clientY < box.top || e.clientY > box.bottom;
+      if (e.target === dialog && outside) dismiss();
     });
   }
   return dialog;

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeAll } from "vitest";
-import { screen } from "@testing-library/dom";
+import { screen, fireEvent } from "@testing-library/dom";
 import userEvent from "@testing-library/user-event";
 import { stubDialog } from "../test/dialog-stub.ts";
 import { must } from "../test/viewer-fixtures.ts";
@@ -30,7 +30,7 @@ describe("confirm-dialog", () => {
     const { el, onConfirm } = mount();
     const dialog = screen.getByRole("dialog");
     expect(dialog.tagName).toBe("DIALOG");
-    expect(dialog).toHaveClass("overlay");
+    expect(dialog).toHaveClass("dialog");
     expect(dialog).toHaveAttribute("aria-modal", "true");
     expect((dialog as HTMLDialogElement).open).toBe(true);
     expect(screen.getByRole("dialog", { name: "Delete it?" })).toBe(dialog);
@@ -51,7 +51,9 @@ describe("confirm-dialog", () => {
     const { onCancel } = mount();
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
     await userEvent.click(must(".confirm-body"));
+    // The card's own padding: the dialog is the target, but inside its box.
     await userEvent.click(screen.getByRole("dialog"));
+    fireEvent.click(screen.getByRole("dialog"), { clientX: -1, clientY: -1 });
     const esc = new Event("cancel", { cancelable: true });
     screen.getByRole("dialog").dispatchEvent(esc);
     expect(esc.defaultPrevented).toBe(true);
