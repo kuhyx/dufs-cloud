@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:dufs_client/util/filter_sort.dart';
 import 'package:dufs_client/util/paths.dart' as paths;
 import 'package:dufs_client/widgets/extension_picker.dart';
@@ -180,8 +181,7 @@ class FilterSheet extends StatelessWidget {
     );
   }
 
-  Widget _typeDropdown() => DropdownButtonFormField<TypeFilter>(
-    isExpanded: true,
+  Widget _typeDropdown() => AppMenuField<TypeFilter>(
     initialValue: filter.type,
     onChanged: (t) {
       if (t != null) onFilter(filter.copyWith(type: t));
@@ -195,8 +195,7 @@ class FilterSheet extends StatelessWidget {
   Widget _sortControls() => Row(
     children: [
       Expanded(
-        child: DropdownButtonFormField<SortKey>(
-          isExpanded: true,
+        child: AppMenuField<SortKey>(
           initialValue: sort.key,
           onChanged: (k) {
             if (k != null) onSort(sort.copyWith(key: k));
