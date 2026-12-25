@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:dufs_client/services/app_player.dart';
 import 'package:dufs_client/util/subtitle_track.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
@@ -120,11 +123,26 @@ void main() {
       await player.dispose();
     });
 
-    test('builds a video surface from the attached output', () {
+    test('builds a video surface from the attached output', () async {
+      // The player asks the platform for a surface after the next frame. Draw
+      // that frame here, or the call fails in whichever test draws one next.
+      final asked = Completer<void>();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            const MethodChannel('com.alexmercerind/media_kit_video'),
+            (call) async {
+              if (call.method == 'VideoOutputManager.Create') asked.complete();
+              return null;
+            },
+          );
       // Not disposed: tearing down an attached video output also waits on the
       // texture platform channel. The player dies with the test isolate.
       final player = MediaKitPlayer();
       expect(player.buildSurface(), isA<Video>());
+      TestWidgetsFlutterBinding.instance
+        ..handleBeginFrame(null)
+        ..handleDrawFrame();
+      await asked.future;
     });
   });
 }

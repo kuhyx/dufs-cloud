@@ -21,21 +21,27 @@ const _denied = 0;
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   TestWidgetsFlutterBinding.ensureInitialized();
-  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-      .setMockMethodCallHandler(permissionChannel, (call) async {
-        return switch (call.method) {
-          'checkPermissionStatus' => _denied,
-          'requestPermissions' => <int, int>{
-            for (final p in call.arguments as List<Object?>) p! as int: _denied,
-          },
-          _ => null,
-        };
-      });
-  final dir = Directory.systemTemp.createTempSync('dufs_backup_');
-  BackupService.baseDir = dir.path;
-  try {
-    await testMain();
-  } finally {
+  // Set before each test, not once: several files may run in one process, where
+  // a test that ends by removing its own permission answer, or that leaves a
+  // backup for the next Settings.load to restore, would change later files.
+  late Directory dir;
+  setUp(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(permissionChannel, (call) async {
+          return switch (call.method) {
+            'checkPermissionStatus' => _denied,
+            'requestPermissions' => <int, int>{
+              for (final p in call.arguments as List<Object?>)
+                p! as int: _denied,
+            },
+            _ => null,
+          };
+        });
+    dir = Directory.systemTemp.createTempSync('dufs_backup_');
+    BackupService.baseDir = dir.path;
+  });
+  tearDown(() {
     if (dir.existsSync()) dir.deleteSync(recursive: true);
-  }
+  });
+  await testMain();
 }
