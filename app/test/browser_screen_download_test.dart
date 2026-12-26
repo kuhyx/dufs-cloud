@@ -10,6 +10,24 @@ import 'support/browser_mocks.dart';
 import 'support/fake_webview_platform.dart';
 import 'support/finders.dart';
 
+/// Polls in real time until [finder] shows: under a loaded full-suite run real
+/// file I/O can take longer than any fixed delay.
+Future<void> _pollFor(WidgetTester tester, Finder finder) async {
+  for (var i = 0; i < 50 && finder.evaluate().isEmpty; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pump();
+  }
+}
+
+/// Taps data.bin and waits until the app says [message].
+Future<void> _downloadUntil(WidgetTester tester, String message) async {
+  // The download does real temp-file I/O, so drive it in the real zone.
+  await tester.runAsync(() => tester.tap(find.text('data.bin')));
+  await _pollFor(tester, spokenContaining(message));
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   // BrowserScreen pushes a real VideoScreen, which builds a MediaKitPlayer
@@ -33,12 +51,7 @@ void main() {
       browserApp(settings, browserMock(), tmp: tmpDir, downloads: downloads),
     );
     await tester.pumpAndSettle();
-    // The download does real temp-file I/O, so drive it in the real zone.
-    await tester.runAsync(() async {
-      await tester.tap(find.text('data.bin'));
-      await Future<void>.delayed(const Duration(milliseconds: 300));
-    });
-    await tester.pump();
+    await _downloadUntil(tester, 'Saved to Download/');
     expect(downloads.staged.single, endsWith('data.bin'));
     expect(File(downloads.staged.single).readAsBytesSync(), [1, 2, 3]);
     expect(spoken('Saved to Download/data.bin (1)'), findsOneWidget);
@@ -56,11 +69,7 @@ void main() {
       browserApp(settings, browserMock(), tmp: tmpDir, downloads: downloads),
     );
     await tester.pumpAndSettle();
-    await tester.runAsync(() async {
-      await tester.tap(find.text('data.bin'));
-      await Future<void>.delayed(const Duration(milliseconds: 300));
-    });
-    await tester.pump();
+    await _downloadUntil(tester, 'Saved to Download/');
     await tester.pump(const Duration(seconds: 1)); // snackbar slides in
     await tester.tap(messageAction('Open'));
     await tester.pumpAndSettle();
@@ -78,11 +87,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.runAsync(() async {
-      await tester.tap(find.text('data.bin'));
-      await Future<void>.delayed(const Duration(milliseconds: 300));
-    });
-    await tester.pump();
+    await _downloadUntil(tester, 'Download failed');
     expect(spokenContaining('Download failed'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
   });
@@ -113,18 +118,7 @@ void main() {
     await tester.runAsync(() async {
       await tester.tap(spoken('Cancel'));
     });
-    // Poll in real time: under a loaded full-suite run the abort and the
-    // staging-file cleanup can take longer than any fixed delay.
-    for (
-      var i = 0;
-      i < 50 && spoken('Download cancelled').evaluate().isEmpty;
-      i++
-    ) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
-      );
-      await tester.pump();
-    }
+    await _pollFor(tester, spoken('Download cancelled'));
     expect(spoken('Download cancelled'), findsOneWidget);
     expect(spoken('Cancel'), findsNothing);
     expect(downloads.staged, isEmpty);
