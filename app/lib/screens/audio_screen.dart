@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:dufs_client/services/app_player.dart';
 import 'package:dufs_client/services/dufs_client.dart';
 import 'package:dufs_client/services/playback_tracker.dart';
@@ -126,7 +127,7 @@ class _AudioScreenState extends State<AudioScreen> {
         child: _error != null
             ? ErrorState(spoken: 'Could not play: $_error')
             : audio == null
-            ? const CircularProgressIndicator()
+            ? const AppProgress()
             : PlaybackOverlay(
                 tracker: _tracker!,
                 child: _Controls(

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:dufs_client/widgets/listing_skeleton.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -28,7 +29,7 @@ void main() {
     await tester.pumpWidget(browserApp(settings, mock));
     await tester.pump();
     expect(find.byType(ListingSkeleton), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(AppProgress), findsNothing);
   });
 
   testWidgets('the skeleton is static: no running animations', (tester) async {
@@ -36,6 +37,6 @@ void main() {
       const MaterialApp(home: Scaffold(body: ListingSkeleton())),
     );
     expect(tester.hasRunningAnimations, isFalse);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(AppProgress), findsNothing);
   });
 }

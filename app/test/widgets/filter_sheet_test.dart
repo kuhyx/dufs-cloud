@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:dufs_client/util/filter_sort.dart';
 import 'package:dufs_client/widgets/extension_picker.dart';
 import 'package:dufs_client/widgets/filter_sheet.dart';
@@ -49,8 +50,8 @@ void main() {
     );
 
     // Type dropdown (direct callback: covers both the value and null guards).
-    final typeDd = tester.widget<DropdownButton<TypeFilter>>(
-      find.byType(DropdownButton<TypeFilter>),
+    final typeDd = tester.widget<AppMenuField<TypeFilter>>(
+      find.byType(AppMenuField<TypeFilter>),
     );
     typeDd.onChanged?.call(TypeFilter.video);
     expect(f?.type, TypeFilter.video);
@@ -68,8 +69,8 @@ void main() {
     expect(f?.minSize, isNotNull);
 
     // Sort key + direction.
-    final sortDd = tester.widget<DropdownButton<SortKey>>(
-      find.byType(DropdownButton<SortKey>),
+    final sortDd = tester.widget<AppMenuField<SortKey>>(
+      find.byType(AppMenuField<SortKey>),
     );
     sortDd.onChanged?.call(SortKey.size);
     expect(s?.key, SortKey.size);
@@ -141,8 +142,8 @@ void main() {
     // The megapixel label formatter renders.
     expect(find.textContaining('MP'), findsWidgets);
     // The resolution sort key is selectable.
-    final sortDd = tester.widget<DropdownButton<SortKey>>(
-      find.byType(DropdownButton<SortKey>),
+    final sortDd = tester.widget<AppMenuField<SortKey>>(
+      find.byType(AppMenuField<SortKey>),
     );
     sortDd.onChanged?.call(SortKey.resolution);
     expect(s?.key, SortKey.resolution);

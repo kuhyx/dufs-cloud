@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:dufs_client/models/dir_entry.dart';
 import 'package:dufs_client/services/dufs_client.dart';
 import 'package:dufs_client/services/playback_progress.dart';
@@ -112,7 +113,7 @@ class _FolderPickerState extends State<FolderPicker> {
   }
 
   Widget _buildBody() {
-    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_loading) return const Center(child: AppProgress());
     if (_error != null) {
       return ErrorState(
         spoken: 'Could not load: $_error',

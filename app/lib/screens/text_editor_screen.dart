@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:dufs_client/services/dufs_client.dart';
 import 'package:dufs_client/widgets/cue.dart';
 import 'package:material_ui/material_ui.dart';
@@ -97,7 +98,7 @@ class _TextEditorScreenState extends State<TextEditorScreen> {
   }
 
   Widget _buildBody() {
-    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_loading) return const Center(child: AppProgress());
     if (_error != null) {
       return ErrorState(spoken: 'Could not open: $_error');
     }

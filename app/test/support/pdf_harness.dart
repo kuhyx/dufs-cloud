@@ -3,12 +3,12 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:design_system/design_system.dart';
 import 'package:dufs_client/screens/pdf_screen.dart';
 import 'package:dufs_client/services/dufs_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:material_ui/material_ui.dart';
 
 /// A [DufsClient] on a fake host answering through [mock].
 DufsClient pdfClient(MockClient mock) => DufsClient(
@@ -34,7 +34,7 @@ PdfScreen pdfScreen({
 /// downloading, binding a real HttpServer) — the default widget-test zone
 /// fakes time and never services that, so it must run inside
 /// [WidgetTester.runAsync]. `pumpAndSettle` also can't be used regardless:
-/// the CircularProgressIndicator shown while that's in flight animates
+/// the AppProgress shown while that's in flight animates
 /// forever and never lets frames go quiet (the same reason
 /// video_screen_test.dart pumps explicitly instead).
 ///
@@ -47,7 +47,7 @@ Future<void> pumpUntilSettled(
   Duration timeout = const Duration(seconds: 60),
 }) async {
   final deadline = DateTime.now().add(timeout);
-  while (find.byType(CircularProgressIndicator).evaluate().isNotEmpty) {
+  while (find.byType(AppProgress).evaluate().isNotEmpty) {
     if (DateTime.now().isAfter(deadline)) {
       fail(
         'PdfScreen still loading after $timeout: the spinner never cleared '

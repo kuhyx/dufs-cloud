@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:design_system/design_system.dart';
 import 'package:dufs_client/services/dufs_client.dart';
 import 'package:dufs_client/widgets/cue.dart';
 import 'package:flutter/services.dart' show AssetManifest, rootBundle;
@@ -187,7 +188,7 @@ class _PdfScreenState extends State<PdfScreen> {
       body: _error != null
           ? ErrorState(spoken: 'Could not open: $_error')
           : controller == null
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: AppProgress())
           : WebViewWidget(controller: controller),
     );
   }

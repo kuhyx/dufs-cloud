@@ -22,7 +22,7 @@ export const BUSY_GLYPH: Readonly<Record<BusyKind, string>> = {
   error: "⚠",
 };
 
-/** Kinds still running: the note gets a spinner. */
+/** Kinds still running: the note gets a small bar. */
 export function busyRunning(kind: BusyKind): boolean {
   return kind !== "cancelled" && kind !== "failed" && kind !== "error";
 }

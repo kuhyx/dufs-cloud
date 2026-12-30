@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:dufs_client/services/cloud_index.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,7 +24,7 @@ class IndexingView extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const CircularProgressIndicator(),
+          const AppProgress(),
           const SizedBox(height: 12),
           Row(
             mainAxisSize: MainAxisSize.min,

@@ -182,6 +182,7 @@ class FilterSheet extends StatelessWidget {
   }
 
   Widget _typeDropdown() => AppMenuField<TypeFilter>(
+    tooltip: 'Type',
     initialValue: filter.type,
     onChanged: (t) {
       if (t != null) onFilter(filter.copyWith(type: t));
@@ -196,6 +197,7 @@ class FilterSheet extends StatelessWidget {
     children: [
       Expanded(
         child: AppMenuField<SortKey>(
+          tooltip: 'Sort',
           initialValue: sort.key,
           onChanged: (k) {
             if (k != null) onSort(sort.copyWith(key: k));

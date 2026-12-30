@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:dufs_client/services/auto_move.dart';
 import 'package:dufs_client/services/auto_move_runner.dart';
 import 'package:dufs_client/services/auto_move_task.dart';
@@ -187,10 +188,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       key: const Key('auto_move_now'),
                       onPressed: _sweeping ? null : _sweepNow,
                       icon: _sweeping
-                          ? const SizedBox.square(
-                              dimension: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
+                          ? const AppProgress.small()
                           : const Icon(Icons.sync, semanticLabel: 'Move now'),
                     ),
                   ],

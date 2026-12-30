@@ -35,7 +35,7 @@ export function contentNodes(s: GallerySnapshot, kids: ContentKids): HTMLElement
   const nodes: (HTMLElement | false)[] = [
     listing.loading && kids.skeleton,
     listing.error !== null && note("error", "⚠", `Could not load: ${listing.error}`),
-    searching && !ci.ready && note("muted", h("span", { class: "spinner", "aria-hidden": "true" }), "Indexing the whole cloud…"),
+    searching && !ci.ready && note("muted", h("progress", { class: "is-small", "aria-hidden": "true" }), "Indexing the whole cloud…"),
     searching && ci.partial && h("p", { class: "muted", "aria-label": "Partial index" }, "⚠"),
     searching && ci.ready && ci.error !== null &&
       note("error", "⚠", `Could not index the cloud: ${ci.error}`),

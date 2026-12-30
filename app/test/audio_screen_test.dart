@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:dufs_client/screens/audio_screen.dart';
 import 'package:dufs_client/services/dufs_client.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,7 +40,7 @@ void main() {
   ) async {
     final player = FakeAppPlayer();
     await tester.pumpWidget(MaterialApp(home: _screen(player)));
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(AppProgress), findsOneWidget);
 
     await tester.pumpAndSettle();
     player.emitPlaying(value: true);

@@ -240,7 +240,7 @@ class _VideoScreenState extends State<VideoScreen> {
           child: _error != null
               ? ErrorState(spoken: 'Could not play: $_error')
               : player == null
-              ? const CircularProgressIndicator()
+              ? const AppProgress()
               : PlaybackOverlay(
                   tracker: _tracker!,
                   child: player.buildSurface(),

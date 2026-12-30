@@ -121,7 +121,7 @@ export class FilterBar extends HTMLElement {
     setProps(this.#resolution, { minPixels: f.minPixels, maxPixels: f.maxPixels });
     const p = this.indexProgress;
     this.#busy.replaceChildren(
-      h("span", { class: "spinner", "aria-hidden": "true" }),
+      h("progress", { class: "is-small", "aria-hidden": "true" }),
       ...(p === undefined
         ? []
         : [

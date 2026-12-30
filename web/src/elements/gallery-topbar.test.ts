@@ -50,18 +50,18 @@ describe("gallery-topbar", () => {
     bar.busy = { kind: "move", spoken: "Moving 2 item(s)…", count: "2" };
     const note = screen.getByRole("status", { name: "Moving 2 item(s)…" });
     expect(note).toHaveClass("busy");
-    expect(note.querySelector(".spinner")).not.toBeNull();
+    expect(note.querySelector("progress")).not.toBeNull();
     expect(note).toHaveTextContent("➜📁2");
     bar.busy = null;
     expect(document.querySelector(".busy")).toBeNull();
   });
 
-  it("paints a failure as a red warning with the content name, no spinner", () => {
+  it("paints a failure as a red warning with the content name, no bar", () => {
     const { bar } = mount();
     bar.busy = { kind: "failed", spoken: "1 of 2 failed: a.txt", count: "1/2", name: "a.txt" };
     const note = screen.getByRole("status", { name: "1 of 2 failed: a.txt" });
     expect(note).toHaveClass("busy-error");
-    expect(note.querySelector(".spinner")).toBeNull();
+    expect(note.querySelector("progress")).toBeNull();
     expect(note).toHaveTextContent("⚠1/2a.txt");
   });
 

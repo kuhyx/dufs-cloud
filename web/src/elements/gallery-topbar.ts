@@ -83,7 +83,7 @@ export class GalleryTopbar extends HTMLElement {
     this.#busyNote.setAttribute("aria-label", b.spoken);
     this.#busyNote.replaceChildren(
       ...[
-        running && h("span", { class: "spinner", "aria-hidden": "true" }),
+        running && h("progress", { class: "is-small", "aria-hidden": "true" }),
         h("span", { class: "busy-glyph", "aria-hidden": "true" }, BUSY_GLYPH[b.kind]),
         b.count !== undefined && h("span", { class: "busy-count" }, b.count),
         b.name !== undefined && h("span", { class: "busy-name" }, b.name),
