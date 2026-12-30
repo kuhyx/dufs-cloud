@@ -1,4 +1,4 @@
-// <prompt-dialog> props: title (spoken), glyph (painted heading), subject
+// <prompt-dialog> props: spoken (names the input), glyph (painted heading), subject
 // (painted user content, e.g. the entry renamed), placeholder, confirmLabel
 // (spoken; the button paints ✓), initialValue.
 // Events: confirm (detail: trimmed value), cancel.
@@ -9,7 +9,7 @@ import { modal, showModal } from "./modal.ts";
 export class PromptDialog extends HTMLElement {
   #seeded = false;
   #initialValue = "";
-  #title = "";
+  #spoken = "";
   readonly #glyph = h("span", { class: "prompt-glyph", "aria-hidden": "true" });
   readonly #subject = h("span", { class: "prompt-subject" });
   readonly #heading = h("p", { class: "prompt-heading" }, this.#glyph, this.#subject);
@@ -55,13 +55,13 @@ export class PromptDialog extends HTMLElement {
     });
   }
 
-  /** Spoken only: names the input for screen readers. */
-  override get title(): string {
-    return this.#title;
+  /** Names the input for screen readers. */
+  get spoken(): string {
+    return this.#spoken;
   }
 
-  override set title(value: string) {
-    this.#title = value;
+  set spoken(value: string) {
+    this.#spoken = value;
     this.#input.setAttribute("aria-label", value);
   }
 

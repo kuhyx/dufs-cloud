@@ -23,20 +23,20 @@ mixin BrowserBody on BrowserOpener {
   /// The body for the current loading, error, filter or folder state.
   Widget buildBody() {
     if (loading) return const ListingSkeleton();
-    if (loadError != null) {
+    if (loadErrorSemantics != null) {
       // Not configured yet: one big gear that opens settings. Otherwise an
       // error glyph with a retry; the message stays spoken-only.
       if (!widget.settings.isConfigured) {
         return Center(
           child: IconButton.filled(
             key: const Key('setup'),
-            icon: Icon(Icons.settings, semanticLabel: loadError),
+            icon: Icon(Icons.settings, semanticLabel: loadErrorSemantics),
             onPressed: openSettings,
           ),
         );
       }
       return ErrorState(
-        spoken: loadError!,
+        spoken: loadErrorSemantics!,
         onRetry: () => unawaited(load(currentPath)),
       );
     }

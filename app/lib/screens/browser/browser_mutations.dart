@@ -24,7 +24,7 @@ mixin BrowserMutations on BrowserTransfers {
       cloudIndex = null;
       await load(currentPath);
     } on Exception catch (e) {
-      snack(CueKind.error, 'Delete failed: $e', detail: entry.name);
+      snack(CueKind.error, spoken: 'Delete failed: $e', detail: entry.name);
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -47,7 +47,7 @@ mixin BrowserMutations on BrowserTransfers {
       cloudIndex = null;
       await load(currentPath);
     } on Exception catch (e) {
-      snack(CueKind.error, 'Rename failed: $e', detail: entry.name);
+      snack(CueKind.error, spoken: 'Rename failed: $e', detail: entry.name);
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -69,7 +69,7 @@ mixin BrowserMutations on BrowserTransfers {
       cloudIndex = null;
       await load(currentPath);
     } on Exception catch (e) {
-      snack(CueKind.error, 'Create failed: $e', detail: name);
+      snack(CueKind.error, spoken: 'Create failed: $e', detail: name);
     } finally {
       if (mounted) setState(() => busy = false);
     }

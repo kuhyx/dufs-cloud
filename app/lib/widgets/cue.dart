@@ -84,13 +84,13 @@ class ErrorState extends StatelessWidget {
 
 /// Shows the shared floating message: a [CueGlyph], optional [detail]
 /// (content only: file names, counts) and an optional icon [action], whose
-/// label is for a screen reader. Errors also buzz.
+/// [spoken] text is for a screen reader. Errors also buzz.
 void showCue(
   BuildContext context,
   CueKind kind, {
   required String spoken,
   String? detail,
-  ({IconData icon, String label, VoidCallback onPressed})? action,
+  ({IconData icon, String spoken, VoidCallback onPressed})? action,
 }) {
   final error = kind == CueKind.error;
   if (error) HapticFeedback.heavyImpact().ignore();
@@ -113,6 +113,12 @@ void showCue(
       ],
     ),
     error: error,
-    action: action,
+    action: action == null
+        ? null
+        : (
+            icon: action.icon,
+            label: action.spoken,
+            onPressed: action.onPressed,
+          ),
   );
 }

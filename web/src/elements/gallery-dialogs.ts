@@ -90,7 +90,7 @@ export class GalleryDialogs extends HTMLElement {
     this.#slot("share", s.sharePaths, (paths) => this.#share(dialogs, paths));
     const confirm = this.#slots.get("deleteSelected")?.el;
     if (confirm instanceof ConfirmDialog) {
-      confirm.message = this.#selectedMessage();
+      confirm.spoken = this.#selectedMessage();
       confirm.subject = String(this.#selectedCount);
     }
     const picker = this.#slots.get("move")?.el as FolderPickerProps | undefined;
@@ -125,9 +125,13 @@ export class GalleryDialogs extends HTMLElement {
 
   // A delete confirmation: 🗑 + the entry name or the count is painted; the
   // full sentence is the dialog's spoken name.
-  #confirm(message: string, subject: string, onConfirm: () => void, onCancel: () => void): ConfirmDialog {
+  #confirm(
+    { spoken, subject }: { spoken: string; subject: string },
+    onConfirm: () => void,
+    onCancel: () => void,
+  ): ConfirmDialog {
     const el = new ConfirmDialog();
-    el.message = message;
+    el.spoken = spoken;
     el.glyph = "🗑";
     el.subject = subject;
     el.confirmLabel = "Delete";
@@ -139,8 +143,7 @@ export class GalleryDialogs extends HTMLElement {
 
   #confirmDelete(dialogs: DialogStore, entry: DirEntry): HTMLElement {
     return this.#confirm(
-      `Delete "${entry.name}"? This cannot be undone.`,
-      entry.name,
+      { spoken: `Delete "${entry.name}"? This cannot be undone.`, subject: entry.name },
       () => {
         dialogs.setDeleteEntry(null);
         this.mutations.confirmDelete(entry);
@@ -157,8 +160,7 @@ export class GalleryDialogs extends HTMLElement {
 
   #confirmDeleteSelected(dialogs: DialogStore): HTMLElement {
     return this.#confirm(
-      this.#selectedMessage(),
-      String(this.#selectedCount),
+      { spoken: this.#selectedMessage(), subject: String(this.#selectedCount) },
       () => {
         dialogs.setShowDeleteSelected(false);
         this.mutations.deleteSelected();

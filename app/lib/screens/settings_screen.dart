@@ -129,7 +129,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           children: [
             // The browser build has no server, login or phone to sweep.
             if (!siteApp) ...[
-              _field(Icons.link, 'Server URL', _url, url: true),
+              _field(Icons.link, 'Server', _url, url: true),
               const SizedBox(height: 12),
               _field(Icons.person, 'Username', _user),
               const SizedBox(height: 12),

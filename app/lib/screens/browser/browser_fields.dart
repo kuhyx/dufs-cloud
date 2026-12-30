@@ -43,7 +43,7 @@ mixin BrowserFields on State<BrowserScreen> {
   bool loading = true;
 
   /// The listing error to show instead of the grid.
-  String? loadError;
+  String? loadErrorSemantics;
 
   /// True when the live listing failed and the kept copy is on screen.
   bool stale = false;
@@ -159,10 +159,10 @@ mixin BrowserFields on State<BrowserScreen> {
   /// Shows a [kind] glyph in a snackbar while the screen is mounted;
   /// [spoken] is for screen readers, [detail] is content (names, counts).
   void snack(
-    CueKind kind,
-    String spoken, {
+    CueKind kind, {
+    required String spoken,
     String? detail,
-    ({IconData icon, String label, VoidCallback onPressed})? action,
+    ({IconData icon, String spoken, VoidCallback onPressed})? action,
   }) {
     if (!mounted) return;
     showCue(context, kind, spoken: spoken, detail: detail, action: action);

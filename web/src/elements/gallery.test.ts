@@ -93,7 +93,7 @@ describe("cloud-gallery listing", () => {
     expect((dialogs().deleteEntry as DirEntry).name).toBe("notes.txt");
     await userEvent.click(screen.getByLabelText("Rename notes.txt"));
     const prompt = g.kid("prompt-dialog") as HTMLElement & Record<string, unknown>;
-    expect(prompt.title).toBe('Rename "notes.txt"');
+    expect(prompt.spoken).toBe('Rename "notes.txt"');
     expect(prompt.subject).toBe("notes.txt");
     expect(prompt.initialValue).toBe("notes.txt");
     expect(prompt.confirmLabel).toBe("Rename");

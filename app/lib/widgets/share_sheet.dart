@@ -52,22 +52,25 @@ class _ShareSheetState extends State<ShareSheet> {
     unawaited(_refresh());
   }
 
-  Future<void> _attempt(String failure, Future<void> Function() op) async {
+  Future<void> _attempt(
+    Future<void> Function() op, {
+    required String spoken,
+  }) async {
     try {
       await op();
     } on Exception {
-      if (mounted) setState(() => _error = failure);
+      if (mounted) setState(() => _error = spoken);
     }
   }
 
   Future<void> _refresh() =>
-      _attempt('Could not load the shared links', () async {
+      _attempt(spoken: 'Could not load the shared links', () async {
         final links = await widget.client.listShares();
         if (mounted) setState(() => _links = links);
       });
 
   Future<void> _create(int? ttl) =>
-      _attempt('Could not create the link', () async {
+      _attempt(spoken: 'Could not create the link', () async {
         setState(() => _error = null);
         final url = await widget.client.createShare(widget.paths, ttl);
         await Clipboard.setData(ClipboardData(text: url));
@@ -77,7 +80,7 @@ class _ShareSheetState extends State<ShareSheet> {
       });
 
   Future<void> _revoke(String id) =>
-      _attempt('Could not revoke the link', () async {
+      _attempt(spoken: 'Could not revoke the link', () async {
         await widget.client.revokeShare(id);
         await _refresh();
       });

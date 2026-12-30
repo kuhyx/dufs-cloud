@@ -12,7 +12,7 @@ afterEach(() => {
 
 function mount(): { el: ConfirmDialog; onConfirm: () => void; onCancel: () => void } {
   const el = new ConfirmDialog();
-  el.message = "Delete it?";
+  el.spoken = "Delete it?";
   el.glyph = "🗑";
   el.subject = "pic.jpg";
   el.confirmLabel = "Delete";
@@ -35,7 +35,7 @@ describe("confirm-dialog", () => {
     expect((dialog as HTMLDialogElement).open).toBe(true);
     expect(screen.getByRole("dialog", { name: "Delete it?" })).toBe(dialog);
     expect(el.querySelector(".confirm-body")?.parentElement).toHaveClass("dialog");
-    expect(el.message).toBe("Delete it?");
+    expect(el.spoken).toBe("Delete it?");
     expect(el.glyph).toBe("🗑");
     expect(el.subject).toBe("pic.jpg");
     expect(el.confirmLabel).toBe("Delete");

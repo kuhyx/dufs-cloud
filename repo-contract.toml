@@ -6,3 +6,7 @@ kind = "tool"
 build = "scripts/build_site_app.sh"
 dist = "app/build/site"
 limits = "No server or sync: files stay only in this browser. No share links, no automatic moving of phone media, no subtitle files beside a video, no completion sound."
+
+[one_word]
+content = ["firebase_backup/_paths.py"]
+reason = "paths and the reseed command quoted in the backup log's auth errors; the desktop notification does not show it"

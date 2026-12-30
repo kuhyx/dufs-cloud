@@ -41,9 +41,9 @@ export class FilterBar extends HTMLElement {
     class: "filter-query", type: "search", placeholder: "🔍", "aria-label": "Filter by name",
   });
   readonly #type = h("select", { "aria-label": "Filter by type" },
-    ...TYPE_OPTIONS.map((o) => h("option", { value: o.value, "aria-label": o.label }, o.glyph)));
+    ...TYPE_OPTIONS.map((o) => h("option", { value: o.value, "aria-label": o.spoken }, o.glyph)));
   readonly #sortKey = h("select", { "aria-label": "Sort by" },
-    ...SORT_OPTIONS.map((o) => h("option", { value: o.value, "aria-label": o.label }, o.glyph)));
+    ...SORT_OPTIONS.map((o) => h("option", { value: o.value, "aria-label": o.spoken }, o.glyph)));
   readonly #dir = h("button", { type: "button", class: "icon-btn filter-dir" });
   readonly #busy = h("span", { class: "busy", role: "status", "aria-label": "Indexing cloud" });
   readonly #cancel = h("button", { type: "button", class: "icon-btn filter-clear", "aria-label": "Cancel indexing" }, "✕");

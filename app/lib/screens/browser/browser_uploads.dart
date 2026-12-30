@@ -81,11 +81,11 @@ mixin BrowserUploads on BrowserTransfers {
     final names = [for (final l in lost) l.name];
     snack(
       CueKind.error,
-      '${lost.length} waiting uploads need their file picked again',
+      spoken: '${lost.length} waiting uploads need their file picked again',
       detail: '${lost.length} · ${names.join(', ')}',
       action: (
         icon: Icons.attach_file,
-        label: 'Pick again',
+        spoken: 'Pick again',
         onPressed: () => unawaited(repickLost()),
       ),
     );
@@ -109,7 +109,7 @@ mixin BrowserUploads on BrowserTransfers {
     if (other.isNotEmpty) {
       snack(
         CueKind.error,
-        '${other.length} picked files are not waiting to upload',
+        spoken: '${other.length} picked files are not waiting to upload',
         detail: other.join(', '),
       );
     }
@@ -130,13 +130,17 @@ mixin BrowserUploads on BrowserTransfers {
     if (failed.isNotEmpty) {
       snack(
         CueKind.error,
-        '${failed.length} of $total failed',
+        spoken: '${failed.length} of $total failed',
         detail: '${failed.length}/$total · ${failed.join(', ')}',
       );
     } else if (queued > 0) {
-      snack(CueKind.queued, 'Waiting to upload $queued', detail: '$queued');
+      snack(
+        CueKind.queued,
+        spoken: 'Waiting to upload $queued',
+        detail: '$queued',
+      );
     } else {
-      snack(CueKind.success, 'Uploaded $total', detail: '$total');
+      snack(CueKind.success, spoken: 'Uploaded $total', detail: '$total');
     }
   }
 
@@ -209,7 +213,7 @@ mixin BrowserUploads on BrowserTransfers {
     } on TransferCancelled {
       snack(
         CueKind.cancelled,
-        'Cancelled after $done of ${files.length}',
+        spoken: 'Cancelled after $done of ${files.length}',
         detail: '$done/${files.length}',
       );
     } finally {

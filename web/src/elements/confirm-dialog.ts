@@ -1,4 +1,4 @@
-// <confirm-dialog> props: message (spoken), glyph + subject (painted: what
+// <confirm-dialog> props: spoken (the dialog's name), glyph + subject (painted: what
 // and on which entry or count), confirmLabel (spoken), confirmGlyph (painted).
 // Events: confirm, cancel.
 import { h } from "./dom.ts";
@@ -6,7 +6,7 @@ import { define, emit } from "./element-kit.ts";
 import { modal, showModal } from "./modal.ts";
 
 export class ConfirmDialog extends HTMLElement {
-  #message = "";
+  #spoken = "";
   readonly #glyph = h("span", { class: "confirm-glyph", "aria-hidden": "true" });
   readonly #subject = h("span", { class: "confirm-subject" });
   readonly #body = h("p", { class: "confirm-body" }, this.#glyph, this.#subject);
@@ -47,12 +47,12 @@ export class ConfirmDialog extends HTMLElement {
     ),
   );
 
-  get message(): string {
-    return this.#message;
+  get spoken(): string {
+    return this.#spoken;
   }
 
-  set message(value: string) {
-    this.#message = value;
+  set spoken(value: string) {
+    this.#spoken = value;
     this.#dialog.setAttribute("aria-label", value);
   }
 

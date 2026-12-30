@@ -22,7 +22,7 @@ mixin BrowserLoading on BrowserSelection {
     if (!widget.settings.isConfigured) {
       setState(() {
         loading = false;
-        loadError = 'Tap the gear to set your cloud URL and login.';
+        loadErrorSemantics = 'Tap the gear to set your cloud URL and login.';
       });
       return;
     }
@@ -73,7 +73,7 @@ mixin BrowserLoading on BrowserSelection {
     if (client == null) return;
     final kept = listingCache?.read(path);
     setState(() {
-      loadError = null;
+      loadErrorSemantics = null;
       stale = false;
       currentPath = path;
       if (kept != null) listing = _visible(kept);
@@ -92,7 +92,7 @@ mixin BrowserLoading on BrowserSelection {
     } on Exception catch (e) {
       if (!mounted || currentPath != path) return;
       setState(() {
-        if (kept == null) loadError = '$e';
+        if (kept == null) loadErrorSemantics = '$e';
         stale = kept != null;
         loading = false;
       });

@@ -96,7 +96,7 @@ mixin BrowserBatch on BrowserMutations {
     if (failed == 0) return;
     snack(
       CueKind.error,
-      '$failed item(s) could not be $verb',
+      spoken: '$failed item(s) could not be $verb',
       detail: '$failed',
     );
   }

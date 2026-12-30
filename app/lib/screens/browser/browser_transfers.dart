@@ -60,7 +60,7 @@ mixin BrowserTransfers on BrowserLoading {
   /// The browser build's [publish]: a download of the visitor's browser.
   void handToVisitor(String name, Uint8List bytes) {
     saveToVisitor(name, bytes);
-    snack(CueKind.success, 'Saved $name', detail: name);
+    snack(CueKind.success, spoken: 'Saved $name', detail: name);
   }
 
   /// Moves a fully staged file into the public Download/ folder and names
@@ -73,16 +73,16 @@ mixin BrowserTransfers on BrowserLoading {
     await AutoMovePrefs(widget.settings.prefs).keep(saved.location);
     snack(
       CueKind.success,
-      'Saved to ${saved.location}',
+      spoken: 'Saved to ${saved.location}',
       detail: saved.location,
       action: (
         icon: Icons.open_in_new,
-        label: 'Open',
+        spoken: 'Open',
         onPressed: () async {
           if (!await downloads.open(saved)) {
             snack(
               CueKind.error,
-              'No app can open ${saved.name}',
+              spoken: 'No app can open ${saved.name}',
               detail: saved.name,
             );
           }
@@ -133,10 +133,10 @@ mixin BrowserTransfers on BrowserLoading {
       await publish(staged);
     } on TransferCancelled {
       await discard(staged);
-      snack(CueKind.cancelled, 'Download cancelled');
+      snack(CueKind.cancelled, spoken: 'Download cancelled');
     } on Exception catch (e) {
       await discard(staged);
-      snack(CueKind.error, 'Download failed: $e', detail: entry.name);
+      snack(CueKind.error, spoken: 'Download failed: $e', detail: entry.name);
     } finally {
       endTransfer();
     }
@@ -169,10 +169,10 @@ mixin BrowserTransfers on BrowserLoading {
       unawaited(run.succeeded());
       exitSelect();
     } on TransferCancelled {
-      snack(CueKind.cancelled, 'Zip cancelled');
+      snack(CueKind.cancelled, spoken: 'Zip cancelled');
     } on Exception catch (e) {
       await discard(staged);
-      snack(CueKind.error, 'Zip failed: $e');
+      snack(CueKind.error, spoken: 'Zip failed: $e');
     } finally {
       endTransfer();
     }

@@ -68,15 +68,15 @@ class _TextEditorScreenState extends State<TextEditorScreen> {
     setState(() => _saving = true);
     try {
       await widget.client.writeText(widget.path, _controller.text);
-      _snack(CueKind.success, 'Saved ${widget.title}');
+      _snack(CueKind.success, spoken: 'Saved ${widget.title}');
     } on Exception catch (e) {
-      _snack(CueKind.error, 'Save failed: $e');
+      _snack(CueKind.error, spoken: 'Save failed: $e');
     } finally {
       if (mounted) setState(() => _saving = false);
     }
   }
 
-  void _snack(CueKind kind, String spoken) {
+  void _snack(CueKind kind, {required String spoken}) {
     if (!mounted) return;
     showCue(context, kind, spoken: spoken);
   }

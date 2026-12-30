@@ -12,7 +12,7 @@ afterEach(() => {
 
 function renderPrompt(initialValue?: string) {
   const el = new PromptDialog();
-  el.title = "New folder name";
+  el.spoken = "New folder name";
   el.glyph = "📁＋";
   el.subject = "Media";
   el.placeholder = "🔍";
@@ -31,7 +31,7 @@ function renderPrompt(initialValue?: string) {
 describe("prompt-dialog", () => {
   it("keeps confirm disabled until a non-blank value is entered", async () => {
     const { el, onConfirm } = renderPrompt();
-    expect(el.title).toBe("New folder name");
+    expect(el.spoken).toBe("New folder name");
     expect(el.glyph).toBe("📁＋");
     expect(el.subject).toBe("Media");
     expect(el.placeholder).toBe("🔍");
