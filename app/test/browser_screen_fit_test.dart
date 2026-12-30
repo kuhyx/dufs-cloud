@@ -65,6 +65,21 @@ void main() {
     });
   }
 
+  testWidgets('a 4K window gets more tiles, not wider ones', (tester) async {
+    tester.view
+      ..physicalSize = const Size(3840, 2160)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final settings = await testSettings(configured: true);
+    await tester.pumpWidget(browserApp(settings, _folder(24)));
+    await tester.pumpAndSettle();
+
+    final tiles = find.byType(EntryTile);
+    expect(tiles, findsNWidgets(24));
+    expect(tester.getSize(tiles.first).width, inInclusiveRange(200, 280));
+    _expectNoVerticalScroll(tester);
+  });
+
   testWidgets('overflow moves to further pages by horizontal swipe', (
     tester,
   ) async {

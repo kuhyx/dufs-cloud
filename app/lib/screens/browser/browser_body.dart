@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:design_system/design_system.dart';
 import 'package:dufs_client/models/dir_entry.dart';
@@ -125,8 +126,12 @@ mixin BrowserBody on BrowserOpener {
     return draggableTile(entry, tile);
   }
 
-  /// The folder view: a fixed 3-column grid that always fits the screen, the
-  /// overflow on horizontal pages. Wrapped so pull-to-refresh still has a
+  /// Widest folder tile. Three tiles across a 4K window were 1260 px wide, and
+  /// a browser without WebGL (LibreWolf) took up to 0.8 s to draw a hover.
+  static const _maxTile = 280.0;
+
+  /// The folder view: a grid of 3 columns, more in a wide window, that always
+  /// fits the screen, the overflow on horizontal pages. Wrapped so pull-to-refresh still has a
   /// vertical scrollable to overscroll (it has nothing to scroll: it is
   /// exactly as tall as the screen).
   Widget fitGrid(List<DirEntry> entries) {
@@ -137,6 +142,7 @@ mixin BrowserBody on BrowserOpener {
           height: box.maxHeight,
           child: FitGrid(
             itemCount: entries.length,
+            columns: math.max(3, (box.maxWidth / _maxTile).ceil()),
             itemBuilder: (context, i) => entryTile(
               entries[i],
               selectable: true,
