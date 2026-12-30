@@ -67,7 +67,7 @@ mixin BrowserFields on State<BrowserScreen> {
   /// True while a mutation or transfer blocks further actions.
   bool busy = false;
 
-  /// The in-flight upload/download batch shown in the banner.
+  /// The in-flight upload/download batch shown in the card.
   TransferProgress? transfer;
 
   /// Cancel flag shared with every streaming loop of the batch.

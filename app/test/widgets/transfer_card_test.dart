@@ -1,5 +1,5 @@
 import 'package:dufs_client/models/transfer_progress.dart';
-import 'package:dufs_client/widgets/transfer_banner.dart';
+import 'package:dufs_client/widgets/transfer_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,7 +13,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: TransferBanner(
+          body: TransferCard(
             progress: const TransferProgress(
               kind: TransferKind.upload,
               index: 2,
@@ -41,7 +41,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: TransferBanner(
+          body: TransferCard(
             progress: const TransferProgress(
               kind: TransferKind.download,
               index: 1,

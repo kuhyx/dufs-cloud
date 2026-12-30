@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-/// Upload, download and zip transfers tracked by the banner.
+/// Upload, download and zip transfers tracked by the card.
 mixin BrowserTransfers on BrowserLoading {
   /// Starts a banner-tracked batch and returns its cancel flag, which every
   /// streaming loop in the batch checks between chunks.
@@ -31,12 +31,12 @@ mixin BrowserTransfers on BrowserLoading {
     return cancel;
   }
 
-  /// Shows [progress] in the banner.
+  /// Shows [progress] in the card.
   void report(TransferProgress progress) {
     if (mounted) setState(() => transfer = progress);
   }
 
-  /// Ends the batch and hides the banner.
+  /// Ends the batch and hides the card.
   void endTransfer() {
     if (!mounted) return;
     setState(() {

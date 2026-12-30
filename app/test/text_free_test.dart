@@ -9,7 +9,7 @@ import 'package:dufs_client/services/dufs_client.dart';
 import 'package:dufs_client/ui/glyph_tip.dart';
 import 'package:dufs_client/widgets/folder_picker.dart';
 import 'package:dufs_client/widgets/indexing_view.dart';
-import 'package:dufs_client/widgets/transfer_banner.dart';
+import 'package:dufs_client/widgets/transfer_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -100,7 +100,7 @@ void main() {
     expectNoWords(tester, content: {'https://h', 'u'});
   });
 
-  testWidgets('folder picker, indexing and transfer banner have no words', (
+  testWidgets('folder picker, indexing and transfer card have no words', (
     tester,
   ) async {
     final client = DufsClient(
@@ -130,7 +130,7 @@ void main() {
     await tester.pumpWidget(
       _shell(
         Scaffold(
-          body: TransferBanner(
+          body: TransferCard(
             progress: const TransferProgress(
               kind: TransferKind.upload,
               index: 1,

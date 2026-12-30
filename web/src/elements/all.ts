@@ -17,5 +17,5 @@ import "./selection-bar.ts";
 import "./size-range.ts";
 import "./subtitle-menu.ts";
 import "./text-editor.ts";
-import "./transfer-banner.ts";
+import "./transfer-card.ts";
 import "./gallery.ts";

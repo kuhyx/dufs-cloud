@@ -100,13 +100,7 @@ body {
 }
 
 
-/* Transfer banner: the shared .banner, with a title, detail and bar inside. */
-.transfer {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-}
+/* Transfer card: the shared .list-row, with a title, detail and bar inside. */
 .transfer-text {
   flex: 1 1 auto;
   min-width: 0;

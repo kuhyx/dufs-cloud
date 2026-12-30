@@ -177,7 +177,7 @@ describe("text-free gallery", () => {
     expectNoWords();
   });
 
-  it("transfer banner during an upload", async () => {
+  it("transfer card during an upload", async () => {
     const g = await mountGallery({ upload: vi.fn(() => new Promise<undefined>(() => undefined)) });
     fire(g.kid("gallery-topbar") as HTMLElement, "upload-picked", [new File(["ab"], "a.txt")]);
     expectNoWords();

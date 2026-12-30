@@ -15,7 +15,7 @@ export interface TransferDeps {
 }
 
 export interface TransfersState {
-  /** The in-flight upload/zip batch shown in the banner, or null. */
+  /** The in-flight upload/zip batch shown in the card, or null. */
   readonly transfer: TransferProgress | null;
 }
 
@@ -43,10 +43,10 @@ export function createTransfers({
   const setTransfer = (transfer: TransferProgress | null): void => {
     store.setState({ transfer });
   };
-  // The controller the banner's Cancel button aborts.
+  // The controller the card's Cancel button aborts.
   const abortRef: { current: AbortController | null } = { current: null };
 
-  // Starts a banner-tracked batch; returns the controller Cancel aborts.
+  // Starts a card-tracked batch; returns the controller Cancel aborts.
   function beginTransfer(): AbortController {
     const controller = new AbortController();
     abortRef.current = controller;

@@ -56,11 +56,11 @@ class TransferProgress {
     size: size,
   );
 
-  /// First banner line: `3/7 · photo.jpg` (the banner shows the direction
+  /// First card line: `3/7 · photo.jpg` (the card shows the direction
   /// as a glyph, so no verb).
   String get title => '$index/$total · $name';
 
-  /// Second banner line: `42 % · 12.3 MB / 29.1 MB` (just the byte count
+  /// Second card line: `42 % · 12.3 MB / 29.1 MB` (just the byte count
   /// while the size is unknown).
   String get detail {
     final f = fraction;
@@ -76,7 +76,7 @@ class TransferCancelled implements Exception {
   String toString() => 'Transfer cancelled';
 }
 
-/// A cooperative cancellation flag shared between the banner's Cancel button
+/// A cooperative cancellation flag shared between the card's Cancel button
 /// and the streaming loops, which call [check] between chunks.
 class TransferCancel {
   bool _cancelled = false;

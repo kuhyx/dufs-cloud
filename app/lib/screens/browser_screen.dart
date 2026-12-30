@@ -17,7 +17,7 @@ import 'package:dufs_client/services/dufs_client.dart';
 import 'package:dufs_client/services/public_downloads.dart';
 import 'package:dufs_client/services/settings.dart';
 import 'package:dufs_client/services/upload_queue.dart';
-import 'package:dufs_client/widgets/transfer_banner.dart';
+import 'package:dufs_client/widgets/transfer_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Builds a [DufsClient] from resolved credentials (injectable for tests).
@@ -115,7 +115,7 @@ class _BrowserScreenState extends State<BrowserScreen>
     );
   }
 
-  /// The scaffold: app bar, upload button, transfer banner and body.
+  /// The scaffold: app bar, upload button, transfer card and body.
   Widget buildScaffold() {
     return Scaffold(
       appBar: selecting ? selectAppBar() : browseAppBar(),
@@ -133,10 +133,7 @@ class _BrowserScreenState extends State<BrowserScreen>
       body: Column(
         children: [
           if (transfer != null)
-            TransferBanner(
-              progress: transfer!,
-              onCancel: transferCancel!.cancel,
-            ),
+            TransferCard(progress: transfer!, onCancel: transferCancel!.cancel),
           Expanded(child: buildBody()),
         ],
       ),

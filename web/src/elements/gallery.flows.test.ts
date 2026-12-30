@@ -38,7 +38,7 @@ describe("cloud-gallery flows", () => {
     expect(client.upload).toHaveBeenCalledTimes(1);
   });
 
-  it("uploads picked files behind a cancellable transfer banner", async () => {
+  it("uploads picked files behind a cancellable transfer card", async () => {
     const gate = deferred<undefined>();
     let progress: TransferOptions["onProgress"];
     const g = await mountGallery({
@@ -48,15 +48,15 @@ describe("cloud-gallery flows", () => {
       }),
     });
     fire(g.kid("gallery-topbar") as HTMLElement, "upload-picked", [new File(["ab"], "a.txt")]);
-    const banner = g.kid("transfer-banner");
-    expect(banner?.progress).toMatchObject({ kind: "upload", name: "a.txt", done: 0 });
+    const card = g.kid("transfer-card");
+    expect(card?.progress).toMatchObject({ kind: "upload", name: "a.txt", done: 0 });
     progress?.(1);
-    expect(g.kid("transfer-banner")).toBe(banner);
-    expect(banner?.progress).toMatchObject({ done: 1 });
-    fire(banner as HTMLElement, "cancel");
+    expect(g.kid("transfer-card")).toBe(card);
+    expect(card?.progress).toMatchObject({ done: 1 });
+    fire(card as HTMLElement, "cancel");
     gate.reject(new DOMException("aborted", "AbortError"));
     await flush();
-    expect(g.kid("transfer-banner")).toBeNull();
+    expect(g.kid("transfer-card")).toBeNull();
     expect((g.kid("gallery-topbar")?.busy as { spoken: string } | null)?.spoken).toBe("Cancelled after 0 of 1");
   });
 

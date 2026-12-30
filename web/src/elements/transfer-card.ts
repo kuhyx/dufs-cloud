@@ -1,4 +1,4 @@
-// <transfer-banner> props: progress (TransferProgress). Events: cancel.
+// <transfer-card> props: progress (TransferProgress). Events: cancel.
 import {
   transferDetail,
   transferFraction,
@@ -8,7 +8,7 @@ import {
 import { h } from "./dom.ts";
 import { define, emit } from "./element-kit.ts";
 
-export class TransferBanner extends HTMLElement {
+export class TransferCard extends HTMLElement {
   #progress: TransferProgress | null = null;
   readonly #title = h("div", { class: "transfer-title" });
   readonly #detail = h("div", { class: "transfer-detail" });
@@ -46,23 +46,27 @@ export class TransferBanner extends HTMLElement {
     this.append(
       h(
         "div",
-        { class: "banner transfer", role: "status" },
-        h("div", { class: "transfer-text" }, this.#title, this.#detail, this.#bar),
+        { class: "card" },
         h(
-          "button",
-          {
-            type: "button",
-            class: "icon-btn",
-            "aria-label": "Cancel",
-            onclick: () => {
-              emit(this, "cancel");
+          "div",
+          { class: "list-row", role: "status" },
+          h("div", { class: "transfer-text" }, this.#title, this.#detail, this.#bar),
+          h(
+            "button",
+            {
+              type: "button",
+              class: "icon-btn",
+              "aria-label": "Cancel",
+              onclick: () => {
+                emit(this, "cancel");
+              },
             },
-          },
-          "✕",
+            "✕",
+          ),
         ),
       ),
     );
   }
 }
 
-define("transfer-banner", TransferBanner);
+define("transfer-card", TransferCard);

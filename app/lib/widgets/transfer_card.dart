@@ -2,12 +2,12 @@ import 'package:design_system/design_system.dart';
 import 'package:dufs_client/models/transfer_progress.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A strip pinned above the listing while files move: a determinate bar for
+/// A card pinned above the listing while files move: a determinate bar for
 /// the current file, the `n/total · name · %` label, and a Cancel button
 /// that aborts the current file and everything queued after it.
-class TransferBanner extends StatelessWidget {
+class TransferCard extends StatelessWidget {
   /// Shows [progress]; [onCancel] fires when Cancel is tapped.
-  const TransferBanner({
+  const TransferCard({
     required this.progress,
     required this.onCancel,
     super.key,

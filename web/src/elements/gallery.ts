@@ -31,7 +31,7 @@ export class CloudGallery extends HTMLElement {
   readonly #grid = make("cloud-grid") as Kid & CloudGrid;
   readonly #groups = make("result-groups") as Kid & ResultGroups;
   readonly #skeleton = skeletonGrid();
-  #banner: Kid | null = null;
+  #transfer: Kid | null = null;
   #selBar: Kid | null = null;
   #newFolder: Kid | null = null;
   #rename: { entry: DirEntry; el: Kid } | null = null;
@@ -67,7 +67,7 @@ export class CloudGallery extends HTMLElement {
     this.#state = null;
     this.#markers?.dispose();
     this.#wiring?.abort();
-    this.#banner = this.#selBar = this.#newFolder = null;
+    this.#transfer = this.#selBar = this.#newFolder = null;
     this.#rename = null;
     this.#root.remove();
   }
@@ -138,13 +138,13 @@ export class CloudGallery extends HTMLElement {
   }
 
   #mountBanner(st: GalleryState, s: GallerySnapshot): Kid | null {
-    if (s.transfer === null) return (this.#banner = null);
-    if (this.#banner === null) {
-      this.#banner = make("transfer-banner");
-      this.#own(this.#banner, "cancel", st.cancelTransfer);
+    if (s.transfer === null) return (this.#transfer = null);
+    if (this.#transfer === null) {
+      this.#transfer = make("transfer-card");
+      this.#own(this.#transfer, "cancel", st.cancelTransfer);
     }
-    setProps(this.#banner, { progress: s.transfer });
-    return this.#banner;
+    setProps(this.#transfer, { progress: s.transfer });
+    return this.#transfer;
   }
 
   #mountSelBar(st: GalleryState, s: GallerySnapshot): Kid | null {
