@@ -8,14 +8,14 @@ environment:
   sdk: ^3.12.2
 
 dependencies:
-  archive: 4.8.0
+  archive: 4.8.3
   cupertino_icons: 2.0.0
   # The shared palette, scales and widgets. Owns the tokens: lib/ui/theme.dart
   # holds no hex literals, so it cannot drift from the frozen table.
   design_system:
     git:
       url: https://github.com/kuhyx/utils
-      ref: design_system-v0.7.6
+      ref: design_system-v0.9.1
       path: design_system
   flutter:
     sdk: flutter
@@ -26,11 +26,11 @@ dependencies:
       ref: fuzzy_search-v0.1.0
       path: fuzzy_search
   http: 1.7.0
-  idb_shim: 2.11.7
+  idb_shim: 2.11.8
   kuhy_credit:
     git:
       url: https://github.com/kuhyx/utils
-      ref: kuhy-credit-v0.4.4
+      ref: kuhy-credit-v0.4.7
       path: kuhy_credit/flutter
   material_ui: 1.14.0
   media_kit: 1.2.6
