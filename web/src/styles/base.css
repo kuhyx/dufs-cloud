@@ -23,58 +23,45 @@
 * {
   box-sizing: border-box;
 }
-html,
-body,
-#root {
-  margin: 0;
+html {
   height: 100%;
 }
+/* min-height, not height: the room web-ui keeps under the floating actions is
+   body padding, which a fixed height would leave above the overflow. */
 body {
+  margin: 0;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 .gallery {
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
-  min-height: 100%;
+}
+.gallery > kuhy-credit {
+  align-self: center;
+  margin-block: var(--space-4);
 }
 
-/* top bar */
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-  padding: 0.6rem var(--space-3);
-  background: var(--bg);
-  border-bottom: 1px solid var(--border);
-}
-.topbar kuhy-credit {
-  --kuhy-credit-size: 2.25rem;
-  flex: 0 0 auto;
-}
+/* breadcrumbs: scrolls away with the content, hidden at the root */
 .crumbs {
-  flex: 1 1 auto;
   min-width: 0;
   overflow-x: auto;
-  /* Room for the buttons' touch target, or the row scrolls up and down. */
-  padding-block: var(--space-3);
-  margin-block: calc(-1 * var(--space-3));
+  padding: var(--space-2) var(--space-3) 0;
   white-space: nowrap;
 }
 .crumb-sep {
   color: var(--text-muted);
   margin: 0 0.1rem;
 }
-.tools {
-  display: flex;
-  align-items: center;
+.page-actions {
   gap: var(--space-2);
+  padding-inline: var(--space-1);
 }
 .busy {
   display: inline-flex;

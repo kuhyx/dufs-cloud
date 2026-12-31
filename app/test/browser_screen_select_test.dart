@@ -28,29 +28,29 @@ void main() {
 
     await tester.longPress(find.text('data.bin'));
     await tester.pump();
-    expect(find.widgetWithText(AppBar, '1'), findsOneWidget);
+    expect(selectedCount('1'), findsOneWidget);
     expect(spoken('Move'), findsOneWidget);
 
     // A tile's checkbox toggles it, as does tapping the tile body.
     await tester.tap(find.byType(Checkbox).first);
     await tester.pump();
-    expect(find.widgetWithText(AppBar, '2'), findsOneWidget);
+    expect(selectedCount('2'), findsOneWidget);
     await tester.tap(find.byType(Checkbox).first);
     await tester.pump();
-    expect(find.widgetWithText(AppBar, '1'), findsOneWidget);
+    expect(selectedCount('1'), findsOneWidget);
 
     // Tapping another tile adds it; tapping it again removes it.
     await tester.tap(find.text('doc.txt'));
     await tester.pump();
-    expect(find.widgetWithText(AppBar, '2'), findsOneWidget);
+    expect(selectedCount('2'), findsOneWidget);
     await tester.tap(find.text('doc.txt'));
     await tester.pump();
-    expect(find.widgetWithText(AppBar, '1'), findsOneWidget);
+    expect(selectedCount('1'), findsOneWidget);
 
     // Close returns to the normal browse bar (the search field reappears).
     await tester.tap(spoken('Cancel selection'));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(AppBar, '1'), findsNothing);
+    expect(selectedCount('1'), findsNothing);
     expect(find.byType(TextField), findsOneWidget);
   });
 
@@ -65,7 +65,7 @@ void main() {
 
     await tester.longPress(find.text('clip.mp4'));
     await tester.pump();
-    expect(find.widgetWithText(AppBar, '1'), findsOneWidget);
+    expect(selectedCount('1'), findsOneWidget);
 
     await tester.tap(spoken('Select range'));
     await tester.pump();
@@ -74,14 +74,14 @@ void main() {
     await tester.tap(find.text('pic.jpg'));
     await tester.pump();
     // clip.mp4..pic.jpg inclusive = clip.mp4, data.bin, doc.txt, pic.jpg.
-    expect(find.widgetWithText(AppBar, '4'), findsOneWidget);
+    expect(selectedCount('4'), findsOneWidget);
     // Armed state cleared after the range tap.
     expect(spoken('Select range'), findsOneWidget);
 
     // The anchor moved to pic.jpg; a plain tap elsewhere just toggles it.
     await tester.tap(find.text('doc.txt'));
     await tester.pump();
-    expect(find.widgetWithText(AppBar, '3'), findsOneWidget);
+    expect(selectedCount('3'), findsOneWidget);
   });
 
   testWidgets('range select falls back to a plain toggle when the anchor '
@@ -102,16 +102,16 @@ void main() {
     expect(find.text('clip.mp4'), findsNothing);
     // Still armed, and clip.mp4 is still counted even though it is gone.
     expect(spoken('Range select armed — tap an item'), findsOneWidget);
-    expect(find.widgetWithText(AppBar, '1'), findsOneWidget);
+    expect(selectedCount('1'), findsOneWidget);
 
     // No resolvable anchor: the tap degrades to a plain toggle and disarms.
     await tester.tap(find.text('doc.txt'));
     await tester.pump();
-    expect(find.widgetWithText(AppBar, '2'), findsOneWidget);
+    expect(selectedCount('2'), findsOneWidget);
     expect(spoken('Select range'), findsOneWidget);
 
     await tester.tap(find.text('doc.txt'));
     await tester.pump();
-    expect(find.widgetWithText(AppBar, '1'), findsOneWidget);
+    expect(selectedCount('1'), findsOneWidget);
   });
 }

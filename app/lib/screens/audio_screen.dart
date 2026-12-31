@@ -35,7 +35,7 @@ class AudioScreen extends StatefulWidget {
   /// The original file's cloud path, which playback progress is keyed on.
   final String progressPath;
 
-  /// Title shown in the app bar.
+  /// The file's name, shown on the page.
   final String title;
 
   /// Overrides how the player is built (tests inject a fake).
@@ -121,8 +121,8 @@ class _AudioScreenState extends State<AudioScreen> {
   @override
   Widget build(BuildContext context) {
     final audio = _audio;
-    return Scaffold(
-      appBar: AppBar(title: Text(widget.title)),
+    return AppPage(
+      name: widget.title,
       body: Center(
         child: _error != null
             ? ErrorState(spoken: 'Could not play: $_error')
@@ -131,6 +131,7 @@ class _AudioScreenState extends State<AudioScreen> {
             : PlaybackOverlay(
                 tracker: _tracker!,
                 child: _Controls(
+                  title: widget.title,
                   position: _position,
                   duration: _duration,
                   playing: _playing,
@@ -147,6 +148,7 @@ class _AudioScreenState extends State<AudioScreen> {
 
 class _Controls extends StatelessWidget {
   const _Controls({
+    required this.title,
     required this.position,
     required this.duration,
     required this.playing,
@@ -155,6 +157,7 @@ class _Controls extends StatelessWidget {
     required this.onToggle,
   });
 
+  final String title;
   final Duration position;
   final Duration duration;
   final bool playing;
@@ -176,6 +179,7 @@ class _Controls extends StatelessWidget {
         children: [
           const Icon(Icons.audiotrack, size: 96, semanticLabel: 'Audio'),
           const SizedBox(height: 24),
+          Text(title, textAlign: TextAlign.center),
           Slider(
             value: positionMs.toDouble(),
             max: maxMs.toDouble(),

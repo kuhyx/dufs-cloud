@@ -71,19 +71,25 @@ credentials), launch, screenshot. Then verify on-device (see the
   are read chunk by chunk over the channel — no copy into the app cache, which
   is what `file_picker` does before returning and cost ~40 s for a 1 GB file.
   A cancelled upload DELETEs the truncated file dufs has already written.
-- Offline-first. `lib/services/listing_cache.dart` keeps every folder
-  listing fetched, plus `/.meta/index.json`, in `shared_preferences` (2 MB
-  listing budget, least recently fetched go first). A folder opens from that
-  copy at once, offline and after a restart, and the live PROPFIND replaces
-  it. When the live answer fails, the kept copy stays and the app bar shows
-  `cloud_off`. `lib/services/upload_queue.dart` holds uploads that could not
-  reach the server: only the content URI, with a persistable read grant
-  (`PickedDocs.kt`), no copy of the bytes. The queue drains by itself after
-  any listing the server answered, on app resume and every minute. A file
-  the server refuses is dropped and named, like an online failure. The
-  upload button's badge counts what waits. Both are keyed by server URL and
-  user, so another login never sees or receives them. Check: `flutter test
-  test/browser_screen_offline_test.dart test/browser_screen_upload_queue_test.dart`.
+- The app shows its files when it has no server.
+  `lib/services/listing_cache.dart` keeps a copy of each folder list.
+  It keeps `/.meta/index.json` too.
+  It keeps them in `shared_preferences` and has a cap of `2 MB`.
+  At the cap, it first drops the old copies.
+  A folder shows its copy at once.
+  Then the app asks the server and shows the new list.
+  When the server fails, the app keeps the copy.
+  The row at the end of the files then shows `cloud_off`.
+- `lib/services/upload_queue.dart` keeps each upload that the server missed.
+  It keeps the link to the file and the right to read it (`PickedDocs.kt`).
+  It does not copy the file.
+  The app sends the queue when the server sends a list.
+  The app sends it on each start and each minute too.
+  When the server says no, the app drops the file and shows its name.
+  The badge on the upload button counts the files in the queue.
+- Each server and user has its own copies and its own queue.
+  You can run the tests in `test/browser_screen_offline_test.dart` and
+  `test/browser_screen_upload_queue_test.dart`.
 - `lib/services/auto_move.dart` moves phone files to the cloud.
   It checks four phone folders: `Download`, `Pictures`, `DCIM`, `Movies`.
   It takes each image and video there.

@@ -9,6 +9,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 import 'support/browser_harness.dart';
 import 'support/fake_webview_platform.dart';
+import 'support/finders.dart';
 
 /// Answers PROPFIND after [delay]; `/Sub` is empty, everything else is the
 /// root listing, so a walk lists `/` then `/Sub`.
@@ -95,7 +96,7 @@ void main() {
 
     await tester.longPress(find.text('data.bin'));
     await tester.pump();
-    expect(find.widgetWithText(AppBar, '1'), findsOneWidget);
+    expect(selectedCount('1'), findsOneWidget);
     // The framework's own long-press feedback (vibrate, no type) may also fire;
     // ours is the selection click, exactly once.
     expect(

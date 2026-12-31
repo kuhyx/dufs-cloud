@@ -9,6 +9,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/finders.dart';
 import 'support/secure_storage_mock.dart';
 
 // /A/B nested folders plus one file at the root, so a back press has two
@@ -124,10 +125,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.longPress(find.text('a.bin'));
     await tester.pump();
-    expect(find.widgetWithText(AppBar, '1'), findsOneWidget);
+    expect(selectedCount('1'), findsOneWidget);
 
     await _back(tester);
-    expect(find.widgetWithText(AppBar, '1'), findsNothing);
+    expect(selectedCount('1'), findsNothing);
     expect(find.text('a.bin'), findsOneWidget);
     expect(exits(), 0);
   });

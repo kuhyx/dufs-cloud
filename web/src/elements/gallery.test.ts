@@ -41,10 +41,17 @@ describe("cloud-gallery listing", () => {
     expect(g.client.list).toHaveBeenCalledWith("/Media");
     // The folder view also lists its progress markers.
     expect(g.client.list).toHaveBeenCalledWith("/.progress/Media");
-    expect(g.kid("gallery-topbar")?.path).toBe("/Media");
-    fire(g.kid("gallery-topbar") as HTMLElement, "go", "/");
+    expect(g.kid("gallery-controls")?.path).toBe("/Media");
+    fire(g.kid("gallery-controls") as HTMLElement, "go", "/");
     await flush();
     expect(window.location.hash).toBe("#/");
+  });
+
+  it("ends the page with the kuhy credit, after the content", async () => {
+    await mountGallery();
+    const credit = document.querySelector(".gallery > main + kuhy-credit");
+    expect(credit).not.toBeNull();
+    expect(credit?.hasAttribute("placement")).toBe(false);
   });
 
   it("selects tiles and drives the selection bar", async () => {
@@ -55,7 +62,7 @@ describe("cloud-gallery listing", () => {
     const dialogs = () => (g.kid("gallery-dialogs")?.dialogs as { getState: () => Record<string, unknown> }).getState();
     fire(bar as HTMLElement, "share");
     expect(dialogs().sharePaths).toEqual(["/pic.jpg"]);
-    fire(g.kid("gallery-topbar") as HTMLElement, "shares");
+    fire(g.kid("gallery-controls") as HTMLElement, "shares");
     expect(dialogs().sharePaths).toEqual([]);
     fire(bar as HTMLElement, "move");
     expect(dialogs().showMove).toBe(true);

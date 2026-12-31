@@ -161,6 +161,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await openMore(tester);
     await tester.tap(find.byIcon(Icons.create_new_folder));
     await tester.pumpAndSettle();
     await tester.tap(spoken('Cancel'));
@@ -168,6 +169,7 @@ void main() {
     expect(methods, isNot(contains('MKCOL')));
 
     // Create with a blank name is a no-op too.
+    await openMore(tester);
     await tester.tap(find.byIcon(Icons.create_new_folder));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(FilledButton).last);
@@ -175,6 +177,7 @@ void main() {
     expect(methods, isNot(contains('MKCOL')));
 
     // Create with a name → MKCOL.
+    await openMore(tester);
     await tester.tap(find.byIcon(Icons.create_new_folder));
     await tester.pumpAndSettle();
     await tester.enterText(
@@ -193,6 +196,7 @@ void main() {
     final settings = await testSettings(configured: true);
     await tester.pumpWidget(browserApp(settings, browserMock(mkcolFail: true)));
     await tester.pumpAndSettle();
+    await openMore(tester);
     await tester.tap(find.byIcon(Icons.create_new_folder));
     await tester.pumpAndSettle();
     await tester.enterText(

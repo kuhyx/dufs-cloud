@@ -9,6 +9,9 @@ Finder spoken(String label) => find.byWidgetPredicate(
   description: 'glyph spoken as "$label"',
 );
 
+/// The button that uploads files, in the row under the files.
+final Finder uploadButton = find.widgetWithIcon(IconButton, Icons.upload);
+
 /// A glyph whose spoken label contains [part].
 Finder spokenContaining(String part) => find.byWidgetPredicate(
   (w) => w is Icon && (w.semanticLabel?.contains(part) ?? false),
@@ -35,3 +38,15 @@ Finder fieldSpoken(String label) => find.descendant(
 /// [label].
 Finder messageAction(String label) =>
     find.ancestor(of: spoken(label), matching: find.byType(IconButton));
+
+/// The count of selected items, when it reads [count].
+Finder selectedCount(String count) => find.byWidgetPredicate(
+  (w) => w is Text && w.key == const Key('selected-count') && w.data == count,
+  description: '$count selected',
+);
+
+/// Opens the menu of the buttons used now and then.
+Future<void> openMore(WidgetTester tester) async {
+  await tester.tap(spoken('Menu'));
+  await tester.pumpAndSettle();
+}

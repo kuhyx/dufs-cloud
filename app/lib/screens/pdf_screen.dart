@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:design_system/design_system.dart';
 import 'package:dufs_client/services/dufs_client.dart';
 import 'package:dufs_client/widgets/cue.dart';
+import 'package:dufs_client/widgets/page_footer.dart';
 import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
@@ -79,7 +80,7 @@ class PdfScreen extends StatefulWidget {
   /// Absolute cloud path of the PDF.
   final String path;
 
-  /// Title shown in the app bar.
+  /// The file's name, shown under the viewer.
   final String title;
 
   /// Overrides the writable directory the viewer + PDF are extracted into
@@ -183,13 +184,20 @@ class _PdfScreenState extends State<PdfScreen> {
   @override
   Widget build(BuildContext context) {
     final controller = _controller;
-    return Scaffold(
-      appBar: AppBar(title: Text(widget.title)),
-      body: _error != null
-          ? ErrorState(spoken: 'Could not open: $_error')
-          : controller == null
-          ? const Center(child: AppProgress())
-          : WebViewWidget(controller: controller),
+    return AppPage(
+      name: widget.title,
+      body: Column(
+        children: [
+          Expanded(
+            child: _error != null
+                ? ErrorState(spoken: 'Could not open: $_error')
+                : controller == null
+                ? const Center(child: AppProgress())
+                : WebViewWidget(controller: controller),
+          ),
+          PageFooter(name: widget.title),
+        ],
+      ),
     );
   }
 }

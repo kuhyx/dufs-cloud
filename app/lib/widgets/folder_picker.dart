@@ -26,7 +26,7 @@ class FolderPicker extends StatefulWidget {
   /// Where browsing starts (usually the folder being moved out of).
   final String initialPath;
 
-  /// How many items are being moved (shown in the app bar).
+  /// How many items are being moved (shown beside the button).
   final int count;
 
   @override
@@ -85,29 +85,29 @@ class _FolderPickerState extends State<FolderPicker> {
   }
 
   Widget _buildScaffold(int n) {
-    return Scaffold(
-      // Move glyph + count: what is being moved.
-      appBar: AppBar(
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.drive_file_move, semanticLabel: 'Move'),
-            const SizedBox(width: 8),
-            Text('$n'),
-          ],
+    return AppPage(
+      name: 'Move',
+      // What is being moved (glyph + count), where to, and the button.
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.sm),
+          child: Row(
+            spacing: AppSpacing.sm,
+            children: [
+              const Icon(Icons.drive_file_move, semanticLabel: 'Move'),
+              Text('$n'),
+              Expanded(
+                child: Text(_dir, style: Theme.of(context).textTheme.bodySmall),
+              ),
+              FilledButton(
+                key: const Key('move-here'),
+                onPressed: () => Navigator.of(context).pop(_dir),
+                child: const Icon(Icons.check, semanticLabel: 'Move here'),
+              ),
+            ],
+          ),
         ),
       ),
-      persistentFooterButtons: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Text(_dir, style: Theme.of(context).textTheme.bodySmall),
-        ),
-        FilledButton(
-          key: const Key('move-here'),
-          onPressed: () => Navigator.of(context).pop(_dir),
-          child: const Icon(Icons.check, semanticLabel: 'Move here'),
-        ),
-      ],
       body: _buildBody(),
     );
   }
@@ -121,6 +121,7 @@ class _FolderPickerState extends State<FolderPicker> {
       );
     }
     return ListView(
+      padding: AppPage.room,
       children: [
         if (_dir != '/')
           ListTile(

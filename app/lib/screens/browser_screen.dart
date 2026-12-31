@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:design_system/design_system.dart';
 import 'package:dufs_client/models/upload_source.dart';
 import 'package:dufs_client/screens/browser/browser_bars.dart';
 import 'package:dufs_client/screens/browser/browser_batch.dart';
@@ -115,21 +116,23 @@ class _BrowserScreenState extends State<BrowserScreen>
     );
   }
 
-  /// The scaffold: app bar, upload button, transfer card and body.
+  /// The page: transfer card, body and the controls under them. A browsed
+  /// folder never scrolls, so no button floats over its tiles.
   Widget buildScaffold() {
-    return Scaffold(
-      appBar: selecting ? selectAppBar() : browseAppBar(),
-      floatingActionButton: dufsClient == null || selecting
-          ? null
-          : FloatingActionButton(
-              onPressed: busy ? null : upload,
-              // The count of uploads waiting for the server.
-              child: Badge.count(
-                count: pendingUploads,
-                isLabelVisible: pendingUploads > 0,
-                child: const Icon(Icons.upload, semanticLabel: 'Upload'),
-              ),
-            ),
+    return AppPage(
+      name: 'Files',
+      bottomNavigationBar: Builder(
+        // A scaffold leaves its bottom bar behind the keyboard: lift it.
+        builder: (context) => Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: SafeArea(
+            top: false,
+            child: selecting ? selectControls() : browseControls(),
+          ),
+        ),
+      ),
       body: Column(
         children: [
           if (transfer != null)

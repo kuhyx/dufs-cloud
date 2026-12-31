@@ -33,7 +33,7 @@ describe("cloud-gallery flows", () => {
     document.body.append(el);
     await flush();
     expect(el.querySelector(".gallery main")).not.toBeNull();
-    fire(el.querySelector("gallery-topbar") ?? el, "upload-picked", [new File(["x"], "r.txt")]);
+    fire(el.querySelector("gallery-controls") ?? el, "upload-picked", [new File(["x"], "r.txt")]);
     await flush();
     expect(client.upload).toHaveBeenCalledTimes(1);
   });
@@ -47,7 +47,7 @@ describe("cloud-gallery flows", () => {
         return gate.promise;
       }),
     });
-    fire(g.kid("gallery-topbar") as HTMLElement, "upload-picked", [new File(["ab"], "a.txt")]);
+    fire(g.kid("gallery-controls") as HTMLElement, "upload-picked", [new File(["ab"], "a.txt")]);
     const card = g.kid("transfer-card");
     expect(card?.progress).toMatchObject({ kind: "upload", name: "a.txt", done: 0 });
     progress?.(1);
@@ -57,7 +57,7 @@ describe("cloud-gallery flows", () => {
     gate.reject(new DOMException("aborted", "AbortError"));
     await flush();
     expect(g.kid("transfer-card")).toBeNull();
-    expect((g.kid("gallery-topbar")?.busy as { spoken: string } | null)?.spoken).toBe("Cancelled after 0 of 1");
+    expect((g.kid("gallery-controls")?.busy as { spoken: string } | null)?.spoken).toBe("Cancelled after 0 of 1");
   });
 
   it("accepts OS file drops on the content area", async () => {

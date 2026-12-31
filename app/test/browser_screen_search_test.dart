@@ -32,7 +32,7 @@ void main() {
     await tester.pumpWidget(browserApp(settings, browserMock()));
     await tester.pumpAndSettle();
 
-    // Typing in the AppBar search box activates the filter, which lazily
+    // Typing in the search box activates the filter, which lazily
     // indexes the cloud and re-renders matches grouped by their folder.
     await tester.enterText(find.byType(TextField), 'pic');
     await tester.pumpAndSettle();

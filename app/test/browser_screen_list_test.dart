@@ -27,7 +27,7 @@ void main() {
     await tester.pumpWidget(browserApp(settings, browserMock()));
     await tester.pumpAndSettle();
     expect(spokenContaining('Tap the gear'), findsOneWidget);
-    expect(find.byType(FloatingActionButton), findsNothing);
+    expect(uploadButton, findsNothing);
   });
 
   testWidgets('lists entries with icons and sizes', (tester) async {
@@ -41,7 +41,7 @@ void main() {
     expect(find.text('30 B'), findsOneWidget);
     expect(find.byIcon(Icons.folder), findsOneWidget);
     expect(find.byIcon(Icons.insert_drive_file), findsOneWidget);
-    expect(find.byType(FloatingActionButton), findsOneWidget);
+    expect(uploadButton, findsOneWidget);
   });
 
   testWidgets('opening a folder, then going up', (tester) async {
@@ -87,6 +87,7 @@ void main() {
     final settings = await testSettings(configured: true);
     await tester.pumpWidget(browserApp(settings, browserMock()));
     await tester.pumpAndSettle();
+    await openMore(tester);
     await tester.tap(find.byIcon(Icons.settings));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsScreen), findsOneWidget);
@@ -102,9 +103,10 @@ void main() {
     final settings = await testSettings(configured: true);
     await tester.pumpWidget(browserApp(settings, browserMock()));
     await tester.pumpAndSettle();
+    await openMore(tester);
     await tester.tap(find.byIcon(Icons.settings));
     await tester.pumpAndSettle();
-    await tester.tap(find.backButton());
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('pic.jpg'), findsOneWidget);
   });

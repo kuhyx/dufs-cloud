@@ -17,6 +17,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'support/browser_harness.dart';
 import 'support/browser_mocks.dart';
+import 'support/finders.dart';
 import 'support/no_words.dart';
 
 /// File names and extensions from [rootListing], plus filter units.
@@ -54,6 +55,8 @@ void main() {
     await tester.tap(find.byIcon(Icons.close).last);
     await tester.pumpAndSettle();
 
+    await openMore(tester);
+    expectNoWords(tester, content: _content);
     await tester.tap(find.byIcon(Icons.create_new_folder));
     await tester.pumpAndSettle();
     expectNoWords(tester, content: _content);

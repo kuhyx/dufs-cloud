@@ -4,7 +4,9 @@ library;
 
 import 'dart:ui_web' as ui_web;
 
+import 'package:design_system/design_system.dart';
 import 'package:dufs_client/services/dufs_client.dart';
+import 'package:dufs_client/widgets/page_footer.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:web/web.dart' as web;
 
@@ -24,7 +26,7 @@ class PdfScreen extends StatelessWidget {
   /// Cloud path of the PDF.
   final String path;
 
-  /// App bar title.
+  /// The file's name, shown under the viewer.
   final String title;
 
   @override
@@ -41,9 +43,16 @@ class PdfScreen extends StatelessWidget {
         ..style.width = '100%'
         ..style.height = '100%',
     );
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: HtmlElementView(viewType: type),
+    // The footer keeps the floating back button off the frame, which would
+    // swallow its clicks.
+    return AppPage(
+      name: title,
+      body: Column(
+        children: [
+          Expanded(child: HtmlElementView(viewType: type)),
+          PageFooter(name: title),
+        ],
+      ),
     );
   }
 }

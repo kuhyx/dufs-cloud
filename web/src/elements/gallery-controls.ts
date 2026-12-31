@@ -1,4 +1,4 @@
-// <gallery-topbar> props: path, busy (Busy | null). Events: go path, new-folder, shares, upload-picked FileList|null. Owns the persisted completion-sound toggle.
+// <gallery-controls> props: path, busy (Busy | null). Events: go path, new-folder, shares, upload-picked FileList|null. Renders the breadcrumbs (content, hidden at the root) and the floating page actions; owns the persisted completion-sound toggle.
 import { BUSY_GLYPH, busyRunning, type Busy } from "../lib/busy.ts";
 import { crumbs } from "../lib/paths.ts";
 import { cueEnabled, setCueEnabled } from "../lib/completion-cue.ts";
@@ -10,7 +10,7 @@ export function iconButton(label: string, glyph: string, cls = "icon-btn"): HTML
   return h("button", { type: "button", class: cls, "aria-label": label }, glyph);
 }
 
-export class GalleryTopbar extends HTMLElement {
+export class GalleryControls extends HTMLElement {
   #path = "/";
   #busy: Busy | null = null;
   readonly #nav = h("nav", { class: "crumbs", "aria-label": "Breadcrumb" });
@@ -43,7 +43,7 @@ export class GalleryTopbar extends HTMLElement {
     });
     this.#tools = h(
       "div",
-      { class: "tools" },
+      { class: "page-actions" },
       newFolder,
       shares,
       upload,
@@ -70,9 +70,7 @@ export class GalleryTopbar extends HTMLElement {
 
   connectedCallback(): void {
     if (this.firstChild === null) {
-      this.append(
-        h("header", { class: "topbar" }, this.#nav, this.#tools, h("kuhy-credit", { placement: "below" })),
-      );
+      this.append(this.#nav, this.#tools);
     }
     this.#render();
   }
@@ -93,6 +91,8 @@ export class GalleryTopbar extends HTMLElement {
 
   #render(): void {
     const all = crumbs(this.#path);
+    // At the root there is nowhere to go back to: the row would be empty space.
+    this.#nav.hidden = all.length < 2;
     this.#nav.replaceChildren(
       ...all.map((c, i) =>
         h(
@@ -112,10 +112,10 @@ export class GalleryTopbar extends HTMLElement {
   }
 }
 
-define("gallery-topbar", GalleryTopbar);
+define("gallery-controls", GalleryControls);
 
 declare global {
   interface HTMLElementTagNameMap {
-    "gallery-topbar": GalleryTopbar;
+    "gallery-controls": GalleryControls;
   }
 }

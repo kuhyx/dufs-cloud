@@ -62,7 +62,7 @@ void main() {
     // Long-press enters select mode; the next long-press starts a drag.
     await tester.longPress(find.text('clip.mp4'));
     await tester.pump();
-    expect(find.widgetWithText(AppBar, '1'), findsOneWidget);
+    expect(selectedCount('1'), findsOneWidget);
 
     await dragOnto(
       tester,
@@ -74,7 +74,7 @@ void main() {
     // WebDAV's Destination is the full target URL: folder + kept name.
     expect(destination, endsWith('/Sub/clip.mp4'));
     // The move exits select mode and reloads the folder.
-    expect(find.widgetWithText(AppBar, '1'), findsNothing);
+    expect(selectedCount('1'), findsNothing);
   });
 
   testWidgets('dragging two selected items moves both', (tester) async {
@@ -92,7 +92,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('doc.txt'));
     await tester.pump();
-    expect(find.widgetWithText(AppBar, '2'), findsOneWidget);
+    expect(selectedCount('2'), findsOneWidget);
 
     await dragOnto(
       tester,
@@ -153,7 +153,7 @@ void main() {
     // Dropping a folder on itself would orphan its subtree: no MOVE at all,
     // and the selection is left untouched.
     expect(methods.where((m) => m == 'MOVE'), isEmpty);
-    expect(find.widgetWithText(AppBar, '1'), findsOneWidget);
+    expect(selectedCount('1'), findsOneWidget);
   });
 
   testWidgets('a failed drag-move is reported in a snackbar', (tester) async {

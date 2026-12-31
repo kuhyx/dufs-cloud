@@ -10,6 +10,7 @@ import 'package:dufs_client/site/site_app.dart';
 import 'package:dufs_client/util/sidecar_subtitles.dart';
 import 'package:dufs_client/util/subtitle_track.dart';
 import 'package:dufs_client/widgets/cue.dart';
+import 'package:dufs_client/widgets/page_footer.dart';
 import 'package:dufs_client/widgets/playback_overlay.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -42,7 +43,7 @@ class VideoScreen extends StatefulWidget {
   /// The original file's cloud path, which playback progress is keyed on.
   final String progressPath;
 
-  /// Title shown in the app bar.
+  /// The file's name, shown under the video.
   final String title;
 
   /// Subtitle files beside the video, loaded as extra tracks once it opens.
@@ -234,17 +235,24 @@ class _VideoScreenState extends State<VideoScreen> {
     // comment in image_screen.dart.
     return Theme(
       data: buildDarkTheme(),
-      child: Scaffold(
-        appBar: AppBar(title: Text(widget.title), actions: [?subtitles]),
-        body: Center(
-          child: _error != null
-              ? ErrorState(spoken: 'Could not play: $_error')
-              : player == null
-              ? const AppProgress()
-              : PlaybackOverlay(
-                  tracker: _tracker!,
-                  child: player.buildSurface(),
-                ),
+      child: AppPage(
+        name: widget.title,
+        body: Column(
+          children: [
+            Expanded(
+              child: Center(
+                child: _error != null
+                    ? ErrorState(spoken: 'Could not play: $_error')
+                    : player == null
+                    ? const AppProgress()
+                    : PlaybackOverlay(
+                        tracker: _tracker!,
+                        child: player.buildSurface(),
+                      ),
+              ),
+            ),
+            PageFooter(name: widget.title, action: subtitles),
+          ],
         ),
       ),
     );

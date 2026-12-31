@@ -5,7 +5,6 @@ import 'package:dufs_client/widgets/cue.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -53,7 +52,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.runAsync(() async {
-      await tester.tap(find.byType(FloatingActionButton));
+      await tester.tap(uploadButton);
       await Future<void>.delayed(const Duration(milliseconds: 200));
     });
     await tester.pumpAndSettle();
@@ -64,7 +63,7 @@ void main() {
     // Cancelled pick returns nothing and uploads nothing further.
     files = [];
     await tester.runAsync(() async {
-      await tester.tap(find.byType(FloatingActionButton));
+      await tester.tap(uploadButton);
       await Future<void>.delayed(const Duration(milliseconds: 100));
     });
     await tester.pumpAndSettle();
@@ -96,7 +95,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(FloatingActionButton));
+    await tester.tap(uploadButton);
     await tester.pumpAndSettle();
     expect(find.text('1/3 · bad.bin'), findsOneWidget);
     expect(cueOf(CueKind.error), findsOneWidget);
@@ -114,7 +113,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(FloatingActionButton));
+    await tester.tap(uploadButton);
     await tester.pumpAndSettle();
     expect(spoken('Uploaded 1'), findsOneWidget);
   });
@@ -161,7 +160,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.runAsync(() async {
-      await tester.tap(find.byType(FloatingActionButton));
+      await tester.tap(uploadButton);
       await Future<void>.delayed(const Duration(milliseconds: 150));
     });
     await tester.pump();
@@ -199,7 +198,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(FloatingActionButton));
+    await tester.tap(uploadButton);
     await tester.pumpAndSettle();
     expect(find.text('1/1 · u.png'), findsOneWidget);
     expect(cueOf(CueKind.error), findsOneWidget);

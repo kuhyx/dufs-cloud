@@ -54,7 +54,7 @@ void main() {
     await tester.tap(find.byType(FilledButton).last);
     await tester.pumpAndSettle();
     expect(methods.where((m) => m == 'DELETE').length, 2);
-    expect(find.widgetWithText(AppBar, '2'), findsNothing); // selection cleared
+    expect(selectedCount('2'), findsNothing); // selection cleared
   });
 
   testWidgets('bulk delete surfaces a failure count', (tester) async {
@@ -96,7 +96,7 @@ void main() {
       // Cancel the picker (system back): no MOVE.
       await startMove();
       expect(find.byType(FolderPicker), findsOneWidget);
-      await tester.tap(find.backButton());
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(methods.where((m) => m == 'MOVE'), isEmpty);
 
@@ -135,7 +135,7 @@ void main() {
     await tester.pump();
     expect(downloads.staged.single, endsWith('dufs-selection.zip'));
     expect(spoken('Saved to Download/dufs-selection.zip (1)'), findsOneWidget);
-    expect(find.widgetWithText(AppBar, '1'), findsNothing); // selection cleared
+    expect(selectedCount('1'), findsNothing); // selection cleared
   });
 
   testWidgets('a zip download can be cancelled mid-file', (tester) async {

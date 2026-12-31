@@ -10,7 +10,7 @@ import { createGalleryState, type GallerySnapshot, type GalleryState } from "./g
 import type { CloudGrid } from "./grid.ts";
 import type { ResultGroups } from "./result-groups.ts";
 import "./filter-bar.ts";
-import "./gallery-topbar.ts";
+import "./gallery-controls.ts";
 import "./grid.ts";
 import "./result-groups.ts";
 
@@ -23,9 +23,10 @@ export class CloudGallery extends HTMLElement {
   #client: DufsClient | null = null;
   #state: GalleryState | null = null;
   readonly #root = h("div", { class: "gallery" });
-  readonly #topbar = make("gallery-topbar");
+  readonly #controls = make("gallery-controls");
   readonly #filterBar = make("filter-bar");
   readonly #main = h("main", { class: "content" });
+  readonly #credit = h("kuhy-credit");
   readonly #viewer = make("gallery-viewer");
   readonly #dialogs = make("gallery-dialogs");
   readonly #grid = make("cloud-grid") as Kid & CloudGrid;
@@ -81,12 +82,12 @@ export class CloudGallery extends HTMLElement {
   #wire(st: GalleryState): void {
     this.#wiring = new AbortController();
     const { signal } = this.#wiring;
-    this.#own(this.#topbar, "go", st.go);
-    this.#own(this.#topbar, "new-folder", st.dialogs.openNewFolder);
-    this.#own(this.#topbar, "shares", () => {
+    this.#own(this.#controls, "go", st.go);
+    this.#own(this.#controls, "new-folder", st.dialogs.openNewFolder);
+    this.#own(this.#controls, "shares", () => {
       st.dialogs.setSharePaths([]);
     });
-    this.#own(this.#topbar, "upload-picked", (files: FileList | null) => {
+    this.#own(this.#controls, "upload-picked", (files: FileList | null) => {
       st.uploadInto(st.snapshot().path, files);
     });
     this.#own(this.#filterBar, "filter", st.setFilter);
@@ -203,7 +204,7 @@ export class CloudGallery extends HTMLElement {
     const s = st.snapshot();
     this.#markers?.update(s.path, s.viewerIndex >= 0);
     const showListing = !s.listing.loading && s.listing.error === null;
-    setProps(this.#topbar, { path: s.path, busy: s.busy });
+    setProps(this.#controls, { path: s.path, busy: s.busy });
     setProps(this.#filterBar, {
       filter: s.filter, sort: s.sort, extensions: s.view.extensions, sizeValues: s.view.sizeVals,
       durationValues: s.view.durVals, indexing: s.filterActive && s.cloudIndex.loading,
@@ -218,8 +219,8 @@ export class CloudGallery extends HTMLElement {
     else this.#main.removeAttribute("aria-busy");
     syncChildren(this.#main, contentNodes(s, { skeleton: this.#skeleton, grid: this.#grid, groups: this.#groups }));
     const parts: (HTMLElement | null | false)[] = [
-      this.#topbar, this.#mountBanner(st, s), showListing && this.#filterBar,
-      this.#mountSelBar(st, s), this.#main, this.#viewer, this.#dialogs, ...this.#mountPrompts(st, s),
+      this.#controls, this.#mountBanner(st, s), showListing && this.#filterBar,
+      this.#mountSelBar(st, s), this.#main, this.#credit, this.#viewer, this.#dialogs, ...this.#mountPrompts(st, s),
     ];
     syncChildren(this.#root, parts.filter((n): n is HTMLElement => n !== null && n !== false));
   }

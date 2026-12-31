@@ -119,11 +119,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      // The gear that opened this screen names it; no title.
-      appBar: AppBar(),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
+    // The gear that opened this screen shows what it is; the name is spoken.
+    return AppPage(
+      name: 'Settings',
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16).add(AppPage.room),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

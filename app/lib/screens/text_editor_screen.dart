@@ -3,12 +3,14 @@ import 'dart:async';
 import 'package:design_system/design_system.dart';
 import 'package:dufs_client/services/dufs_client.dart';
 import 'package:dufs_client/widgets/cue.dart';
+import 'package:dufs_client/widgets/page_footer.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A minimal editor for `.txt`/`.md` files: loads the text over WebDAV, lets
 /// the user edit it, and saves it back with a PUT. Mirrors the web editor.
 class TextEditorScreen extends StatefulWidget {
-  /// Creates the editor for [path] using [client]; [title] labels the app bar.
+  /// Creates the editor for [path] using [client]; [title] is the file's name,
+  /// shown under it.
   const TextEditorScreen({
     required this.client,
     required this.path,
@@ -83,17 +85,20 @@ class _TextEditorScreenState extends State<TextEditorScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.title),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.save, semanticLabel: 'Save'),
-            onPressed: (_loading || _saving || _error != null) ? null : _save,
+    return AppPage(
+      name: widget.title,
+      body: Column(
+        children: [
+          Expanded(child: _buildBody()),
+          PageFooter(
+            name: widget.title,
+            action: IconButton(
+              icon: const Icon(Icons.save, semanticLabel: 'Save'),
+              onPressed: (_loading || _saving || _error != null) ? null : _save,
+            ),
           ),
         ],
       ),
-      body: _buildBody(),
     );
   }
 

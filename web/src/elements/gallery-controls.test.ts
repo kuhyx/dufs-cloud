@@ -1,12 +1,12 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 import { fireEvent, screen } from "@testing-library/dom";
-import { GalleryTopbar } from "./gallery-topbar.ts";
+import { GalleryControls } from "./gallery-controls.ts";
 
 function mount(props: Partial<Record<string, unknown>> = {}): {
-  bar: GalleryTopbar;
+  bar: GalleryControls;
   events: { type: string; detail: unknown }[];
 } {
-  const bar = document.createElement("gallery-topbar");
+  const bar = document.createElement("gallery-controls");
   Object.assign(bar, props);
   const events: { type: string; detail: unknown }[] = [];
   for (const type of ["go", "new-folder", "shares", "upload-picked"]) {
@@ -26,9 +26,9 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-describe("gallery-topbar", () => {
+describe("gallery-controls", () => {
   it("renders breadcrumbs and emits go", () => {
-    expect(customElements.get("gallery-topbar")).toBe(GalleryTopbar);
+    expect(customElements.get("gallery-controls")).toBe(GalleryControls);
     const { bar, events } = mount({ path: "/Media/2026" });
     expect(bar.path).toBe("/Media/2026");
     const nav = screen.getByRole("navigation", { name: "Breadcrumb" });
@@ -104,17 +104,19 @@ describe("gallery-topbar", () => {
     expect(screen.getByLabelText<HTMLInputElement>("Completion sound").checked).toBe(false);
   });
 
-  it("does not duplicate the header on reconnect", () => {
-    const { bar } = mount();
+  it("draws no header, only the breadcrumbs and the page actions", () => {
+    const { bar } = mount({ path: "/Media" });
     bar.remove();
     document.body.append(bar);
-    expect(bar.querySelectorAll("header.topbar")).toHaveLength(1);
+    expect(bar.querySelector("header")).toBeNull();
+    expect([...bar.children].map((c) => c.className)).toEqual(["crumbs", "page-actions"]);
   });
 
-  it("renders a kuhy-credit element in the topbar", () => {
-    mount();
-    const el = document.querySelector("header.topbar > kuhy-credit:last-child");
-    expect(el).not.toBeNull();
-    expect(el?.getAttribute("placement")).toBe("below");
+  it("shows the breadcrumbs only below the root", () => {
+    const { bar } = mount();
+    const nav = bar.querySelector<HTMLElement>("nav.crumbs");
+    expect(nav?.hidden).toBe(true);
+    bar.path = "/Media";
+    expect(nav?.hidden).toBe(false);
   });
 });

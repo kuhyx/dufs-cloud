@@ -24,8 +24,8 @@ class PlaybackTracker with WidgetsBindingObserver {
     required this.player,
     int Function()? clock,
     Duration? flashFor,
-  })  : _clock = clock ?? (() => DateTime.now().millisecondsSinceEpoch),
-        flashFor = flashFor ?? defaultFlashFor;
+  }) : _clock = clock ?? (() => DateTime.now().millisecondsSinceEpoch),
+       flashFor = flashFor ?? defaultFlashFor;
 
   /// How often the spot is saved while playing.
   static const saveEvery = Duration(seconds: 10);

@@ -1,5 +1,6 @@
 import 'package:design_system/design_system.dart';
 import 'package:dufs_client/services/dufs_client.dart';
+import 'package:dufs_client/widgets/page_footer.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Full-screen image viewer with pinch-zoom, loaded over authenticated HTTP.
@@ -18,7 +19,7 @@ class ImageScreen extends StatelessWidget {
   /// Absolute cloud path of the image.
   final String path;
 
-  /// Title shown in the app bar.
+  /// The file's name, shown under the image.
   final String title;
 
   @override
@@ -28,23 +29,30 @@ class ImageScreen extends StatelessWidget {
     // photo app: media chrome must not compete with the media.
     return Theme(
       data: buildDarkTheme(),
-      child: Scaffold(
-        appBar: AppBar(title: Text(title)),
-        body: Center(
-          child: InteractiveViewer(
-            maxScale: 6,
-            child: Image.network(
-              client.fileUri(path).toString(),
-              headers: client.authHeaders,
-              fit: BoxFit.contain,
-              errorBuilder: (context, error, stack) => const Icon(
-                Icons.broken_image,
-                size: 64,
-                color: AppPalette.mutedOnDark,
-                semanticLabel: 'Broken image',
+      child: AppPage(
+        name: title,
+        body: Column(
+          children: [
+            Expanded(
+              child: Center(
+                child: InteractiveViewer(
+                  maxScale: 6,
+                  child: Image.network(
+                    client.fileUri(path).toString(),
+                    headers: client.authHeaders,
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stack) => const Icon(
+                      Icons.broken_image,
+                      size: 64,
+                      color: AppPalette.mutedOnDark,
+                      semanticLabel: 'Broken image',
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
+            PageFooter(name: title),
+          ],
         ),
       ),
     );

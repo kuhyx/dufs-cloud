@@ -12,6 +12,7 @@ void main() {
     final settings = await testSettings(configured: true);
     await tester.pumpWidget(browserApp(settings, browserMock()));
     await tester.pumpAndSettle();
+    await openMore(tester);
     await tester.tap(spoken('Shared links'));
     await tester.pumpAndSettle();
     final sheet = tester.widget<ShareSheet>(find.byType(ShareSheet));

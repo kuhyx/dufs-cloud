@@ -66,7 +66,7 @@ const pic = entry("pic.jpg", "file");
 beforeAll(stubDialog);
 
 describe("text-free gallery", () => {
-  it("root listing: topbar, filter bar and grid", async () => {
+  it("root listing: controls, filter bar and grid", async () => {
     await mountGallery();
     expectNoWords();
   });
@@ -128,7 +128,7 @@ describe("text-free gallery", () => {
 
   it("new folder, rename and delete dialogs", async () => {
     const g = await mountGallery();
-    fire(g.kid("gallery-topbar") as HTMLElement, "new-folder");
+    fire(g.kid("gallery-controls") as HTMLElement, "new-folder");
     await flush();
     expectNoWords();
     fire(g.main, "rename", pic);
@@ -139,7 +139,7 @@ describe("text-free gallery", () => {
     expectNoWords();
   });
 
-  it("busy notes and errors in the topbar", async () => {
+  it("busy notes and errors in the controls", async () => {
     const g = await mountGallery({ remove: vi.fn(() => Promise.reject(new Error("HTTP 403"))) });
     fire(g.main, "delete", pic);
     await flush();
@@ -179,7 +179,7 @@ describe("text-free gallery", () => {
 
   it("transfer card during an upload", async () => {
     const g = await mountGallery({ upload: vi.fn(() => new Promise<undefined>(() => undefined)) });
-    fire(g.kid("gallery-topbar") as HTMLElement, "upload-picked", [new File(["ab"], "a.txt")]);
+    fire(g.kid("gallery-controls") as HTMLElement, "upload-picked", [new File(["ab"], "a.txt")]);
     expectNoWords();
   });
 

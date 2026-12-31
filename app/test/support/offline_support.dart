@@ -87,7 +87,7 @@ Future<void> queueOffline(
   );
   await tester.pumpAndSettle();
   await tester.runAsync(() async {
-    await tester.tap(find.byType(FloatingActionButton));
+    await tester.tap(uploadButton);
     await Future<void>.delayed(const Duration(milliseconds: 100));
   });
   await tester.pumpAndSettle();

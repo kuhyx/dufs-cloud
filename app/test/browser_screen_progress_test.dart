@@ -5,6 +5,7 @@ import 'package:dufs_client/screens/audio_screen.dart';
 import 'package:dufs_client/screens/browser/browser_fields.dart';
 import 'package:dufs_client/screens/browser/browser_opener.dart';
 import 'package:dufs_client/screens/browser_screen.dart';
+import 'package:dufs_client/services/playback_progress.dart';
 import 'package:dufs_client/widgets/entry_tile.dart';
 import 'package:dufs_client/widgets/progress_marker.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,6 +34,9 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   // Opening audio pushes a real AudioScreen (libmpv), as in the open tests.
   MediaKit.ensureInitialized();
+
+  // A player test of the same run may have left a newer spot behind.
+  setUp(resetRecentProgressWrites);
 
   testWidgets('a folder lists its progress once and marks its tiles', (
     tester,

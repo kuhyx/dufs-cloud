@@ -1,4 +1,4 @@
-/** The topbar's status note: what runs (a glyph per kind), a count and the
+/** The gallery's status note: what runs (a glyph per kind), a count and the
  * entry's name (user content). `spoken` keeps the full sentence for screen
  * readers; it is never painted. */
 export type BusyKind = "move" | "delete" | "rename" | "create" | "zip" | "cancelled" | "failed" | "error";

@@ -74,29 +74,31 @@ void main() {
     },
   );
 
-  test('a fresh load asks for all-files access before reading the backup',
-      () async {
-    final calls = <String>[];
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-      const MethodChannel('flutter.baseflow.com/permissions/methods'),
-      (call) async {
-        calls.add(call.method);
-        if (call.method == 'checkPermissionStatus') return 0;
-        if (call.method == 'requestPermissions') return <int, int>{22: 1};
-        return null;
-      },
-    );
-    addTearDown(
-      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+  test(
+    'a fresh load asks for all-files access before reading the backup',
+    () async {
+      final calls = <String>[];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(
-        const MethodChannel('flutter.baseflow.com/permissions/methods'),
-        null,
-      ),
-    );
-    await Settings.load();
-    expect(calls, contains('requestPermissions'));
-  });
+            const MethodChannel('flutter.baseflow.com/permissions/methods'),
+            (call) async {
+              calls.add(call.method);
+              if (call.method == 'checkPermissionStatus') return 0;
+              if (call.method == 'requestPermissions') return <int, int>{22: 1};
+              return null;
+            },
+          );
+      addTearDown(
+        () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(
+              const MethodChannel('flutter.baseflow.com/permissions/methods'),
+              null,
+            ),
+      );
+      await Settings.load();
+      expect(calls, contains('requestPermissions'));
+    },
+  );
 
   test('load does not overwrite existing prefs', () async {
     SharedPreferences.setMockInitialValues({'dufs_url': 'https://existing'});

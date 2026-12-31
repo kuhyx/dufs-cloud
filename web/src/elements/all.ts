@@ -6,7 +6,7 @@ import "./extension-picker.ts";
 import "./filter-bar.ts";
 import "./folder-picker.ts";
 import "./gallery-dialogs.ts";
-import "./gallery-topbar.ts";
+import "./gallery-controls.ts";
 import "./gallery-viewer.ts";
 import "./grid.ts";
 import "./media-viewer.ts";
