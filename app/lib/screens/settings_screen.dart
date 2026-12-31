@@ -136,7 +136,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               _field(Icons.lock, 'Password', _pass, obscure: true),
             ],
             if (!siteApp) ...[
-              SwitchListTile(
+              CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Align(
                   alignment: Alignment.centerLeft,
@@ -147,11 +147,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 value: _cue,
                 onChanged: (v) {
-                  setState(() => _cue = v);
-                  unawaited(widget.settings.setCompletionSound(enabled: v));
+                  setState(() => _cue = v!);
+                  unawaited(widget.settings.setCompletionSound(enabled: v!));
                 },
               ),
-              SwitchListTile(
+              CheckboxListTile(
                 key: const Key('auto_move'),
                 contentPadding: EdgeInsets.zero,
                 title: const Align(
@@ -163,7 +163,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 subtitle: AutoMoveStatus(report: _move.last),
                 value: _autoMove,
-                onChanged: (v) => unawaited(_setAutoMove(v)),
+                onChanged: (v) => unawaited(_setAutoMove(v!)),
               ),
               if (_autoMove)
                 Row(

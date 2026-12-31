@@ -84,12 +84,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final tile = find.byType(SwitchListTile).first;
-    expect(tester.widget<SwitchListTile>(tile).value, isTrue);
+    final tile = find.byType(CheckboxListTile).first;
+    expect(tester.widget<CheckboxListTile>(tile).value, isTrue);
 
     await tester.tap(tile);
     await tester.pumpAndSettle();
-    expect(tester.widget<SwitchListTile>(tile).value, isFalse);
+    expect(tester.widget<CheckboxListTile>(tile).value, isFalse);
     expect((await Settings.load()).completionSound, isFalse);
 
     await tester.tap(tile);
@@ -105,8 +105,8 @@ void main() {
       MaterialApp(home: SettingsScreen(settings: settings)),
     );
     await tester.pumpAndSettle();
-    final tile = find.byType(SwitchListTile).first;
-    expect(tester.widget<SwitchListTile>(tile).value, isFalse);
+    final tile = find.byType(CheckboxListTile).first;
+    expect(tester.widget<CheckboxListTile>(tile).value, isFalse);
   });
 
   testWidgets('shows KuhyCredit at the bottom', (tester) async {
@@ -144,7 +144,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     final tile = find.byKey(const Key('auto_move'));
-    expect(tester.widget<SwitchListTile>(tile).value, isTrue);
+    expect(tester.widget<CheckboxListTile>(tile).value, isTrue);
     expect(find.text('Download, Pictures, DCIM, Movies'), findsOneWidget);
 
     await tester.enterText(
