@@ -10,8 +10,8 @@ Four suites: `web/` (Astro, vitest), `app/` (Flutter), `firebase_backup/` (Pytho
 - gate-steps: `scripts/gate_steps.sh` | the `test` gate as steps under 60 s: `scripts/test_changed.sh --step web|py|bats K/N|app K/N`
 - test-changed: `scripts/test_changed.sh`
 - lint: n/a: dropped (kuhy, 2026-11-27)
-- coverage: n/a: dropped (kuhy, 2026-11-27)
-- coverage-gaps: n/a: dropped (kuhy, 2026-11-27)
+- coverage: `pnpm --dir web run coverage --coverage.reporter=lcov --coverage.reporter=text-summary`
+- coverage-gaps: `coverage-gaps web/coverage/lcov.info`
 
 ## Driving the app on the phone
 
