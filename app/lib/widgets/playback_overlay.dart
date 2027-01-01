@@ -38,10 +38,14 @@ class PlaybackOverlay extends StatelessWidget {
         child: ValueListenableBuilder<bool>(
           valueListenable: tracker.warning,
           builder: (context, failed, _) => failed
-              ? const Icon(
-                  Icons.warning_amber,
-                  color: AppPalette.warning,
-                  semanticLabel: 'Progress not saved',
+              // Its own ground: the video under it can be any colour.
+              ? AppCard(
+                  padding: const EdgeInsets.all(AppSpacing.xs),
+                  child: Icon(
+                    Icons.warning_amber,
+                    color: context.statusColors.warning,
+                    semanticLabel: 'Progress not saved',
+                  ),
                 )
               : const SizedBox.shrink(),
         ),

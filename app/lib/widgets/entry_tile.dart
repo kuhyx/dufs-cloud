@@ -135,6 +135,7 @@ class EntryTile extends StatelessWidget {
               left: 0,
               child: Checkbox(
                 value: selected,
+                semanticLabel: entry.name,
                 onChanged: (_) => onToggleSelect?.call(),
               ),
             ),

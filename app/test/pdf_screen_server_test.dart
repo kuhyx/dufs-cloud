@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -9,6 +10,8 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 import 'support/fake_webview_platform.dart';
 import 'support/pdf_harness.dart';
+
+import 'support/wcag.dart';
 
 void main() {
   late FakeWebViewPlatform fake;
@@ -35,7 +38,12 @@ void main() {
     // backing the server's request loop never gets torn down mid-test.
     await tester.runAsync(() async {
       await tester.pumpWidget(
-        MaterialApp(home: pdfScreen(tempDir: () async => tempRoot)),
+        MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: buildLightTheme(),
+          darkTheme: buildDarkTheme(),
+          home: pdfScreen(tempDir: () async => tempRoot),
+        ),
       );
       await pumpUntilSettled(tester);
       final port = fake.lastLoadedUrl!.port;
@@ -56,18 +64,31 @@ void main() {
       final missing = await rawGet(port, '/web/does-not-exist.txt');
       expect(missing.status, 404);
     });
+    await auditWcag(tester);
   });
 
   testWidgets('closes the local server on dispose', (tester) async {
     late int port;
     await tester.runAsync(() async {
       await tester.pumpWidget(
-        MaterialApp(home: pdfScreen(tempDir: () async => tempRoot)),
+        MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: buildLightTheme(),
+          darkTheme: buildDarkTheme(),
+          home: pdfScreen(tempDir: () async => tempRoot),
+        ),
       );
       await pumpUntilSettled(tester);
       port = fake.lastLoadedUrl!.port;
 
-      await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+      await tester.pumpWidget(
+        MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: buildLightTheme(),
+          darkTheme: buildDarkTheme(),
+          home: const SizedBox(),
+        ),
+      );
       await tester.pump();
       // dispose() closes the server without awaiting it; give the real
       // socket close a moment to actually complete.
@@ -79,6 +100,7 @@ void main() {
         throwsA(isA<SocketException>()),
       );
     });
+    await auditWcag(tester);
   });
 
   testWidgets('closes the just-bound server if unmounted before it is stored', (
@@ -102,13 +124,23 @@ void main() {
     await tester.runAsync(() async {
       await tester.pumpWidget(
         MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: buildLightTheme(),
+          darkTheme: buildDarkTheme(),
           home: pdfScreen(client: gatedClient, tempDir: () async => tempRoot),
         ),
       );
       // _init() is now blocked awaiting the download; unmount before it
       // resumes, so the "unmounted before the server is stored" branch
       // (rather than the ordinary dispose() path) is what closes it.
-      await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+      await tester.pumpWidget(
+        MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: buildLightTheme(),
+          darkTheme: buildDarkTheme(),
+          home: const SizedBox(),
+        ),
+      );
       gate.complete();
     });
     // The gated continuation only runs once control leaves the first
@@ -122,5 +154,6 @@ void main() {
     });
     expect(pdfFile.existsSync(), isTrue);
     expect(find.byType(WebViewWidget), findsNothing);
+    await auditWcag(tester);
   });
 }

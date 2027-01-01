@@ -7,6 +7,8 @@ import 'support/browser_harness.dart';
 import 'support/browser_mocks.dart';
 import 'support/finders.dart';
 
+import 'support/wcag.dart';
+
 void main() {
   testWidgets('the controls under the files stay over the keyboard', (
     tester,
@@ -23,13 +25,19 @@ void main() {
       lessThanOrEqualTo((height - 900) / tester.view.devicePixelRatio),
     );
     expect(spoken('Upload').hitTestable(), findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets('the floating back button lies beside the file name', (
     tester,
   ) async {
     await tester.pumpWidget(
-      const MaterialApp(home: Scaffold(body: SizedBox())),
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
+        home: const Scaffold(body: SizedBox()),
+      ),
     );
     tester
         .state<NavigatorState>(find.byType(Navigator))
@@ -52,5 +60,6 @@ void main() {
       isFalse,
     );
     expect(back.overlaps(tester.getRect(find.text('a.pdf'))), isFalse);
+    await auditWcag(tester);
   }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 }

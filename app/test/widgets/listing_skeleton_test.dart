@@ -12,6 +12,8 @@ import 'package:webview_flutter/webview_flutter.dart';
 import '../support/browser_harness.dart';
 import '../support/fake_webview_platform.dart';
 
+import '../support/wcag.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   MediaKit.ensureInitialized();
@@ -30,13 +32,20 @@ void main() {
     await tester.pump();
     expect(find.byType(ListingSkeleton), findsOneWidget);
     expect(find.byType(AppProgress), findsNothing);
+    await auditWcag(tester);
   });
 
   testWidgets('the skeleton is static: no running animations', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(home: Scaffold(body: ListingSkeleton())),
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
+        home: const Scaffold(body: ListingSkeleton()),
+      ),
     );
     expect(tester.hasRunningAnimations, isFalse);
     expect(find.byType(AppProgress), findsNothing);
+    await auditWcag(tester);
   });
 }

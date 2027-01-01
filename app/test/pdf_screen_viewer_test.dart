@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -9,6 +10,8 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'support/fake_webview_platform.dart';
 import 'support/finders.dart';
 import 'support/pdf_harness.dart';
+
+import 'support/wcag.dart';
 
 void main() {
   late FakeWebViewPlatform fake;
@@ -29,7 +32,12 @@ void main() {
   ) async {
     await tester.runAsync(() async {
       await tester.pumpWidget(
-        MaterialApp(home: pdfScreen(tempDir: () async => tempRoot)),
+        MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: buildLightTheme(),
+          darkTheme: buildDarkTheme(),
+          home: pdfScreen(tempDir: () async => tempRoot),
+        ),
       );
       await pumpUntilSettled(tester);
     });
@@ -44,6 +52,7 @@ void main() {
       2,
       3,
     ]);
+    await auditWcag(tester);
   });
 
   testWidgets('reuses an already-extracted viewer on a later open', (
@@ -52,7 +61,12 @@ void main() {
     late DateTime extractedAt;
     await tester.runAsync(() async {
       await tester.pumpWidget(
-        MaterialApp(home: pdfScreen(tempDir: () async => tempRoot)),
+        MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: buildLightTheme(),
+          darkTheme: buildDarkTheme(),
+          home: pdfScreen(tempDir: () async => tempRoot),
+        ),
       );
       await pumpUntilSettled(tester);
       final marker = File('${tempRoot.path}/pdfjs/.extracted');
@@ -61,11 +75,17 @@ void main() {
 
       // Re-opening (e.g. a second PDF) must not re-extract.
       await tester.pumpWidget(
-        MaterialApp(home: pdfScreen(tempDir: () async => tempRoot)),
+        MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: buildLightTheme(),
+          darkTheme: buildDarkTheme(),
+          home: pdfScreen(tempDir: () async => tempRoot),
+        ),
       );
       await pumpUntilSettled(tester);
       expect(marker.statSync().modified, extractedAt);
     });
+    await auditWcag(tester);
   });
 
   testWidgets('shows an error message when the download fails', (tester) async {
@@ -73,6 +93,9 @@ void main() {
     await tester.runAsync(() async {
       await tester.pumpWidget(
         MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: buildLightTheme(),
+          darkTheme: buildDarkTheme(),
           home: pdfScreen(client: failing, tempDir: () async => tempRoot),
         ),
       );
@@ -80,5 +103,6 @@ void main() {
     });
     expect(spokenContaining('Could not open'), findsOneWidget);
     expect(find.byType(WebViewWidget), findsNothing);
+    await auditWcag(tester);
   });
 }

@@ -14,6 +14,8 @@ import 'support/browser_mocks.dart';
 import 'support/fake_webview_platform.dart';
 import 'support/finders.dart';
 
+import 'support/wcag.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   // BrowserScreen pushes a real VideoScreen, which builds a MediaKitPlayer
@@ -48,6 +50,7 @@ void main() {
     await tester.tap(find.text('/'));
     await tester.pumpAndSettle();
     expect(find.text('pic.jpg'), findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets('shows an indexing state while the cloud is walked', (
@@ -74,6 +77,7 @@ void main() {
     expect(find.byType(IndexingView), findsOneWidget);
     await tester.pumpAndSettle(); // drain the delayed walk
     expect(find.text('pic.jpg'), findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets('a query no name holds still shows the closest file', (
@@ -87,6 +91,7 @@ void main() {
     expect(find.text('clip.mp4'), findsOneWidget);
     expect(find.text('doc.txt'), findsNothing);
     expect(spoken('Nothing matches your filters'), findsNothing);
+    await auditWcag(tester);
   });
 
   testWidgets('a type no file has shows the empty-filter message', (
@@ -102,6 +107,7 @@ void main() {
     await tester.tap(spoken('PDFs').last);
     await tester.pumpAndSettle();
     expect(spoken('Nothing matches your filters'), findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets("the sheet's Clear button also empties the search box", (
@@ -126,6 +132,7 @@ void main() {
     // Leaving the old query on screen would advertise a filter that is no
     // longer applied.
     expect(find.text('clip'), findsNothing);
+    await auditWcag(tester);
   });
 
   testWidgets('the filter sheet edits type and sort', (tester) async {
@@ -148,5 +155,6 @@ void main() {
     await tester.tap(spoken('Images').last);
     await tester.pumpAndSettle();
     expect(find.byType(FilterSheet), findsOneWidget);
+    await auditWcag(tester);
   });
 }

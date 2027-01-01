@@ -13,6 +13,8 @@ import 'support/browser_mocks.dart';
 import 'support/fake_webview_platform.dart';
 import 'support/finders.dart';
 
+import 'support/wcag.dart';
+
 /// A cue whose clock jumps 3 s per read, so every run looks long.
 CompletionCue _longRunCue(List<String> played) {
   var t = DateTime(2026);
@@ -64,6 +66,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(spoken('Uploaded 1'), findsOneWidget);
     expect(played, ['cue']);
+    await auditWcag(tester);
   });
 
   testWidgets('an upload with a failed file does not play the cue', (
@@ -89,6 +92,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(spokenContaining('failed'), findsOneWidget);
     expect(played, isEmpty);
+    await auditWcag(tester);
   });
 
   testWidgets('a cancelled index does not play the cue', (tester) async {
@@ -115,6 +119,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('Partial index'), findsOneWidget);
     expect(played, isEmpty);
+    await auditWcag(tester);
   });
 
   testWidgets('a finished index plays the cue', (tester) async {
@@ -138,6 +143,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('pic.jpg'), findsOneWidget);
     expect(played, ['cue']);
+    await auditWcag(tester);
   });
 
   testWidgets('a zip that lands plays the cue; a failed one does not', (
@@ -165,6 +171,7 @@ void main() {
     expect(spokenContaining('Saved to'), findsOneWidget);
     expect(played, ['cue']);
     await tester.pump(const Duration(seconds: 9));
+    await auditWcag(tester);
   });
 
   testWidgets('a failed zip does not play the cue', (tester) async {
@@ -190,5 +197,6 @@ void main() {
     expect(spokenContaining('Zip failed'), findsOneWidget);
     expect(played, isEmpty);
     await tester.pump(const Duration(seconds: 5));
+    await auditWcag(tester);
   });
 }

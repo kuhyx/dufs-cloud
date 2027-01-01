@@ -11,6 +11,8 @@ import 'support/browser_mocks.dart';
 import 'support/fake_webview_platform.dart';
 import 'support/finders.dart';
 
+import 'support/wcag.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   // BrowserScreen pushes a real VideoScreen, which builds a MediaKitPlayer
@@ -28,6 +30,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(spokenContaining('Tap the gear'), findsOneWidget);
     expect(uploadButton, findsNothing);
+    await auditWcag(tester);
   });
 
   testWidgets('lists entries with icons and sizes', (tester) async {
@@ -42,6 +45,7 @@ void main() {
     expect(find.byIcon(Icons.folder), findsOneWidget);
     expect(find.byIcon(Icons.insert_drive_file), findsOneWidget);
     expect(uploadButton, findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets('opening a folder, then going up', (tester) async {
@@ -55,6 +59,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.arrow_upward));
     await tester.pumpAndSettle();
     expect(find.text('pic.jpg'), findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets('a listing error is surfaced', (tester) async {
@@ -62,6 +67,7 @@ void main() {
     await tester.pumpWidget(browserApp(settings, browserMock(listFail: true)));
     await tester.pumpAndSettle();
     expect(spokenContaining('Exception'), findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets('retry after a listing error lists the folder again', (
@@ -81,6 +87,7 @@ void main() {
     await tester.tap(spoken('Retry'));
     await tester.pumpAndSettle();
     expect(find.text('pic.jpg'), findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets('opening settings and saving re-bootstraps', (tester) async {
@@ -95,6 +102,7 @@ void main() {
     await tester.pumpAndSettle();
     // Back on the browser after re-bootstrap.
     expect(find.text('pic.jpg'), findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets('closing settings without saving keeps the listing', (
@@ -109,6 +117,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('pic.jpg'), findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets('pull to refresh reloads the listing', (tester) async {
@@ -118,5 +127,6 @@ void main() {
     await tester.fling(find.text('pic.jpg'), const Offset(0, 300), 1000);
     await tester.pumpAndSettle();
     expect(find.text('pic.jpg'), findsOneWidget);
+    await auditWcag(tester);
   });
 }

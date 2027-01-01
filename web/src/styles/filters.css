@@ -55,6 +55,8 @@
   display: inline-flex;
 }
 .extpicker-btn {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
   /* A block so that a long list of extensions can end in an ellipsis. */
   display: block;
   max-width: 12rem;
@@ -150,6 +152,13 @@ body:has(.selbar) {
   top: 0.9rem;
   left: 0.9rem;
   z-index: 1;
+}
+/* the card round a box that lies on a picture; the box stays where it was */
+.tile-pick {
+  display: flex;
+  top: 0.65rem;
+  left: 0.65rem;
+  padding: var(--space-1);
 }
 .tile-selected {
   outline: 2px solid var(--accent);

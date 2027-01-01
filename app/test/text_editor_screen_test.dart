@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:dufs_client/screens/text_editor_screen.dart';
 import 'package:dufs_client/services/dufs_client.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +8,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'support/finders.dart';
 
+import 'support/wcag.dart';
+
 DufsClient _client(MockClient mock) => DufsClient(
   baseUrl: 'https://host',
   username: 'u',
@@ -15,6 +18,9 @@ DufsClient _client(MockClient mock) => DufsClient(
 );
 
 Widget _app(DufsClient client) => MaterialApp(
+  debugShowCheckedModeBanner: false,
+  theme: buildLightTheme(),
+  darkTheme: buildDarkTheme(),
   home: TextEditorScreen(client: client, path: '/n.txt', title: 'n.txt'),
 );
 
@@ -36,6 +42,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(methods, contains('PUT'));
     expect(spoken('Saved n.txt'), findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets('surfaces a load error', (tester) async {
@@ -48,6 +55,7 @@ void main() {
       find.widgetWithIcon(IconButton, Icons.save),
     );
     expect(save.onPressed, isNull);
+    await auditWcag(tester);
   });
 
   testWidgets('surfaces a save error', (tester) async {
@@ -62,5 +70,6 @@ void main() {
     await tester.tap(find.byIcon(Icons.save));
     await tester.pumpAndSettle();
     expect(spokenContaining('Save failed'), findsOneWidget);
+    await auditWcag(tester);
   });
 }

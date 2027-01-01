@@ -11,6 +11,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../support/finders.dart';
 
+import '../support/wcag.dart';
+
 DufsClient _client() => DufsClient(
   baseUrl: 'https://h',
   username: 'u',
@@ -28,6 +30,9 @@ const _entry = DirEntry(
 Future<void> _pump(WidgetTester tester, PlaybackProgress? progress) =>
     tester.pumpWidget(
       MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
         home: Scaffold(
           body: Center(
             child: SizedBox(
@@ -74,6 +79,7 @@ void main() {
     // The colours are the theme's, not the card's own.
     expect(_fill(tester).color, isNull);
     expect(_fill(tester).backgroundColor, isNull);
+    await auditWcag(tester);
   });
 
   testWidgets('the bar never overfills and never blocks a tap', (tester) async {
@@ -83,6 +89,7 @@ void main() {
       find.ancestor(of: _bar, matching: find.byType(IgnorePointer)),
       findsWidgets,
     );
+    await auditWcag(tester);
   });
 
   testWidgets('finished: the done glyph at the preview bottom-left', (
@@ -103,6 +110,7 @@ void main() {
     );
     expect(pill.icon, Icons.check);
     expect(pill.tone, AppPillTone.success);
+    await auditWcag(tester);
   });
 
   testWidgets('no progress or an unknown duration: nothing', (tester) async {
@@ -111,6 +119,7 @@ void main() {
       expect(_bar, findsNothing);
       expect(_done, findsNothing);
     }
+    await auditWcag(tester);
   });
 
   test('progressFraction follows the web setMarker rule', () {

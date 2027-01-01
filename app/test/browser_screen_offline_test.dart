@@ -14,6 +14,8 @@ import 'support/browser_mocks.dart';
 import 'support/finders.dart';
 import 'support/offline_support.dart';
 
+import 'support/wcag.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -35,6 +37,7 @@ void main() {
     await tester.tap(find.text('Sub'));
     await tester.pumpAndSettle();
     expect(cueOf(CueKind.error), findsNothing, reason: 'Sub was kept too');
+    await auditWcag(tester);
   });
 
   testWidgets('the kept listing shows before the live answer arrives', (
@@ -61,5 +64,6 @@ void main() {
     expect(find.text('fresh.txt'), findsOneWidget);
     expect(find.text('pic.jpg'), findsNothing);
     expect(spoken('Offline'), findsNothing);
+    await auditWcag(tester);
   });
 }

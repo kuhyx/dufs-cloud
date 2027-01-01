@@ -10,6 +10,8 @@ import 'support/browser_mocks.dart';
 import 'support/fake_webview_platform.dart';
 import 'support/finders.dart';
 
+import 'support/wcag.dart';
+
 /// Polls in real time until [finder] shows: under a loaded full-suite run real
 /// file I/O can take longer than any fixed delay.
 Future<void> _pollFor(WidgetTester tester, Finder finder) async {
@@ -60,6 +62,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(downloads.opened.single.name, 'data.bin (1)');
     expect(spokenContaining('No app can open'), findsNothing);
+    await auditWcag(tester);
   });
 
   testWidgets('Open with no viewer says so', (tester) async {
@@ -74,6 +77,7 @@ void main() {
     await tester.tap(messageAction('Open'));
     await tester.pumpAndSettle();
     expect(spoken('No app can open data.bin (1)'), findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets('a MediaStore failure is a download failure', (tester) async {
@@ -90,6 +94,7 @@ void main() {
     await _downloadUntil(tester, 'Download failed');
     expect(spokenContaining('Download failed'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
+    await auditWcag(tester);
   });
 
   testWidgets('a download shows progress and can be cancelled', (tester) async {
@@ -125,6 +130,7 @@ void main() {
     // The half-written staging file is gone, so nothing partial lingers.
     expect(tmp.listSync(), isEmpty);
     await tester.pump(const Duration(seconds: 5));
+    await auditWcag(tester);
   });
 
   testWidgets('tapping a text file opens the editor', (tester) async {
@@ -135,6 +141,7 @@ void main() {
     await tester.pumpAndSettle();
     // The editor screen shows a Save action.
     expect(spoken('Save'), findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets('download via the popup menu, and a download error', (
@@ -154,5 +161,6 @@ void main() {
     await settleIo(tester);
     expect(spokenContaining('Download failed'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
+    await auditWcag(tester);
   });
 }

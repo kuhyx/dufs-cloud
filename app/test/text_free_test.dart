@@ -1,5 +1,6 @@
 // Guard for the textgate rule: no chrome words on any screen kuhy sees.
 // File names, typed values and units are content and are allow-listed.
+import 'package:design_system/design_system.dart';
 import 'package:dufs_client/models/transfer_progress.dart';
 import 'package:dufs_client/screens/settings_screen.dart';
 import 'package:dufs_client/screens/text_editor_screen.dart';
@@ -20,13 +21,21 @@ import 'support/browser_mocks.dart';
 import 'support/finders.dart';
 import 'support/no_words.dart';
 
+import 'support/wcag.dart';
+
 /// File names and extensions from [rootListing], plus filter units.
 const _content = {
   'Sub', 'pic.jpg', 'clip.mp4', 'doc.txt', 'data.bin', //
   'jpg', 'mp4', 'txt', 'bin', 'MB', 'https://h',
 };
 
-Widget _shell(Widget home) => MaterialApp(builder: hideTooltips, home: home);
+Widget _shell(Widget home) => MaterialApp(
+  debugShowCheckedModeBanner: false,
+  theme: buildLightTheme(),
+  darkTheme: buildDarkTheme(),
+  builder: hideTooltips,
+  home: home,
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -36,6 +45,7 @@ void main() {
     await tester.pumpWidget(browserApp(settings, browserMock()));
     await tester.pumpAndSettle();
     expectNoWords(tester);
+    await auditWcag(tester);
   });
 
   testWidgets('listing, menus, dialogs and select bar have no words', (
@@ -66,6 +76,7 @@ void main() {
     await tester.longPress(find.text('data.bin'));
     await tester.pump();
     expectNoWords(tester, content: _content);
+    await auditWcag(tester);
   });
 
   testWidgets('filter sheet has no words', (tester) async {
@@ -75,6 +86,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.filter_alt_outlined));
     await tester.pumpAndSettle();
     expectNoWords(tester, content: _content);
+    await auditWcag(tester);
   });
 
   testWidgets('error snack has no words', (tester) async {
@@ -91,6 +103,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(SnackBar), findsOneWidget);
     expectNoWords(tester, content: _content);
+    await auditWcag(tester);
   });
 
   testWidgets('settings screen has no words', (tester) async {
@@ -101,6 +114,7 @@ void main() {
     await tester.pumpWidget(_shell(SettingsScreen(settings: settings)));
     await tester.pumpAndSettle();
     expectNoWords(tester, content: {'https://h', 'u'});
+    await auditWcag(tester);
   });
 
   testWidgets('folder picker, indexing and transfer card have no words', (
@@ -148,6 +162,7 @@ void main() {
       ),
     );
     expectNoWords(tester, content: {'1/2 · pic.jpg'});
+    await auditWcag(tester);
   });
 
   testWidgets('text editor error and save cue have no words', (tester) async {
@@ -162,5 +177,6 @@ void main() {
     );
     await tester.pumpAndSettle();
     expectNoWords(tester, content: {'n.txt'});
+    await auditWcag(tester);
   });
 }

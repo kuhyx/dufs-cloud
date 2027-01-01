@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:dufs_client/screens/video_screen.dart';
 import 'package:dufs_client/services/dufs_client.dart';
 import 'package:dufs_client/util/sidecar_subtitles.dart';
@@ -9,6 +10,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'support/dufs_client_harness.dart';
 import 'support/fake_app_player.dart';
+
+import 'support/wcag.dart';
 
 /// Serves any `.srt`; no saved progress; accepts progress writes.
 final DufsClient _client = clientWith(
@@ -48,13 +51,21 @@ void main() {
     tester,
   ) async {
     final player = FakeAppPlayer();
-    await tester.pumpWidget(MaterialApp(home: _screen(player)));
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
+        home: _screen(player),
+      ),
+    );
     await tester.pumpAndSettle();
     await _settleSidecars(tester, player);
 
     final added = player.addedSubtitles.single;
     expect(added.title, 'English');
     expect(added.language, 'eng');
+    await auditWcag(tester);
   });
 
   testWidgets('an English sidecar beats an embedded non-English default', (
@@ -65,7 +76,14 @@ void main() {
       _italian,
       SubtitleTrackInfo(id: '2', language: language, title: title),
     ]);
-    await tester.pumpWidget(MaterialApp(home: _screen(player)));
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
+        home: _screen(player),
+      ),
+    );
     await tester.pumpAndSettle();
 
     // The embedded track is demuxed first; it must not be locked in yet.
@@ -75,6 +93,7 @@ void main() {
 
     await _settleSidecars(tester, player);
     expect(player.selections.map((t) => t?.id), ['2']);
+    await auditWcag(tester);
   });
 
   testWidgets('falls back to the embedded default if the sidecar fails', (
@@ -82,12 +101,20 @@ void main() {
   ) async {
     // The sidecar is "added" but never listed, as when libmpv rejects it.
     final player = FakeAppPlayer();
-    await tester.pumpWidget(MaterialApp(home: _screen(player)));
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
+        home: _screen(player),
+      ),
+    );
     await tester.pumpAndSettle();
     player.emitTracks(const [_italian]);
     await tester.pumpAndSettle();
 
     await _settleSidecars(tester, player);
     expect(player.selections.map((t) => t?.id), ['1']);
+    await auditWcag(tester);
   });
 }

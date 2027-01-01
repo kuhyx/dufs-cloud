@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/progress_server.dart';
 import '../support/tracker_harness.dart';
 
+import '../support/wcag.dart';
+
 const _saved125 = '{"positionSec":125.3,"durationSec":600,"updatedAt":1}';
 
 void main() {
@@ -32,6 +34,7 @@ void main() {
       await tester.pump(PlaybackTracker.seekSettle * 2);
       expect(server.puts, isEmpty);
       tracker.dispose();
+      await auditWcag(tester);
     });
 
     testWidgets('waits for a slow read', (tester) async {
@@ -45,6 +48,7 @@ void main() {
       await settle(tester);
       expect(at, secs(125.3));
       tracker.dispose();
+      await auditWcag(tester);
     });
 
     testWidgets('a read slower than readWait starts at 0', (tester) async {
@@ -57,6 +61,7 @@ void main() {
       server.readGate!.complete();
       await settle(tester);
       tracker.dispose();
+      await auditWcag(tester);
     });
 
     testWidgets('no saved, finished or unreadable progress: start at 0', (
@@ -74,6 +79,7 @@ void main() {
         expect(player.seeks, isEmpty, reason: '$saved');
         tracker.dispose();
       }
+      await auditWcag(tester);
     });
   });
 
@@ -102,6 +108,7 @@ void main() {
       await tester.pump(PlaybackTracker.saveEvery);
       expect(server.puts.last, contains('"positionSec":31.2'));
       tracker.dispose();
+      await auditWcag(tester);
     });
 
     testWidgets('on pause, but not under 10 s', (tester) async {
@@ -125,6 +132,7 @@ void main() {
         '{"positionSec":10.5,"durationSec":600,"updatedAt":42}',
       ]);
       tracker.dispose();
+      await auditWcag(tester);
     });
 
     testWidgets('after a seek settles, once per drag', (tester) async {
@@ -142,6 +150,7 @@ void main() {
         '{"positionSec":300,"durationSec":600,"updatedAt":42}',
       ]);
       tracker.dispose();
+      await auditWcag(tester);
     });
 
     testWidgets('near the end writes finished', (tester) async {
@@ -155,6 +164,7 @@ void main() {
       await tester.pump(PlaybackTracker.seekSettle * 2);
       expect(server.puts, ['{"finished":true,"updatedAt":42}']);
       tracker.dispose();
+      await auditWcag(tester);
     });
 
     testWidgets('on close, from the position captured at dispose', (
@@ -173,6 +183,7 @@ void main() {
       expect(server.puts, [
         '{"positionSec":45,"durationSec":600,"updatedAt":42}',
       ]);
+      await auditWcag(tester);
     });
 
     testWidgets('when the app leaves the foreground', (tester) async {
@@ -202,6 +213,7 @@ void main() {
       }
       expect(server.puts, hasLength(3));
       tracker.dispose();
+      await auditWcag(tester);
     });
   });
 }

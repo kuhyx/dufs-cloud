@@ -10,6 +10,8 @@ import 'support/browser_mocks.dart';
 import 'support/fake_webview_platform.dart';
 import 'support/finders.dart';
 
+import 'support/wcag.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   // BrowserScreen pushes a real VideoScreen, which builds a MediaKitPlayer
@@ -43,6 +45,7 @@ void main() {
     await tester.tap(find.byType(FilledButton).last);
     await tester.pumpAndSettle();
     expect(find.text('pic.jpg'), findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets('delete error shows a snackbar', (tester) async {
@@ -58,6 +61,7 @@ void main() {
     await tester.tap(find.byType(FilledButton).last);
     await tester.pumpAndSettle();
     expect(spokenContaining('Delete failed'), findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets(
@@ -123,6 +127,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(methods, contains('MOVE'));
       expect(destination, endsWith('/renamed.jpg'));
+      await auditWcag(tester);
     },
   );
 
@@ -144,6 +149,7 @@ void main() {
     await tester.tap(find.byType(FilledButton).last);
     await tester.pumpAndSettle();
     expect(spokenContaining('Rename failed'), findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets('new folder: create, cancel and error', (tester) async {
@@ -190,6 +196,7 @@ void main() {
     await tester.tap(find.byType(FilledButton).last);
     await tester.pumpAndSettle();
     expect(methods, contains('MKCOL'));
+    await auditWcag(tester);
   });
 
   testWidgets('new folder surfaces an error', (tester) async {
@@ -209,5 +216,6 @@ void main() {
     await tester.tap(find.byType(FilledButton).last);
     await tester.pumpAndSettle();
     expect(spokenContaining('Create failed'), findsOneWidget);
+    await auditWcag(tester);
   });
 }

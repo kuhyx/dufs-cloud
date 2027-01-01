@@ -8,6 +8,8 @@ import 'support/browser_mocks.dart';
 import 'support/fake_webview_platform.dart';
 import 'support/finders.dart';
 
+import 'support/wcag.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   // BrowserScreen pushes a real VideoScreen, which builds a MediaKitPlayer
@@ -52,6 +54,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(selectedCount('1'), findsNothing);
     expect(find.byType(TextField), findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets('range select: arms, selects the anchor..target range, disarms', (
@@ -82,6 +85,7 @@ void main() {
     await tester.tap(find.text('doc.txt'));
     await tester.pump();
     expect(selectedCount('3'), findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets('range select falls back to a plain toggle when the anchor '
@@ -113,5 +117,6 @@ void main() {
     await tester.tap(find.text('doc.txt'));
     await tester.pump();
     expect(selectedCount('1'), findsOneWidget);
+    await auditWcag(tester);
   });
 }

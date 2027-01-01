@@ -6,6 +6,8 @@ import 'package:http/testing.dart';
 import 'support/browser_harness.dart';
 import 'support/browser_mocks.dart';
 
+import 'support/wcag.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -35,6 +37,7 @@ void main() {
     await tapDoc(tester, downloads);
     expect(downloads.links, [Uri.parse('https://docs.google.com/d/1')]);
     expect(find.byType(TextEditorScreen), findsNothing);
+    await auditWcag(tester);
   });
 
   testWidgets('a link page that leads elsewhere shows as text', (tester) async {
@@ -42,10 +45,12 @@ void main() {
     await tapDoc(tester, downloads, url: 'https://evil.example/');
     expect(downloads.links, isEmpty);
     expect(find.byType(TextEditorScreen), findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets('a link page that cannot be read shows as text', (tester) async {
     await tapDoc(tester, FakeDownloads(), status: 500);
     expect(find.byType(TextEditorScreen), findsOneWidget);
+    await auditWcag(tester);
   });
 }

@@ -13,6 +13,8 @@ import 'support/browser_mocks.dart';
 import 'support/fake_webview_platform.dart';
 import 'support/finders.dart';
 
+import 'support/wcag.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   // BrowserScreen pushes a real VideoScreen, which builds a MediaKitPlayer
@@ -68,6 +70,7 @@ void main() {
     });
     await tester.pumpAndSettle();
     expect(puts.length, 2);
+    await auditWcag(tester);
   });
 
   testWidgets('one failed upload does not abort the batch and is named', (
@@ -99,6 +102,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('1/3 · bad.bin'), findsOneWidget);
     expect(cueOf(CueKind.error), findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets('a single upload reports in the singular', (tester) async {
@@ -116,6 +120,7 @@ void main() {
     await tester.tap(uploadButton);
     await tester.pumpAndSettle();
     expect(spoken('Uploaded 1'), findsOneWidget);
+    await auditWcag(tester);
   });
 
   // Cancels a two-file batch during the first (slow) file. With [deleteFail]
@@ -202,5 +207,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('1/1 · u.png'), findsOneWidget);
     expect(cueOf(CueKind.error), findsOneWidget);
+    await auditWcag(tester);
   });
 }

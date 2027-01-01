@@ -7,6 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/secure_storage_mock.dart';
 
+import 'support/wcag.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -23,11 +25,13 @@ void main() {
     await tester.pump();
     expect(find.byType(MaterialApp), findsOneWidget);
     expect(find.byType(BrowserScreen), findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets('main() boots the app', (tester) async {
     await app.main();
     await tester.pump();
     expect(find.byType(app.DufsApp), findsOneWidget);
+    await auditWcag(tester);
   });
 }

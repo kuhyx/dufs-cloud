@@ -9,6 +9,8 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'support/browser_harness.dart';
 import 'support/fake_webview_platform.dart';
 
+import 'support/wcag.dart';
+
 /// Pixel 6a: 1080x2400 at 2.625, with its status bar and gesture-nav insets.
 void _pixel6a(WidgetTester tester) {
   tester.view
@@ -62,6 +64,7 @@ void main() {
       // The first tile is on screen and can be hit (tapped).
       expect(find.text('f0.txt').hitTestable(), findsOneWidget);
       expect(find.byType(EntryTile), findsWidgets);
+      await auditWcag(tester);
     });
   }
 
@@ -78,6 +81,7 @@ void main() {
     expect(tiles, findsNWidgets(24));
     expect(tester.getSize(tiles.first).width, inInclusiveRange(200, 280));
     _expectNoVerticalScroll(tester);
+    await auditWcag(tester);
   });
 
   testWidgets('overflow moves to further pages by horizontal swipe', (
@@ -105,5 +109,6 @@ void main() {
     }
     expect(find.text('f99.txt').hitTestable(), findsOneWidget);
     _expectNoVerticalScroll(tester);
+    await auditWcag(tester);
   });
 }

@@ -105,6 +105,23 @@ describe("media-viewer structure", () => {
   });
 });
 
+describe("media-viewer as a modal", () => {
+  it("makes the page behind it inert until it goes", () => {
+    const behind = document.createElement("div");
+    const already = document.createElement("div");
+    already.setAttribute("inert", "");
+    document.body.append(behind, already);
+    const { viewer } = open("a.jpg");
+    expect(behind).toHaveAttribute("inert");
+    expect(viewer).not.toHaveAttribute("inert");
+    viewer.remove();
+    expect(behind).not.toHaveAttribute("inert");
+    expect(already).toHaveAttribute("inert");
+    behind.remove();
+    already.remove();
+  });
+});
+
 describe("media-viewer events and keys", () => {
   it("emits close, prev and next from the buttons", async () => {
     const { onClose, onPrev, onNext } = open("a.jpg");

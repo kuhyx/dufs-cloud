@@ -11,6 +11,8 @@ import 'support/browser_harness.dart';
 import 'support/fake_webview_platform.dart';
 import 'support/finders.dart';
 
+import 'support/wcag.dart';
+
 /// Answers PROPFIND after [delay]; `/Sub` is empty, everything else is the
 /// root listing, so a walk lists `/` then `/Sub`.
 MockClient _slow(Duration delay) => MockClient((req) async {
@@ -58,6 +60,7 @@ void main() {
       expect(find.byType(IndexingView), findsNothing);
       expect(find.text('pic.jpg'), findsOneWidget);
       expect(find.bySemanticsLabel('Partial index'), findsOneWidget);
+      await auditWcag(tester);
     },
   );
 
@@ -69,6 +72,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('pic.jpg'), findsOneWidget);
     expect(find.bySemanticsLabel('Partial index'), findsNothing);
+    await auditWcag(tester);
   });
 
   testWidgets('long-press multi-select gives a selection haptic', (
@@ -103,5 +107,6 @@ void main() {
       calls.where((c) => c == 'HapticFeedbackType.selectionClick'),
       hasLength(1),
     );
+    await auditWcag(tester);
   });
 }

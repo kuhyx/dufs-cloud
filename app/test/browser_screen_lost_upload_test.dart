@@ -11,6 +11,8 @@ import 'support/browser_mocks.dart';
 import 'support/finders.dart';
 import 'support/offline_support.dart';
 
+import 'support/wcag.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -51,5 +53,6 @@ void main() {
     });
     expect(pendingBadge('1'), findsNothing);
     expect(sources.kept, isEmpty);
+    await auditWcag(tester);
   });
 }

@@ -10,6 +10,8 @@ import 'support/browser_mocks.dart';
 import 'support/fake_webview_platform.dart';
 import 'support/finders.dart';
 
+import 'support/wcag.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   // BrowserScreen pushes a real VideoScreen, which builds a MediaKitPlayer
@@ -75,6 +77,7 @@ void main() {
     expect(destination, endsWith('/Sub/clip.mp4'));
     // The move exits select mode and reloads the folder.
     expect(selectedCount('1'), findsNothing);
+    await auditWcag(tester);
   });
 
   testWidgets('dragging two selected items moves both', (tester) async {
@@ -101,6 +104,7 @@ void main() {
       expectFeedback: '2',
     );
     expect(methods.where((m) => m == 'MOVE').length, 2);
+    await auditWcag(tester);
   });
 
   testWidgets('dragging an unselected item carries only that item', (
@@ -129,6 +133,7 @@ void main() {
       expectFeedback: '1',
     );
     expect(destinations, ['/data.bin']);
+    await auditWcag(tester);
   });
 
   testWidgets('a folder refuses a drop of itself', (tester) async {
@@ -154,6 +159,7 @@ void main() {
     // and the selection is left untouched.
     expect(methods.where((m) => m == 'MOVE'), isEmpty);
     expect(selectedCount('1'), findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets('a failed drag-move is reported in a snackbar', (tester) async {
@@ -170,5 +176,6 @@ void main() {
       expectFeedback: '1',
     );
     expect(spoken('1 item(s) could not be moved'), findsOneWidget);
+    await auditWcag(tester);
   });
 }

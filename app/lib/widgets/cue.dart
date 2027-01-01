@@ -94,23 +94,33 @@ void showCue(
 }) {
   final error = kind == CueKind.error;
   if (error) HapticFeedback.heavyImpact().ignore();
+  // The red bar keeps the colour it was shown with, so its ink does too.
+  final fixed = error ? context.statusColors.onStatus : null;
   showMark(
     context,
-    Row(
-      children: [
-        CueGlyph(
-          kind: kind,
-          spoken: spoken,
-          // The red bar already is the error's colour.
-          color: error ? context.statusColors.onStatus : null,
-        ),
-        if (detail != null) ...[
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(detail, maxLines: 2, overflow: TextOverflow.ellipsis),
-          ),
-        ],
-      ],
+    // Reads the theme as it is now: showMark takes its ink once, so a bar left
+    // up while the theme turns would keep light words on a light bar.
+    Builder(
+      builder: (context) {
+        // The ink of the bar, for the glyph too: its shape says the kind.
+        final ink = fixed ?? Theme.of(context).colorScheme.onInverseSurface;
+        return Row(
+          children: [
+            CueGlyph(kind: kind, spoken: spoken, color: ink),
+            if (detail != null) ...[
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  detail,
+                  style: TextStyle(color: ink),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ],
+        );
+      },
     ),
     error: error,
     action: action == null

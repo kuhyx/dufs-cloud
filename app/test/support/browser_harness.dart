@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:design_system/design_system.dart';
 import 'package:dufs_client/models/upload_source.dart';
 import 'package:dufs_client/screens/browser_screen.dart';
 import 'package:dufs_client/services/completion_cue.dart';
@@ -63,6 +64,9 @@ Widget browserApp(
   SourceStore? sources,
 }) {
   return MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: buildLightTheme(),
+    darkTheme: buildDarkTheme(),
     builder: hideTooltips,
     home: BrowserScreen(
       settings: settings,

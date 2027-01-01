@@ -16,6 +16,8 @@ import 'support/browser_harness.dart';
 import 'support/browser_mocks.dart';
 import 'support/marker_server.dart';
 
+import 'support/wcag.dart';
+
 final Finder _bar = find.byType(ProgressBarMarker);
 final Finder _done = find.byType(DoneMarker);
 
@@ -53,6 +55,7 @@ void main() {
       tester.widget<ProgressBarMarker>(_bar).fraction,
       closeTo(0.25, 0.001),
     );
+    await auditWcag(tester);
   });
 
   testWidgets('the root listing hides the .progress folder', (tester) async {
@@ -63,6 +66,7 @@ void main() {
       _state(tester).listing.map((e) => e.name),
       unorderedEquals(['Sub', 'song.mp3', 'clip.mp4', 'note.txt']),
     );
+    await auditWcag(tester);
   });
 
   testWidgets('a refresh lists the folder progress again', (tester) async {
@@ -71,6 +75,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(server.markerLists, ['/.progress', '/.progress']);
     expect(_bar, findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets('a late answer for a folder already left is dropped', (
@@ -86,6 +91,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_state(tester).markers, isEmpty);
     expect(find.text('x.mp3'), findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets('returning from the player lists the folder again, but only '
@@ -105,6 +111,7 @@ void main() {
     }
     expect(find.byType(AudioScreen), findsNothing);
     expect(server.markerLists, ['/.progress', '/.progress']);
+    await auditWcag(tester);
   });
 
   testWidgets('search results show no markers and never list progress', (
@@ -133,6 +140,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(server.markerLists, ['/.progress', '/.progress']);
     expect(_bar, findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets('back out of search results lists the folder again', (
@@ -145,6 +153,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('note.txt'), findsOneWidget);
     expect(server.markerLists, ['/.progress', '/.progress']);
+    await auditWcag(tester);
   });
 
   testWidgets('open() without a client does nothing', (tester) async {
@@ -162,5 +171,6 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(AudioScreen), findsNothing);
+    await auditWcag(tester);
   });
 }

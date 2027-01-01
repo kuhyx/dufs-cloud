@@ -161,7 +161,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     semanticLabel: 'Move phone media to the cloud',
                   ),
                 ),
-                subtitle: AutoMoveStatus(report: _move.last),
+                // No subtitle at all before the first sweep: an empty one
+                // squeezes the tile below 44 px.
+                subtitle: _move.last == null
+                    ? null
+                    : AutoMoveStatus(report: _move.last),
                 value: _autoMove,
                 onChanged: (v) => unawaited(_setAutoMove(v!)),
               ),

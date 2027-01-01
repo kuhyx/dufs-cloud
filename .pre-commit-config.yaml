@@ -97,3 +97,11 @@ repos:
         language: system
         pass_filenames: false
         files: ^(CLAUDE\.md|AGENTS\.md|scripts/test_changed\.sh)$|(^|/)(AndroidManifest\.xml|build\.gradle(\.kts)?|strings\.xml|pubspec\.yaml|repo-contract\.toml|[^/]+\.desktop|package\.json|assets/icon/[^/]+\.png)$|\.(dart|css|scss|html|astro|svelte|vue|tsx|jsx)$
+
+      # Every website passes the AgentReady and WCAG checks (~/src/utils).
+      - id: agent-ready
+        name: AgentReady (website build output)
+        entry: scripts/check_agent_ready.sh
+        language: system
+        pass_filenames: false
+        files: '^(web/|scripts/(build_site_app|wcag_serve)\.sh$|repo-contract\.toml$)'

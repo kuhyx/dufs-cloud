@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:design_system/design_system.dart';
 import 'package:dufs_client/services/dufs_client.dart';
 import 'package:dufs_client/widgets/share_sheet.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +11,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../support/finders.dart';
 import '../support/no_words.dart';
+
+import '../support/wcag.dart';
 
 final _links = <Map<String, Object?>>[
   {
@@ -50,6 +53,9 @@ Future<void> _open(
 ) async {
   await tester.pumpWidget(
     MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: buildLightTheme(),
+      darkTheme: buildDarkTheme(),
       home: Builder(
         builder: (context) => Scaffold(
           body: TextButton(
@@ -112,12 +118,14 @@ void main() {
       'DELETE /_s/api/shares/a',
       'GET /_s/api/shares',
     ]);
+    await auditWcag(tester);
   });
 
   testWidgets('with nothing selected only the live links show', (tester) async {
     await _open(tester, _client([]), []);
     expect(find.bySemanticsLabel('1 hour'), findsNothing);
     expect(find.byType(ListTile), findsNWidgets(2));
+    await auditWcag(tester);
   });
 
   testWidgets('says each failure with an error glyph', (tester) async {
@@ -132,5 +140,6 @@ void main() {
     await tester.pumpAndSettle();
     await _open(tester, _client([], fail: {'GET'}), ['/a']);
     expect(spoken('Could not load the shared links'), findsOneWidget);
+    await auditWcag(tester);
   });
 }

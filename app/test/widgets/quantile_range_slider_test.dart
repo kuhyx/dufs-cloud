@@ -1,6 +1,9 @@
+import 'package:design_system/design_system.dart';
 import 'package:dufs_client/widgets/quantile_range_slider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../support/wcag.dart';
 
 void main() {
   final uniform = [for (var i = 0; i <= 100; i++) i];
@@ -10,6 +13,9 @@ void main() {
     int? lo,
     int? hi,
   }) => MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: buildLightTheme(),
+    darkTheme: buildDarkTheme(),
     home: Scaffold(
       body: QuantileRangeSlider(
         values: uniform,
@@ -46,10 +52,12 @@ void main() {
     slider.onChanged?.call(const RangeValues(0.3, 0.7));
     expect([capturedLo, capturedHi], [30, 70]);
     expect(calls, 2);
+    await auditWcag(tester);
   });
 
   testWidgets('labels reflect explicit bounds', (tester) async {
     await tester.pumpWidget(host(lo: 20, hi: 80, onChanged: (_, _) {}));
     expect(find.text('20 – 80'), findsOneWidget);
+    await auditWcag(tester);
   });
 }

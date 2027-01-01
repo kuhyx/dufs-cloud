@@ -11,6 +11,8 @@ import 'support/browser_mocks.dart';
 import 'support/fake_webview_platform.dart';
 import 'support/finders.dart';
 
+import 'support/wcag.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   // BrowserScreen pushes a real VideoScreen, which builds a MediaKitPlayer
@@ -55,6 +57,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(methods.where((m) => m == 'DELETE').length, 2);
     expect(selectedCount('2'), findsNothing); // selection cleared
+    await auditWcag(tester);
   });
 
   testWidgets('bulk delete surfaces a failure count', (tester) async {
@@ -70,6 +73,7 @@ void main() {
     await tester.tap(find.byType(FilledButton).last);
     await tester.pumpAndSettle();
     expect(spokenContaining('could not be deleted'), findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets(
@@ -113,6 +117,7 @@ void main() {
       await tester.tap(find.byType(FilledButton).last);
       await tester.pumpAndSettle();
       expect(methods.where((m) => m == 'MOVE').length, 1);
+      await auditWcag(tester);
     },
   );
 
@@ -136,6 +141,7 @@ void main() {
     expect(downloads.staged.single, endsWith('dufs-selection.zip'));
     expect(spoken('Saved to Download/dufs-selection.zip (1)'), findsOneWidget);
     expect(selectedCount('1'), findsNothing); // selection cleared
+    await auditWcag(tester);
   });
 
   testWidgets('a zip download can be cancelled mid-file', (tester) async {
@@ -161,6 +167,7 @@ void main() {
     expect(spoken('Zip cancelled'), findsOneWidget);
     expect(downloads.staged, isEmpty);
     await tester.pump(const Duration(seconds: 5));
+    await auditWcag(tester);
   });
 
   testWidgets('a zip build failure shows a snackbar', (tester) async {
@@ -183,5 +190,6 @@ void main() {
     await tester.pump();
     expect(spokenContaining('Zip failed'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5)); // drain the snackbar timer
+    await auditWcag(tester);
   });
 }

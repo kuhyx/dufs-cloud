@@ -1,9 +1,12 @@
+import 'package:design_system/design_system.dart';
 import 'package:dufs_client/screens/image_screen.dart';
 import 'package:dufs_client/services/dufs_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart' as http_testing;
 import 'package:material_ui/material_ui.dart';
+
+import 'support/wcag.dart';
 
 void main() {
   testWidgets('shows the title and a fallback icon when the image fails', (
@@ -17,6 +20,9 @@ void main() {
     );
     await tester.pumpWidget(
       MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
         home: ImageScreen(client: client, path: '/pic.jpg', title: 'pic.jpg'),
       ),
     );
@@ -26,5 +32,6 @@ void main() {
     expect(find.text('pic.jpg'), findsOneWidget);
     expect(find.byIcon(Icons.broken_image), findsOneWidget);
     expect(find.byType(InteractiveViewer), findsOneWidget);
+    await auditWcag(tester);
   });
 }

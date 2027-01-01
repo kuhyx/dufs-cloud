@@ -9,6 +9,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../support/finders.dart';
 
+import '../support/wcag.dart';
+
 void main() {
   final sizes = [for (var i = 0; i <= 100; i++) i * 1000000];
   final durations = [for (var i = 0; i <= 100; i++) i * 1000];
@@ -23,6 +25,9 @@ void main() {
     List<int>? resolutionValues,
   }) => tester.pumpWidget(
     MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: buildLightTheme(),
+      darkTheme: buildDarkTheme(),
       home: Scaffold(
         body: FilterSheet(
           filter: filter,
@@ -77,6 +82,7 @@ void main() {
     sortDd.onChanged?.call(null);
     await tester.tap(spoken('Ascending'));
     expect(s?.dir, SortDir.desc);
+    await auditWcag(tester);
   });
 
   testWidgets('hides the extension picker for the folder type', (tester) async {
@@ -88,6 +94,7 @@ void main() {
       onSort: (_) {},
     );
     expect(find.byType(ExtensionPicker), findsNothing);
+    await auditWcag(tester);
   });
 
   testWidgets('shows a duration slider only for videos', (tester) async {
@@ -113,6 +120,7 @@ void main() {
     expect(f?.minDurationMs, isNotNull);
     // Descending render covers the down-arrow branch.
     expect(spoken('Descending'), findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets('shows a resolution slider for images and sorts by it', (
@@ -147,6 +155,7 @@ void main() {
     );
     sortDd.onChanged?.call(SortKey.resolution);
     expect(s?.key, SortKey.resolution);
+    await auditWcag(tester);
   });
 
   // --- typed bounds + Clear: parity with the web filter bar ---
@@ -165,6 +174,7 @@ void main() {
     await tester.enterText(fieldSpoken('min MB'), '500');
     await tester.pump();
     expect(f?.minSize, 500 * bytesPerMb);
+    await auditWcag(tester);
   });
 
   testWidgets('a typed length bound is reported in milliseconds', (
@@ -182,6 +192,7 @@ void main() {
     await tester.enterText(fieldSpoken('max s'), '90');
     await tester.pump();
     expect(f?.maxDurationMs, 90000);
+    await auditWcag(tester);
   });
 
   testWidgets('a typed resolution bound is reported in pixels', (tester) async {
@@ -197,6 +208,7 @@ void main() {
     await tester.enterText(fieldSpoken('min MP'), '2');
     await tester.pump();
     expect(f?.minPixels, 2 * pixelsPerMp);
+    await auditWcag(tester);
   });
 
   testWidgets('clearing a typed bound removes it', (tester) async {
@@ -211,6 +223,7 @@ void main() {
     await tester.enterText(fieldSpoken('min MB'), '');
     await tester.pump();
     expect(f?.minSize, isNull);
+    await auditWcag(tester);
   });
 
   testWidgets('no Clear button while the filter is untouched', (tester) async {
@@ -222,6 +235,7 @@ void main() {
       onSort: (_) {},
     );
     expect(spoken('Clear'), findsNothing);
+    await auditWcag(tester);
   });
 
   testWidgets('Clear appears once a filter is active and resets everything', (
@@ -242,5 +256,6 @@ void main() {
     await tester.tap(clear);
     await tester.pump();
     expect(isFilterActive(f!), isFalse);
+    await auditWcag(tester);
   });
 }

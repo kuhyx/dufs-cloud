@@ -1,3 +1,5 @@
+import 'package:design_system/design_system.dart';
+import 'package:design_system/testing.dart';
 import 'package:dufs_client/services/playback_tracker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,7 +33,14 @@ Future<FakeAppPlayer> _open(
   ScreenBuilder build,
 ) async {
   final player = FakeAppPlayer();
-  await tester.pumpWidget(MaterialApp(home: build(server, player)));
+  await tester.pumpWidget(
+    MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: buildLightTheme(),
+      darkTheme: buildDarkTheme(),
+      home: build(server, player),
+    ),
+  );
   await tester.pumpAndSettle();
   return player;
 }
@@ -52,11 +61,13 @@ void progressScreenCases(
     player.emitDuration(_s(600));
     await tester.pumpAndSettle();
     expect(player.seeks, isEmpty);
+    await expectWcagAaa(tester);
   });
 
   testWidgets('opens at 0 when nothing is saved', (tester) async {
     final player = await _open(tester, ProgressServer(), build);
     expect(player.starts, [Duration.zero]);
+    await expectWcagAaa(tester);
   });
 
   testWidgets('saves the spot when the screen is left', (tester) async {
@@ -64,7 +75,14 @@ void progressScreenCases(
     final player = await _open(tester, server, build);
     player.emitDuration(_s(600));
     await _walk(tester, player, 45);
-    await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
+        home: const SizedBox(),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(server.puts, hasLength(1));
     expect(
@@ -73,6 +91,7 @@ void progressScreenCases(
     );
     expect(server.putPaths, [progressFile]);
     expect(player.disposed, isTrue);
+    await expectWcagAaa(tester);
   });
 
   testWidgets('a failed save flashes one glyph and no words', (tester) async {
@@ -89,6 +108,7 @@ void progressScreenCases(
     expectNoWords(tester, content: {title});
     await tester.pump(PlaybackTracker.defaultFlashFor);
     expect(find.byIcon(Icons.warning_amber), findsNothing);
+    await expectWcagAaa(tester);
   });
 
   testWidgets('exposes the live position as a semantics value', (tester) async {
@@ -102,6 +122,7 @@ void progressScreenCases(
     expect(_valued('12'), findsNothing);
     expect(tester.getSemantics(_valued('13')), isSemantics(value: '13'));
     semantics.dispose();
+    await expectWcagAaa(tester);
   });
 }
 

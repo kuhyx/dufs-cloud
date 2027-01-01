@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:dufs_client/services/dufs_client.dart';
 import 'package:dufs_client/widgets/folder_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,6 +7,8 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/finders.dart';
+
+import '../support/wcag.dart';
 
 String _xml(String self, List<String> dirs) {
   final base = self == '/' ? '' : self;
@@ -44,6 +47,9 @@ Future<ValueNotifier<String?>> _open(
   final result = ValueNotifier<String?>(null);
   await tester.pumpWidget(
     MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: buildLightTheme(),
+      darkTheme: buildDarkTheme(),
       home: Builder(
         builder: (ctx) => Scaffold(
           body: Center(
@@ -84,6 +90,7 @@ void main() {
     await tester.tap(find.byKey(const Key('move-here')));
     await tester.pumpAndSettle();
     expect(result.value, '/');
+    await auditWcag(tester);
   });
 
   testWidgets('the root never offers the .progress folder', (tester) async {
@@ -96,6 +103,7 @@ void main() {
     );
     expect(find.text('.progress'), findsNothing);
     expect(find.text('Media'), findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets('descends into a folder and steps back up', (tester) async {
@@ -116,6 +124,7 @@ void main() {
     await tester.tap(find.byKey(const Key('move-here')));
     await tester.pumpAndSettle();
     expect(result.value, '/Media');
+    await auditWcag(tester);
   });
 
   testWidgets('surfaces a load error', (tester) async {
@@ -128,5 +137,6 @@ void main() {
     await tester.tap(find.byKey(const Key('move-here')));
     await tester.pumpAndSettle();
     expect(result.value, '/');
+    await auditWcag(tester);
   });
 }

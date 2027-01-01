@@ -131,7 +131,8 @@ mixin BrowserBody on BrowserOpener {
   static const _maxTile = 280.0;
 
   /// The folder view: a grid of 3 columns, more in a wide window, that always
-  /// fits the screen, the overflow on horizontal pages. Wrapped so pull-to-refresh still has a
+  /// fits the screen, the overflow on horizontal pages. Wrapped so
+  /// pull-to-refresh still has a
   /// vertical scrollable to overscroll (it has nothing to scroll: it is
   /// exactly as tall as the screen).
   Widget fitGrid(List<DirEntry> entries) {

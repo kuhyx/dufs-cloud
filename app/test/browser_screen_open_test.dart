@@ -14,6 +14,8 @@ import 'support/browser_harness.dart';
 import 'support/browser_mocks.dart';
 import 'support/fake_webview_platform.dart';
 
+import 'support/wcag.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   // BrowserScreen pushes a real VideoScreen, which builds a MediaKitPlayer
@@ -33,6 +35,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.byType(ImageScreen), findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets('opening a video pushes the video screen', (tester) async {
@@ -43,6 +46,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byType(VideoScreen), findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets('opening a video plays the original even when a proxy exists', (
@@ -74,6 +78,7 @@ void main() {
     // subtitle tracks; libmpv can play the original container directly.
     final videoScreen = tester.widget<VideoScreen>(find.byType(VideoScreen));
     expect(videoScreen.path, '/clip.mp4');
+    await auditWcag(tester);
   });
 
   testWidgets('opening a video prefers the app proxy when the index has one', (
@@ -111,6 +116,7 @@ void main() {
     expect(videoScreen.path, '/.proxies/clip.mp4.app.mkv');
     // Progress stays keyed on the original, shared with the web client.
     expect(videoScreen.progressPath, '/clip.mp4');
+    await auditWcag(tester);
   });
 
   testWidgets('opening audio pushes the audio screen', (tester) async {
@@ -130,6 +136,7 @@ void main() {
       tester.widget<AudioScreen>(find.byType(AudioScreen)).progressPath,
       '/song.mp3',
     );
+    await auditWcag(tester);
   });
 
   testWidgets('opening a PDF pushes the PDF screen', (tester) async {
@@ -146,5 +153,6 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byType(PdfScreen), findsOneWidget);
+    await auditWcag(tester);
   });
 }

@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:dufs_client/models/dir_entry.dart';
 import 'package:dufs_client/services/dufs_client.dart';
 import 'package:dufs_client/widgets/entry_tile.dart';
@@ -7,6 +8,8 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/finders.dart';
+
+import '../support/wcag.dart';
 
 DufsClient _client() => DufsClient(
   baseUrl: 'https://h',
@@ -20,6 +23,9 @@ DirEntry _entry(String name, EntryKind kind, {int size = 10}) =>
 
 Future<void> _pump(WidgetTester tester, Widget tile) => tester.pumpWidget(
   MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: buildLightTheme(),
+    darkTheme: buildDarkTheme(),
     home: Scaffold(
       body: GridView(
         gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
@@ -46,6 +52,7 @@ void main() {
     expect(find.byIcon(Icons.folder), findsOneWidget);
     await tester.tap(find.text('Media'));
     expect(tapped, isTrue);
+    await auditWcag(tester);
   });
 
   testWidgets('image tile falls back to an icon when the thumbnail fails', (
@@ -62,6 +69,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.image), findsOneWidget);
     expect(find.text('10 B'), findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets('type icons for video, text and other', (tester) async {
@@ -82,6 +90,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byIcon(icon), findsOneWidget);
     }
+    await auditWcag(tester);
   });
 
   testWidgets('file menu triggers download and delete', (tester) async {
@@ -108,6 +117,7 @@ void main() {
     await tester.tap(spoken('Delete'));
     await tester.pumpAndSettle();
     expect(deleted, isTrue);
+    await auditWcag(tester);
   });
 
   testWidgets('selection checkbox toggles', (tester) async {
@@ -125,5 +135,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byType(Checkbox));
     expect(toggled, isTrue);
+    await auditWcag(tester);
   });
 }

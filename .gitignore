@@ -56,3 +56,4 @@ __pycache__/
 !app/assets/pdfjs/**/*.gif
 !app/assets/pdfjs/**/*.svg
 !app/assets/fonts/subfont.ttf
+web/.wcag-root/

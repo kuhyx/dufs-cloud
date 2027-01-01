@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:dufs_client/screens/browser_screen.dart';
 import 'package:dufs_client/services/dufs_client.dart';
 import 'package:dufs_client/services/settings.dart';
@@ -11,6 +12,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/finders.dart';
 import 'support/secure_storage_mock.dart';
+
+import 'support/wcag.dart';
 
 // /A/B nested folders plus one file at the root, so a back press has two
 // levels to climb and a file to long-press into selection mode.
@@ -67,6 +70,9 @@ Future<void> _pumpBrowser(WidgetTester tester) async {
   final settings = await Settings.load();
   await tester.pumpWidget(
     MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: buildLightTheme(),
+      darkTheme: buildDarkTheme(),
       home: BrowserScreen(settings: settings, clientFactory: _client),
     ),
   );
@@ -114,6 +120,7 @@ void main() {
 
     await _back(tester);
     expect(exits(), 1);
+    await auditWcag(tester);
   });
 
   testWidgets('back first leaves selection mode, staying in the folder', (
@@ -131,6 +138,7 @@ void main() {
     expect(selectedCount('1'), findsNothing);
     expect(find.text('a.bin'), findsOneWidget);
     expect(exits(), 0);
+    await auditWcag(tester);
   });
 
   testWidgets('back first clears an active search, staying in the folder', (
@@ -149,6 +157,7 @@ void main() {
       isEmpty,
     );
     expect(exits(), 0);
+    await auditWcag(tester);
   });
 
   testWidgets('back in the folder picker climbs, then cancels at the root', (
@@ -158,15 +167,20 @@ void main() {
     final client = _client(baseUrl: 'https://h', username: 'u', password: 'p');
     await tester.pumpWidget(
       MaterialApp(
-        home: Builder(
-          builder: (ctx) => TextButton(
-            onPressed: () async => picked = await Navigator.of(ctx).push(
-              MaterialPageRoute<String>(
-                builder: (_) =>
-                    FolderPicker(client: client, initialPath: '/A', count: 1),
+        debugShowCheckedModeBanner: false,
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
+        home: Scaffold(
+          body: Builder(
+            builder: (ctx) => TextButton(
+              onPressed: () async => picked = await Navigator.of(ctx).push(
+                MaterialPageRoute<String>(
+                  builder: (_) =>
+                      FolderPicker(client: client, initialPath: '/A', count: 1),
+                ),
               ),
+              child: const Text('open'),
             ),
-            child: const Text('open'),
           ),
         ),
       ),
@@ -182,5 +196,6 @@ void main() {
     await _back(tester);
     expect(find.byType(FolderPicker), findsNothing);
     expect(picked, isNull);
+    await auditWcag(tester);
   });
 }

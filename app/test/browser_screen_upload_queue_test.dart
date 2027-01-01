@@ -14,6 +14,8 @@ import 'support/browser_mocks.dart';
 import 'support/finders.dart';
 import 'support/offline_support.dart';
 
+import 'support/wcag.dart';
+
 /// A server that lists the root and records every PUT body by path; it
 /// fails like a dead network while [online] says false.
 class Server {
@@ -58,6 +60,7 @@ void main() {
     expect(sources.kept, isEmpty);
     expect(pendingBadge('1'), findsNothing);
     expect(spoken('Uploaded 1'), findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets('a cold start offline retries on its own timer', (tester) async {
@@ -75,6 +78,7 @@ void main() {
     await settleIo(tester);
     expect(server.puts.keys, ['/t.bin']);
     expect(pendingBadge('1'), findsNothing);
+    await auditWcag(tester);
   });
 
   testWidgets('a queued upload never goes to a different server', (
@@ -94,6 +98,7 @@ void main() {
     expect(other.puts, isEmpty);
     expect(pendingBadge('1'), findsNothing);
     expect(find.text('pic.jpg'), findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets('a queued upload the server refuses is dropped and named', (
@@ -122,5 +127,6 @@ void main() {
     await restart(tester, refusing, sources: sources);
     await settleIo(tester);
     expect(putCount, 1, reason: 'a refused upload is not retried forever');
+    await auditWcag(tester);
   });
 }

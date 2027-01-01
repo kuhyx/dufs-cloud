@@ -5,6 +5,8 @@ import 'support/browser_harness.dart';
 import 'support/browser_mocks.dart';
 import 'support/finders.dart';
 
+import 'support/wcag.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -17,6 +19,7 @@ void main() {
     await tester.pumpAndSettle();
     final sheet = tester.widget<ShareSheet>(find.byType(ShareSheet));
     expect(sheet.paths, isEmpty);
+    await auditWcag(tester);
   });
 
   testWidgets('the select bar shares the selected paths', (tester) async {
@@ -31,5 +34,6 @@ void main() {
     await tester.pumpAndSettle();
     final sheet = tester.widget<ShareSheet>(find.byType(ShareSheet));
     expect(sheet.paths, unorderedEquals(['/data.bin', '/doc.txt']));
+    await auditWcag(tester);
   });
 }

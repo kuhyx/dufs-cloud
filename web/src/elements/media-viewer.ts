@@ -20,6 +20,21 @@ function keepClicks<T extends HTMLElement>(el: T): T {
   return el;
 }
 
+/** Makes all that is not `host` or around it inert; the result undoes it. */
+function isolate(host: Element): () => void {
+  const made: Element[] = [];
+  for (let node: Element = host; node !== document.body && node.parentElement; node = node.parentElement) {
+    for (const other of node.parentElement.children) {
+      if (other === node || other.hasAttribute("inert")) continue;
+      other.setAttribute("inert", "");
+      made.push(other);
+    }
+  }
+  return () => {
+    for (const other of made) other.removeAttribute("inert");
+  };
+}
+
 export class MediaViewer extends HTMLElement {
   #entry: DirEntry | null = null;
   #url = "";
@@ -99,6 +114,8 @@ export class MediaViewer extends HTMLElement {
     this.#progressApi = value;
   }
 
+  #release: (() => void) | null = null;
+
   connectedCallback(): void {
     this.#mount();
   }
@@ -164,6 +181,8 @@ export class MediaViewer extends HTMLElement {
     }
     overlay.append(h("div", { class: "viewer-caption" }, entry.name));
     this.replaceChildren(overlay);
+    // A modal: nothing behind it takes a tap or the focus (2.4.11, 2.4.12).
+    this.#release = isolate(this);
     const media = this.#media;
     if (this.#progressApi !== null && media instanceof HTMLMediaElement) {
       this.#untrack = trackProgress(media, {
@@ -192,6 +211,8 @@ export class MediaViewer extends HTMLElement {
     // Saves first, while the element still holds its playhead.
     this.#untrack?.();
     this.#untrack = null;
+    this.#release?.();
+    this.#release = null;
     this.#stop?.();
     this.#controls?.dispose();
     this.#stop = null;

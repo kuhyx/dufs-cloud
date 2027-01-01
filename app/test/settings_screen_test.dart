@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:dufs_client/screens/settings_screen.dart';
 import 'package:dufs_client/services/auto_move.dart';
 import 'package:dufs_client/services/settings.dart';
@@ -7,6 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/secure_storage_mock.dart';
+
+import 'support/wcag.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -22,6 +25,9 @@ void main() {
     bool? popped;
     await tester.pumpWidget(
       MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
         home: Builder(
           builder: (context) => Scaffold(
             body: ElevatedButton(
@@ -55,6 +61,7 @@ void main() {
     expect(reloaded.baseUrl, 'https://h');
     expect(reloaded.username, 'bob');
     expect(await reloaded.password(), 'pw');
+    await auditWcag(tester);
   });
 
   testWidgets('prefills existing url and password', (tester) async {
@@ -68,11 +75,17 @@ void main() {
       password: 'stored',
     );
     await tester.pumpWidget(
-      MaterialApp(home: SettingsScreen(settings: settings)),
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
+        home: SettingsScreen(settings: settings),
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.text('https://existing'), findsOneWidget);
     expect(find.text('alice'), findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets('completion sound switch is on by default and persists', (
@@ -80,7 +93,12 @@ void main() {
   ) async {
     final settings = await makeSettings({});
     await tester.pumpWidget(
-      MaterialApp(home: SettingsScreen(settings: settings)),
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
+        home: SettingsScreen(settings: settings),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -95,6 +113,7 @@ void main() {
     await tester.tap(tile);
     await tester.pumpAndSettle();
     expect((await Settings.load()).completionSound, isTrue);
+    await auditWcag(tester);
   });
 
   testWidgets('completion sound switch reflects a stored off value', (
@@ -102,20 +121,32 @@ void main() {
   ) async {
     final settings = await makeSettings({'completion_sound': false});
     await tester.pumpWidget(
-      MaterialApp(home: SettingsScreen(settings: settings)),
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
+        home: SettingsScreen(settings: settings),
+      ),
     );
     await tester.pumpAndSettle();
     final tile = find.byType(CheckboxListTile).first;
     expect(tester.widget<CheckboxListTile>(tile).value, isFalse);
+    await auditWcag(tester);
   });
 
   testWidgets('shows KuhyCredit at the bottom', (tester) async {
     final settings = await makeSettings({});
     await tester.pumpWidget(
-      MaterialApp(home: SettingsScreen(settings: settings)),
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
+        home: SettingsScreen(settings: settings),
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.byType(KuhyCredit), findsOneWidget);
+    await auditWcag(tester);
   });
 
   testWidgets('auto-move: toggle, folders, run now and the last run', (
@@ -139,6 +170,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
         home: SettingsScreen(settings: settings, runAutoMove: run),
       ),
     );
@@ -168,12 +202,16 @@ void main() {
     await tester.tap(tile);
     await tester.pumpAndSettle();
     expect(move.enabled, isTrue);
+    await auditWcag(tester);
   });
 
   testWidgets('auto-move status: an error and an older run', (tester) async {
     final at = DateTime(2026, 3, 4, 5, 6);
     await tester.pumpWidget(
       MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
         home: Scaffold(
           body: Column(
             children: [
@@ -188,5 +226,6 @@ void main() {
     );
     expect(find.bySemanticsLabel('no access'), findsOneWidget);
     expect(find.text('04.03 05:06'), findsOneWidget);
+    await auditWcag(tester);
   });
 }

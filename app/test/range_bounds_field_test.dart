@@ -1,8 +1,11 @@
+import 'package:design_system/design_system.dart';
 import 'package:dufs_client/widgets/range_bounds_field.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/finders.dart';
+
+import 'support/wcag.dart';
 
 void main() {
   group('formatBound', () {
@@ -65,6 +68,9 @@ void main() {
       final edits = <(int?, int?)>[];
       await tester.pumpWidget(
         MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: buildLightTheme(),
+          darkTheme: buildDarkTheme(),
           home: Scaffold(
             body: RangeBoundsField(
               lo: lo,
@@ -87,11 +93,13 @@ void main() {
       await pumpAndEdit(tester, field: 'min MB', text: '');
       expect(fieldSpoken('min MB'), findsOneWidget);
       expect(fieldSpoken('max MB'), findsOneWidget);
+      await auditWcag(tester);
     });
 
     testWidgets('typing a minimum reports it in bytes', (tester) async {
       final edits = await pumpAndEdit(tester, field: 'min MB', text: '500');
       expect(edits.last, (500 * bytesPerMb, null));
+      await auditWcag(tester);
     });
 
     testWidgets('typing a maximum keeps the existing minimum', (tester) async {
@@ -102,6 +110,7 @@ void main() {
         lo: 100 * bytesPerMb,
       );
       expect(edits.last, (100 * bytesPerMb, 900 * bytesPerMb));
+      await auditWcag(tester);
     });
 
     testWidgets('clearing a field removes that bound', (tester) async {
@@ -112,11 +121,13 @@ void main() {
         lo: 500 * bytesPerMb,
       );
       expect(edits.last, (null, null));
+      await auditWcag(tester);
     });
 
     testWidgets('rejects letters at the keyboard', (tester) async {
       final edits = await pumpAndEdit(tester, field: 'min MB', text: '12ab3');
       expect(edits.last, (123 * bytesPerMb, null));
+      await auditWcag(tester);
     });
 
     testWidgets('a decimal survives being typed one key at a time', (
@@ -128,6 +139,9 @@ void main() {
       // turning a typed 1.5 MB into a silent 15 MB bound.
       int? lo;
       Widget build() => MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
         home: Scaffold(
           body: StatefulBuilder(
             builder: (context, setState) => RangeBoundsField(
@@ -151,6 +165,7 @@ void main() {
 
       expect(tester.widget<TextField>(field).controller!.text, '1.5');
       expect(lo, (1.5 * bytesPerMb).round());
+      await auditWcag(tester);
     });
 
     testWidgets('a slider move updates the text without an edit loop', (
@@ -158,6 +173,9 @@ void main() {
     ) async {
       final edits = <(int?, int?)>[];
       Widget build(int? lo) => MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
         home: Scaffold(
           body: RangeBoundsField(
             lo: lo,
@@ -176,6 +194,7 @@ void main() {
       expect(find.widgetWithText(TextField, '250'), findsOneWidget);
       // Syncing the controller must not look like the user typing.
       expect(edits, isEmpty);
+      await auditWcag(tester);
     });
   });
 }

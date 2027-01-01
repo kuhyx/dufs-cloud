@@ -10,3 +10,19 @@ limits = "No server or sync: files stay only in this browser. No share links, no
 [one_word]
 content = ["firebase_backup/_paths.py"]
 reason = "paths and the reseed command quoted in the backup log's auth errors; the desktop notification does not show it"
+
+# The web gallery that dufs serves (web/). The app's screens are measured by
+# its widget tests.
+[wcag]
+build = "pnpm --dir web install --frozen-lockfile && pnpm --dir web run build"
+serve = "scripts/wcag_serve.sh"
+url = "http://127.0.0.1:8931/"
+# What is closed at first: a menu, dialogs, a folder of pictures, the viewer.
+# The menu's clear backdrop closes it on a click anywhere: while it is open the
+# page under it is no target. inert says so to the check.
+scenes = [
+    "document.querySelector('.extpicker-btn').click(); for (let n = document.querySelector('extension-picker'); n && n !== document.body; n = n.parentElement) for (const o of n.parentElement.children) if (o !== n) o.inert = true",
+    "document.querySelector('[aria-label^=Rename]').click()",
+    "document.querySelector('[aria-label^=Delete]').click()",
+    "location.hash = '#/Photos/'; await new Promise(r => setTimeout(r, 2000)); document.querySelector('.tile-main').click(); await new Promise(r => setTimeout(r, 1500))",
+]

@@ -5,6 +5,8 @@ import '../support/fake_app_player.dart';
 import '../support/progress_server.dart';
 import '../support/tracker_harness.dart';
 
+import '../support/wcag.dart';
+
 void main() {
   group('failure', () {
     testWidgets('flashes the warning for a moment and retries later', (
@@ -30,6 +32,7 @@ void main() {
       await settle(tester);
       expect(server.puts, hasLength(2));
       tracker.dispose();
+      await auditWcag(tester);
     });
 
     testWidgets('a failed save on close never touches the disposed tracker', (
@@ -43,6 +46,7 @@ void main() {
       tracker.dispose();
       await settle(tester);
       expect(server.puts, hasLength(1));
+      await auditWcag(tester);
     });
   });
 
@@ -63,6 +67,7 @@ void main() {
       RegExp(r'"updatedAt":(\d+)').firstMatch(server.puts.single)!.group(1)!,
     );
     expect(at, greaterThanOrEqualTo(before));
+    await auditWcag(tester);
   });
 
   testWidgets('seconds follows the position in whole seconds', (tester) async {
@@ -72,5 +77,6 @@ void main() {
     await settle(tester);
     expect(tracker.seconds.value, 12);
     tracker.dispose();
+    await auditWcag(tester);
   });
 }
