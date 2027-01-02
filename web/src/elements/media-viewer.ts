@@ -163,10 +163,10 @@ export class MediaViewer extends HTMLElement {
     const overlay = h(
       "div",
       { class: "overlay viewer", role: "dialog", "aria-modal": "true" },
-      this.#button("icon-btn on-image viewer-close", "Close", "✕", "close"),
-      this.#button("icon-btn on-image viewer-nav prev", "Previous", "‹", "prev"),
+      this.#button("btn viewer-close", "Close", "✕", "close"),
+      this.#button("btn viewer-nav prev", "Previous", "‹", "prev"),
       stage,
-      this.#button("icon-btn on-image viewer-nav next", "Next", "›", "next"),
+      this.#button("btn viewer-nav next", "Next", "›", "next"),
     );
     if (this.#video !== null) {
       this.#controls = createControls(this.#video, {

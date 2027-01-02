@@ -78,13 +78,13 @@ function actions(host: TileHost, client: DufsClient, entry: DirEntry): HTMLEleme
     "div",
     { class: "tile-actions" },
     h("a", {
-      class: "icon-btn on-image tile-act",
+      class: "btn tile-act",
       href: client.fileUrl(entry.path),
       download: true,
       "aria-label": `Download ${entry.name}`,
     }, "⭳"),
-    act("icon-btn on-image tile-act", "Rename", "✏️", "rename"),
-    act("icon-btn on-image tile-act", "Delete", "🗑", "delete"),
+    act("btn tile-act", "Rename", "✏️", "rename"),
+    act("btn tile-act", "Delete", "🗑", "delete"),
   );
 }
 

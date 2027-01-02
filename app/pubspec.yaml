@@ -2,7 +2,7 @@ name: dufs_client
 description: "Mobile client for the self-hosted dufs cloud: browse, view, upload."
 publish_to: 'none'
 
-version: 0.1.8+7
+version: 0.1.9+8
 
 environment:
   sdk: ^3.12.2
@@ -15,7 +15,7 @@ dependencies:
   design_system:
     git:
       url: https://github.com/kuhyx/utils
-      ref: design_system-v0.14.7
+      ref: design_system-v0.15.0
       path: design_system
   flutter:
     sdk: flutter
@@ -30,7 +30,7 @@ dependencies:
   kuhy_credit:
     git:
       url: https://github.com/kuhyx/utils
-      ref: kuhy-credit-v0.4.26
+      ref: kuhy-credit-v0.4.27
       path: kuhy_credit/flutter
   material_ui: 1.14.0
   media_kit: 1.2.6

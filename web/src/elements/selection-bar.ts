@@ -42,7 +42,7 @@ export class SelectionBar extends HTMLElement {
         button("share", "Share link", "🔗"),
         button("move", "Move", "➜📁"),
         button("download", "Download", "⭳"),
-        button("delete", "Delete", "🗑", "btn-danger"),
+        button("delete", "Delete", "🗑"),
         button("clear", "Clear", "✕"),
       ),
     );

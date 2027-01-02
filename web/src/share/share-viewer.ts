@@ -57,8 +57,8 @@ export class ShareViewer extends HTMLElement {
   }
 
   preview(place: Place, name: string): void {
-    const close = h("button", { type: "button", class: "icon-btn on-image", "aria-label": "Close", onclick: () => { this.#overlay.close(); } }, "✕");
-    const save = h("a", { class: "icon-btn on-image", href: this.api.rawUrl(place, true), "aria-label": `Download ${name}` }, "⭳");
+    const close = h("button", { type: "button", class: "btn", "aria-label": "Close", onclick: () => { this.#overlay.close(); } }, "✕");
+    const save = h("a", { class: "btn", href: this.api.rawUrl(place, true), "aria-label": `Download ${name}` }, "⭳");
     this.#overlay.replaceChildren(
       h("div", { class: "share-preview" }, h("div", { class: "share-bar" }, h("span", {}, name), save, close),
         previewOf(this.api, place, name)),

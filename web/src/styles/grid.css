@@ -98,11 +98,12 @@
   position: absolute;
   top: 0.3rem;
   right: 0.3rem;
-  /* A column: three 48 px buttons in a row would wrap on a narrow tile and
-     cover the middle of it, where a tap opens the file. */
+  /* A column: three buttons in a row would wrap on a narrow tile and cover the
+     middle of it, where a tap opens the file. 32 px high and 16 px apart, so
+     each has its own 48 px to touch. */
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 1rem;
   opacity: 0;
   transition: opacity var(--duration-fast) var(--ease-standard);
 }

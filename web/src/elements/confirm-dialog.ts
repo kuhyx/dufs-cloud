@@ -14,7 +14,7 @@ export class ConfirmDialog extends HTMLElement {
     "button",
     {
       type: "button",
-      class: "btn-danger",
+      class: "btn-primary",
       onclick: () => {
         emit(this, "confirm");
       },

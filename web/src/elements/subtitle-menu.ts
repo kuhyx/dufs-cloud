@@ -53,7 +53,7 @@ export class SubtitleMenu extends HTMLElement {
         "button",
         {
           type: "button",
-          class: "on-image subtitle-toggle",
+          class: "subtitle-toggle",
           "aria-expanded": String(this.#open),
           "aria-label": "Subtitles",
         },

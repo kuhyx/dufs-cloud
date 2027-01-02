@@ -128,7 +128,7 @@ export class ShareDialog extends HTMLElement {
   }
 
   #row(shares: ShareClient, link: ShareLink): HTMLLIElement {
-    const revoke = h("button", { type: "button", class: "btn-danger btn-small", "aria-label": "Revoke link" }, "🗑");
+    const revoke = h("button", { type: "button", class: "btn-small", "aria-label": "Revoke link" }, "🗑");
     revoke.addEventListener("click", () => {
       void this.#revoke(shares, link.id);
     });

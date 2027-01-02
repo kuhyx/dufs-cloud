@@ -55,7 +55,7 @@ export class AudioMenu extends HTMLElement {
         "button",
         {
           type: "button",
-          class: "on-image audio-toggle",
+          class: "audio-toggle",
           "aria-expanded": String(this.#open),
           "aria-label": "Audio track",
         },
