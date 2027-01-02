@@ -118,10 +118,10 @@ describe("text-free gallery", () => {
     fire(g.kid("selection-bar") as HTMLElement, "share");
     await flush();
     expectNoWords();
-    g.el.querySelector<HTMLButtonElement>(".share-lifetimes button")?.click();
+    g.el.querySelector<HTMLButtonElement>(".sd-lifetimes button")?.click();
     await flush();
     await flush();
-    expect(g.el.querySelector(".share-url")).not.toBeNull();
+    expect(g.el.querySelector(".sd-url")).not.toBeNull();
     expectNoWords();
     vi.unstubAllGlobals();
   });

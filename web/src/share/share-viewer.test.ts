@@ -28,7 +28,7 @@ async function mount(api: ShareApi): Promise<ShareViewer> {
 }
 
 const names = (v: ShareViewer): string[] =>
-  [...v.querySelectorAll(".share-name")].map((n) => n.textContent);
+  [...v.querySelectorAll(".sv-name")].map((n) => n.textContent);
 
 describe("share-viewer", () => {
   beforeAll(stubDialog);
@@ -44,7 +44,7 @@ describe("share-viewer", () => {
     const v = await mount(api);
     expect(names(v)).toEqual(["Day1", "a.jpg"]);
     expect(v.querySelector("a[aria-label='Download all as zip']")?.getAttribute("href")).toBe("/zip/0");
-    v.querySelector<HTMLButtonElement>(".share-open")?.click();
+    v.querySelector<HTMLButtonElement>(".sv-open")?.click();
     await flush();
     expect(names(v)).toEqual(["b.mp4"]);
     v.querySelector<HTMLButtonElement>("[aria-label=Up]")?.click();
@@ -60,7 +60,7 @@ describe("share-viewer", () => {
     const v = await mount(fakeApi({ items: [{ ...file("pic.png"), index: 0 }], expiresAt: 1 }));
     const dialog = v.querySelector("dialog");
     expect(dialog?.open).toBe(true);
-    expect(dialog?.querySelector("img.share-media")?.getAttribute("src")).toBe("/raw/0");
+    expect(dialog?.querySelector("img.sv-media")?.getAttribute("src")).toBe("/raw/0");
     v.querySelector<HTMLButtonElement>("[aria-label=Close]")?.click();
     expect(dialog?.open).toBe(false);
     v.preview({ index: 0, rel: [] }, "pic.png");
@@ -74,15 +74,15 @@ describe("share-viewer", () => {
     const items = [{ ...file("a.jpg"), index: 0 }, { ...file("b.mp4"), index: 1 }, { ...file("c.txt"), index: 2 }];
     const v = await mount(fakeApi({ items, expiresAt: null }));
     expect(names(v)).toEqual(["a.jpg", "b.mp4", "c.txt"]);
-    const [img, vid] = [...v.querySelectorAll<HTMLImageElement>(".share-thumb")];
+    const [img, vid] = [...v.querySelectorAll<HTMLImageElement>(".sv-thumb")];
     img?.dispatchEvent(new Event("error"));
     expect(img?.getAttribute("src")).toBe("/raw/0");
     img?.dispatchEvent(new Event("error"));
     vid?.dispatchEvent(new Event("error"));
-    expect(v.querySelectorAll(".share-thumb")).toHaveLength(0);
+    expect(v.querySelectorAll(".sv-thumb")).toHaveLength(0);
     vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(new Response("t"))));
-    v.querySelectorAll<HTMLButtonElement>(".share-open")[2]?.click();
-    v.querySelectorAll<HTMLButtonElement>(".share-open")[2]?.click();
+    v.querySelectorAll<HTMLButtonElement>(".sv-open")[2]?.click();
+    v.querySelectorAll<HTMLButtonElement>(".sv-open")[2]?.click();
     expect(v.querySelector("dialog pre")).not.toBeNull();
     vi.unstubAllGlobals();
   });

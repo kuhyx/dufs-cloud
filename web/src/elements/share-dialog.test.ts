@@ -72,7 +72,7 @@ describe("share-dialog", () => {
   it("manages links only when nothing is to be shared, and revokes", async () => {
     const shares = fakeShares();
     const el = await mount([], shares);
-    expect(el.querySelector<HTMLElement>(".share-lifetimes")?.hidden).toBe(true);
+    expect(el.querySelector<HTMLElement>(".sd-lifetimes")?.hidden).toBe(true);
     await userEvent.click(screen.getByRole("button", { name: "Revoke link" }));
     expect(shares.revoke).toHaveBeenCalledWith("a");
     expect(shares.list).toHaveBeenCalledTimes(2);

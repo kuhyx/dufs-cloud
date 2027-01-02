@@ -10,24 +10,24 @@ type Shown = { kind: "items"; info: ShareInfo } | { kind: "dir"; place: Place; e
 
 export function previewOf(api: ShareApi, place: Place, name: string): HTMLElement {
   const src = api.rawUrl(place);
-  if (isImage(name)) return h("img", { class: "share-media", src, alt: name });
-  if (isVideo(name)) return h("video", { class: "share-media", src, controls: true, autoplay: true });
+  if (isImage(name)) return h("img", { class: "sv-media", src, alt: name });
+  if (isVideo(name)) return h("video", { class: "sv-media", src, controls: true, autoplay: true });
   if (isAudio(name)) return h("audio", { src, controls: true, autoplay: true });
-  if (isPdf(name)) return h("iframe", { class: "share-media share-pdf", src, title: name });
+  if (isPdf(name)) return h("iframe", { class: "sv-media sv-pdf", src, title: name });
   if (isText(name)) {
-    const pre = h("pre", { class: "share-text" });
+    const pre = h("pre", { class: "sv-text" });
     void fetch(src).then(async (r) => {
       pre.textContent = await r.text();
     });
     return pre;
   }
-  return h("a", { class: "btn-primary btn-big share-big", href: api.rawUrl(place, true), "aria-label": `Download ${name}` }, "⭳");
+  return h("a", { class: "btn-primary btn-big sv-big", href: api.rawUrl(place, true), "aria-label": `Download ${name}` }, "⭳");
 }
 
 export class ShareViewer extends HTMLElement {
   api!: ShareApi;
-  readonly #body = h("main", { class: "share-body" });
-  readonly #overlay = h("dialog", { class: "viewer share-overlay", "aria-label": "Preview" });
+  readonly #body = h("main", { class: "sv-body" });
+  readonly #overlay = h("dialog", { class: "viewer sv-overlay", "aria-label": "Preview" });
 
   connectedCallback(): void {
     this.append(this.#body, this.#overlay);
@@ -41,7 +41,7 @@ export class ShareViewer extends HTMLElement {
     const info = await this.api.info();
     if (info === null) {
       this.#body.replaceChildren(
-        h("p", { class: "share-dead", role: "alert", "aria-label": "This link has expired or does not exist" }, "⌛🔗"),
+        h("p", { class: "sv-dead", role: "alert", "aria-label": "This link has expired or does not exist" }, "⌛🔗"),
       );
       return;
     }
@@ -60,7 +60,7 @@ export class ShareViewer extends HTMLElement {
     const close = h("button", { type: "button", class: "btn", "aria-label": "Close", onclick: () => { this.#overlay.close(); } }, "✕");
     const save = h("a", { class: "btn", href: this.api.rawUrl(place, true), "aria-label": `Download ${name}` }, "⭳");
     this.#overlay.replaceChildren(
-      h("div", { class: "share-preview" }, h("div", { class: "share-bar" }, h("span", {}, name), save, close),
+      h("div", { class: "sv-preview" }, h("div", { class: "sv-bar" }, h("span", {}, name), save, close),
         previewOf(this.api, place, name)),
     );
     this.#overlay.addEventListener("close", () => { this.#overlay.replaceChildren(); }, { once: true });
@@ -80,7 +80,7 @@ export class ShareViewer extends HTMLElement {
         h("a", { class: "icon-btn", href: this.api.zipUrl(place), "aria-label": "Download all as zip" }, "🗜"),
       );
     }
-    this.#body.replaceChildren(h("nav", { class: "share-head" }, ...head), h("ul", { class: "share-grid" }, ...rows));
+    this.#body.replaceChildren(h("nav", { class: "sv-head" }, ...head), h("ul", { class: "sv-grid" }, ...rows));
   }
 
   async #up(place: Place): Promise<void> {
@@ -96,26 +96,26 @@ export class ShareViewer extends HTMLElement {
     const thumb =
       !dir && (isImage(e.name) || isVideo(e.name))
         ? h("img", {
-            class: "share-thumb", src: this.api.thumbUrl(place), alt: "", loading: "lazy",
+            class: "sv-thumb", src: this.api.thumbUrl(place), alt: "", loading: "lazy",
             // No thumbnail made yet: an image shows itself, a video its glyph.
             onerror: (ev: Event) => {
               const img = ev.target as HTMLImageElement;
               if (isImage(e.name) && !img.src.includes("/raw/")) img.src = this.api.rawUrl(place);
-              else img.replaceWith(h("span", { class: "share-icon", "aria-hidden": "true" }, "🎞"));
+              else img.replaceWith(h("span", { class: "sv-icon", "aria-hidden": "true" }, "🎞"));
             },
           })
-        : h("span", { class: "share-icon", "aria-hidden": "true" }, dir ? "📁" : "📄");
+        : h("span", { class: "sv-icon", "aria-hidden": "true" }, dir ? "📁" : "📄");
     const open = h(
       "button",
-      { type: "button", class: "tap share-open", onclick: () => {
+      { type: "button", class: "tap sv-open", onclick: () => {
         if (dir) void this.open(place);
         else this.preview(place, e.name);
       } },
       // Wrapped: the shared set sizes a button's own child image as an icon.
-      h("span", {}, thumb), h("span", { class: "share-name" }, e.name), !dir && h("span", { class: "share-size" }, humanSize(e.size)),
+      h("span", {}, thumb), h("span", { class: "sv-name" }, e.name), !dir && h("span", { class: "sv-size" }, humanSize(e.size)),
     );
     const href = dir ? this.api.zipUrl(place) : this.api.rawUrl(place, true);
-    return h("li", { class: "card share-tile" }, open, h("a", { class: "icon-btn", href, "aria-label": `Download ${e.name}` }, "⭳"));
+    return h("li", { class: "card sv-tile" }, open, h("a", { class: "icon-btn", href, "aria-label": `Download ${e.name}` }, "⭳"));
   }
 }
 

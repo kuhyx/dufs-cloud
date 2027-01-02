@@ -166,43 +166,43 @@
   background: var(--overlay);
 }
 /* share dialog: lifetime row, the new link, the live links */
-.share-lifetimes,
-.share-made {
+.sd-lifetimes,
+.sd-made {
   display: flex;
   gap: var(--space-2);
   align-items: center;
   margin-top: var(--space-3);
 }
-.share-url.prompt-input {
+.sd-url.prompt-input {
   flex: 1;
   min-width: 0;
   margin-top: 0;
 }
-.share-links {
+.sd-links {
   list-style: none;
   margin: 0;
   padding: 0;
   max-height: 40vh;
   overflow-y: auto;
 }
-.share-link {
+.sd-link {
   flex-wrap: wrap;
   gap: var(--space-2);
 }
-.share-paths {
+.sd-paths {
   /* room for a short name; on a narrower row the rest goes to a second line */
   flex: 1 1 5rem;
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.share-expiry {
+.sd-expiry {
   color: var(--text-muted);
   white-space: nowrap;
 }
-.share-error {
+.sd-error {
   color: var(--danger);
   margin: var(--space-2) 0 0;
 }
-.share-error:empty {
+.sd-error:empty {
   display: none;
 }

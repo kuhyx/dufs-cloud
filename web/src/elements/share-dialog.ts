@@ -30,11 +30,11 @@ export function expiryText(ms: number | null): string {
 export class ShareDialog extends HTMLElement {
   shares: ShareClient | null = null;
   paths: readonly string[] = [];
-  readonly #subject = h("span", { class: "share-subject" });
-  readonly #made = h("div", { class: "share-made" });
-  readonly #error = h("p", { class: "share-error", role: "alert" });
-  readonly #links = h("ul", { class: "share-links", "aria-label": "Shared links" });
-  readonly #lifetimes = h("div", { class: "share-lifetimes", role: "group", "aria-label": "Create a link valid for" });
+  readonly #subject = h("span", { class: "sd-subject" });
+  readonly #made = h("div", { class: "sd-made" });
+  readonly #error = h("p", { class: "sd-error", role: "alert" });
+  readonly #links = h("ul", { class: "sd-links", "aria-label": "Shared links" });
+  readonly #lifetimes = h("div", { class: "sd-lifetimes", role: "group", "aria-label": "Create a link valid for" });
   readonly #dialog = modal(
     "dialog share-dialog",
     () => {
@@ -96,7 +96,7 @@ export class ShareDialog extends HTMLElement {
   }
 
   #showMade(made: CreatedShare): void {
-    const field = h("input", { type: "text", readonly: true, class: "prompt-input share-url", "aria-label": "Share link" });
+    const field = h("input", { type: "text", readonly: true, class: "prompt-input sd-url", "aria-label": "Share link" });
     field.value = made.url;
     const copy = h("button", { type: "button", class: "icon-btn is-on", "aria-label": "Copy link" }, "📋");
     copy.addEventListener("click", () => {
@@ -134,9 +134,9 @@ export class ShareDialog extends HTMLElement {
     });
     return h(
       "li",
-      { class: "list-row share-link" },
-      h("span", { class: "share-paths" }, link.paths.join(", ")),
-      h("span", { class: "share-expiry", "aria-label": link.expiresAt === null ? "Never expires" : "Expires" },
+      { class: "list-row sd-link" },
+      h("span", { class: "sd-paths" }, link.paths.join(", ")),
+      h("span", { class: "sd-expiry", "aria-label": link.expiresAt === null ? "Never expires" : "Expires" },
         "⏳ ", expiryText(link.expiresAt)),
       revoke,
     );
