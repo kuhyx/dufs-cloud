@@ -8,6 +8,12 @@ environment:
   sdk: ^3.12.2
 
 dependencies:
+  # Notes on his own use for the activity tracker; off without its switch.
+  app_recorder:
+    git:
+      url: https://github.com/kuhyx/utils
+      ref: app_recorder-v0.1.0
+      path: app_recorder
   archive: 4.8.3
   cupertino_icons: 2.0.0
   # The shared palette, scales and widgets. Owns the tokens: lib/ui/theme.dart
@@ -15,7 +21,7 @@ dependencies:
   design_system:
     git:
       url: https://github.com/kuhyx/utils
-      ref: design_system-v0.16.0
+      ref: design_system-v0.16.1
       path: design_system
   flutter:
     sdk: flutter
@@ -30,7 +36,7 @@ dependencies:
   kuhy_credit:
     git:
       url: https://github.com/kuhyx/utils
-      ref: kuhy-credit-v0.4.28
+      ref: kuhy-credit-v0.4.29
       path: kuhy_credit/flutter
   material_ui: 1.14.0
   media_kit: 1.2.6
