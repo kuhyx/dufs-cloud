@@ -55,12 +55,12 @@
   display: inline-flex;
 }
 .extpicker-btn {
-  min-width: 2.75rem;
-  min-height: 2.75rem;
+  min-width: 48px;
   /* A block so that a long list of extensions can end in an ellipsis. */
   display: block;
   max-width: 12rem;
-  overflow: hidden;
+  /* Only sideways: the 48 px that take the tap reach above and below the button. */
+  overflow-x: clip;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
