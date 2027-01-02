@@ -38,11 +38,12 @@ describe("share-viewer", () => {
     expect(v.querySelector("[role=alert]")?.getAttribute("aria-label")).toMatch(/expired/);
   });
 
-  it("opens a single shared folder, walks in and back up to the items", async () => {
+  it("opens a single shared folder, walks in and back, with no way up from the top", async () => {
     const info = { items: [{ ...dir("Trip"), index: 0 }], expiresAt: null };
     const api = fakeApi(info, { "0": [dir("Day1"), file("a.jpg")], "0/Day1": [file("b.mp4")] });
     const v = await mount(api);
     expect(names(v)).toEqual(["Day1", "a.jpg"]);
+    expect(v.querySelector("[aria-label=Up]")).toBeNull();
     expect(v.querySelector("a[aria-label='Download all as zip']")?.getAttribute("href")).toBe("/zip/0");
     v.querySelector<HTMLButtonElement>(".sv-open")?.click();
     await flush();
@@ -50,10 +51,20 @@ describe("share-viewer", () => {
     v.querySelector<HTMLButtonElement>("[aria-label=Up]")?.click();
     await flush();
     expect(names(v)).toEqual(["Day1", "a.jpg"]);
+    expect(v.querySelector("[aria-label=Up]")).toBeNull();
+  });
+
+  it("goes up from a folder to the list when several items are shared", async () => {
+    const items = [{ ...dir("Trip"), index: 0 }, { ...file("c.txt"), index: 1 }];
+    const v = await mount(fakeApi({ items, expiresAt: null }, { "0": [file("a.jpg")] }));
+    expect(v.querySelector("[aria-label=Up]")).toBeNull();
+    v.querySelector<HTMLButtonElement>(".sv-open")?.click();
+    await flush();
+    expect(names(v)).toEqual(["a.jpg"]);
     v.querySelector<HTMLButtonElement>("[aria-label=Up]")?.click();
     await flush();
     await flush();
-    expect(api.info).toHaveBeenCalledTimes(2);
+    expect(names(v)).toEqual(["Trip", "c.txt"]);
   });
 
   it("previews a single shared file at once and closes it", async () => {

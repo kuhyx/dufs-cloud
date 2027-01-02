@@ -28,6 +28,8 @@ export class ShareViewer extends HTMLElement {
   api!: ShareApi;
   readonly #body = h("main", { class: "sv-body" });
   readonly #overlay = h("dialog", { class: "viewer sv-overlay", "aria-label": "Preview" });
+  /** One folder was shared: it is the top, nothing above it is shared. */
+  #folderIsTop = false;
 
   connectedCallback(): void {
     this.append(this.#body, this.#overlay);
@@ -46,6 +48,7 @@ export class ShareViewer extends HTMLElement {
       return;
     }
     const only = info.items.length === 1 ? info.items[0] : undefined;
+    this.#folderIsTop = only?.kind === "dir";
     if (only?.kind === "dir") await this.open({ index: only.index, rel: [] });
     else this.#render({ kind: "items", info });
     if (only?.kind === "file") this.preview({ index: only.index, rel: [] }, only.name);
@@ -75,8 +78,10 @@ export class ShareViewer extends HTMLElement {
     const head: HTMLElement[] = [];
     if (shown.kind === "dir") {
       const { place } = shown;
+      if (place.rel.length > 0 || !this.#folderIsTop) {
+        head.push(h("button", { type: "button", class: "icon-btn", "aria-label": "Up", onclick: () => void this.#up(place) }, "⬆"));
+      }
       head.push(
-        h("button", { type: "button", class: "icon-btn", "aria-label": "Up", onclick: () => void this.#up(place) }, "⬆"),
         h("a", { class: "icon-btn", href: this.api.zipUrl(place), "aria-label": "Download all as zip" }, "🗜"),
       );
     }
