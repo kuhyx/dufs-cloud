@@ -32,17 +32,19 @@ class ProgressBarMarker extends StatelessWidget {
   );
 }
 
-/// The finished glyph: a success pill holding a check.
+/// The finished glyph: a green check on a panel, so it reads on any picture.
 class DoneMarker extends StatelessWidget {
   /// Creates the glyph.
   const DoneMarker({super.key});
 
   @override
-  Widget build(BuildContext context) => const IgnorePointer(
-    child: AppPill.icon(
-      Icons.check,
-      label: 'Watched',
-      tone: AppPillTone.success,
+  Widget build(BuildContext context) => IgnorePointer(
+    child: AppPanel(
+      child: Icon(
+        Icons.check,
+        color: context.statusColors.success,
+        semanticLabel: 'Watched',
+      ),
     ),
   );
 }

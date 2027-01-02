@@ -105,11 +105,12 @@ void main() {
     expect(disc.left, ink.left + 4);
     // 4 dp above the preview's bottom edge, which is the name line's top.
     expect(disc.bottom, name.top - 4 - 4);
-    final pill = tester.widget<AppPill>(
-      find.descendant(of: _done, matching: find.byType(AppPill)),
+    final mark = find.descendant(of: _done, matching: find.byType(Icon));
+    expect(tester.widget<Icon>(mark).icon, Icons.check);
+    expect(
+      tester.widget<Icon>(mark).color,
+      tester.element(mark).statusColors.success,
     );
-    expect(pill.icon, Icons.check);
-    expect(pill.tone, AppPillTone.success);
     await auditWcag(tester);
   });
 

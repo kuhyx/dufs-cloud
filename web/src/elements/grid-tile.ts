@@ -60,7 +60,7 @@ function preview(client: DufsClient, entry: DirEntry, hasThumb: boolean): HTMLEl
   else if (!hasThumb) box.append(h("span", { class: "tile-icon" }, fileIcon(entry.name)));
   else {
     box.append(thumb(client, entry));
-    if (isVideo(entry.name)) box.append(h("span", { class: "pill play-badge" }, "▶"));
+    if (isVideo(entry.name)) box.append(h("span", { class: "card play-badge" }, "▶"));
   }
   return box;
 }
@@ -177,7 +177,7 @@ export function setMarker(tile: Tile, progress: Progress | undefined): void {
   if (key === "") delete li.dataset.progress;
   else if (key === "done") {
     li.dataset.progress = key;
-    li.querySelector(".tile-preview")?.append(h("span", { class: "pill is-success done-badge", "aria-hidden": "true" }, "✓"));
+    li.querySelector(".tile-preview")?.append(h("span", { class: "card done-badge", "aria-hidden": "true" }, "✓"));
   } else {
     li.dataset.progress = key;
     li.append(h("span", { class: "progress-bar", "aria-hidden": "true" }, h("span", { style: `width: ${key}%` })));
